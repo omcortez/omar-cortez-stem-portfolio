@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="About Omar Cortez, STEM educator, robotics coach, drone instructor, and web design student.">
+  <title>About &amp; Contact | Omar Cortez</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/styles.css">
+  <script src="scripts/site.js" defer></script>
+</head>
+<body data-page="about">
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container site-header-inner">
+      <a class="brand" href="index.html" aria-label="Omar Cortez STEM Portfolio home">
+        <span class="brand-mark" aria-hidden="true">OC</span>
+        <span><strong>Omar Cortez</strong><small>STEM Portfolio</small></span>
+      </a>
+      <button class="menu-toggle" type="button" data-menu-button aria-controls="site-navigation" aria-expanded="false">
+        <span>Menu</span><span class="menu-icon" aria-hidden="true"></span>
+      </button>
+      <nav class="site-nav" id="site-navigation" data-site-nav aria-label="Primary navigation">
+        <ul>
+          <li><a href="index.html">Home</a></li>
+          <li><a href="projects.html">Interactive STEM Tools</a></li>
+          <li><a href="features.html">Featured &amp; Press</a></li>
+          <li><a href="curriculum.html">Curriculum &amp; Coaching</a></li>
+          <li><a href="about.html" aria-current="page">About &amp; Contact</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <section class="page-hero">
+      <div class="container narrow">
+        <p class="eyebrow">About &amp; contact</p>
+        <h1>Technology learning should be active, clear, and student-owned.</h1>
+        <p>I am a robotics, programming, and drones educator who designs learning experiences around building, testing, piloting, reflection, and collaboration.</p>
+      </div>
+    </section>
+
+    <section class="section section-light">
+      <div class="container about-grid">
+        <div class="about-copy">
+          <p class="eyebrow">Teaching approach</p>
+          <h2>Start with a real challenge.</h2>
+          <p>Students learn best when they have a role, a purpose, and an opportunity to improve their work. My classes use routines that make complex technology approachable while keeping student thinking visible.</p>
+          <p>My work brings together robotics, drone instruction, programming, and career-connected STEM learning.</p>
+          <a class="button button-secondary linkedin-button" href="https://www.linkedin.com/in/mrcortezrobotics/" target="_blank" rel="noopener noreferrer">Connect on LinkedIn</a>
+        </div>
+        <figure class="about-portrait">
+          <img src="assets/omar-cortez-headshot.png" alt="Portrait of Omar Cortez in a black suit and burgundy shirt.">
+          <figcaption><strong>Omar Cortez</strong><span>Robotics, drones, programming, and STEM learning</span></figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="section-heading split-heading">
+          <div>
+            <p class="eyebrow">Technical skills</p>
+            <h2>Skills developed through this course.</h2>
+          </div>
+          <p class="muted">A responsive table keeps the information clear on desktop and mobile screens.</p>
+        </div>
+        <div class="table-wrap" tabindex="0">
+          <table>
+            <caption>Web design and programming skills</caption>
+            <thead>
+              <tr><th scope="col">Area</th><th scope="col">Current focus</th><th scope="col">Status</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">HTML5</th><td>Semantic structure, forms, media, and accessibility</td><td>Developing</td></tr>
+              <tr><th scope="row">CSS</th><td>Responsive grids, transitions, focus styles, and layout</td><td>Developing</td></tr>
+              <tr><th scope="row">JavaScript</th><td>DOM changes, filters, menu controls, and form feedback</td><td>Developing</td></tr>
+              <tr><th scope="row">Accessibility</th><td>Keyboard navigation, contrast, labels, and reduced motion</td><td>Developing</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-contact">
+      <div class="container contact-layout">
+        <div>
+          <p class="eyebrow">Contact me</p>
+          <h2>Start a conversation.</h2>
+          <p>Use this accessible form prototype to see the interaction and validation pattern planned for the portfolio.</p>
+          <p class="contact-note" id="contact-note">Fields marked required must be completed. This form does not send or store messages.</p>
+        </div>
+        <form class="contact-form" data-contact-form aria-describedby="contact-note" method="post">
+          <div class="form-field">
+            <label for="name">Name <span aria-hidden="true">*</span></label>
+            <input id="name" name="name" type="text" autocomplete="name" required>
+          </div>
+          <div class="form-field">
+            <label for="email">Email <span aria-hidden="true">*</span></label>
+            <input id="email" name="email" type="email" autocomplete="email" required>
+          </div>
+          <div class="form-field">
+            <label for="phone">Phone</label>
+            <input id="phone" name="phone" type="tel" autocomplete="tel">
+          </div>
+          <div class="form-field">
+            <label for="message">Message <span aria-hidden="true">*</span></label>
+            <textarea id="message" name="message" rows="6" minlength="10" required></textarea>
+          </div>
+          <button class="button button-primary" type="submit">Send Message</button>
+          <p class="form-status" data-form-status role="status" aria-live="polite"></p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>© <span data-current-year></span> Omar Cortez. STEM educator portfolio.</p>
+      <div class="footer-links">
+        <a href="https://www.linkedin.com/in/mrcortezrobotics/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+        <a href="#main-content">Back to top</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
