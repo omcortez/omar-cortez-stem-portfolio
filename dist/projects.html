@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Interactive STEM tools by Omar Cortez, including the live Protobot Rebuilt WebGL project.">
+  <title>Interactive STEM Tools | Omar Cortez</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/styles.css">
+  <script src="scripts/site.js" defer></script>
+</head>
+<body data-page="projects">
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container site-header-inner">
+      <a class="brand" href="index.html" aria-label="Omar Cortez STEM Portfolio home">
+        <span class="brand-mark" aria-hidden="true">OC</span>
+        <span><strong>Omar Cortez</strong><small>STEM Portfolio</small></span>
+      </a>
+      <button class="menu-toggle" type="button" data-menu-button aria-controls="site-navigation" aria-expanded="false">
+        <span>Menu</span><span class="menu-icon" aria-hidden="true"></span>
+      </button>
+      <nav class="site-nav" id="site-navigation" data-site-nav aria-label="Primary navigation">
+        <ul>
+          <li><a href="index.html">Home</a></li>
+          <li><a href="projects.html" aria-current="page">Interactive STEM Tools</a></li>
+          <li><a href="features.html">Featured &amp; Press</a></li>
+          <li><a href="curriculum.html">Curriculum &amp; Coaching</a></li>
+          <li><a href="about.html">About &amp; Contact</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <section class="page-hero">
+      <div class="container narrow">
+        <p class="eyebrow">Interactive STEM tools</p>
+        <h1>Digital tools that support building, flight, and reflection.</h1>
+        <p>This collection includes a live robotics build and classroom-focused concepts. Each project helps students move from a challenge to an observable next step.</p>
+      </div>
+    </section>
+
+    <section class="section section-light">
+      <div class="container">
+        <div class="filter-bar" aria-label="Filter project cards">
+          <p>Filter by focus area:</p>
+          <div class="filter-controls" role="group" aria-label="Project category filters">
+            <button class="filter-button" type="button" data-filter="all" aria-pressed="true">All</button>
+            <button class="filter-button" type="button" data-filter="robotics" aria-pressed="false">Robotics</button>
+            <button class="filter-button" type="button" data-filter="drones" aria-pressed="false">Drones</button>
+            <button class="filter-button" type="button" data-filter="classroom" aria-pressed="false">Classroom</button>
+          </div>
+        </div>
+
+        <div class="project-grid tool-grid" data-project-grid>
+          <article class="project-card tool-card" id="protobot" data-category="robotics classroom">
+            <div class="card-icon" aria-hidden="true">01</div>
+            <p class="project-type">Robotics · Live WebGL</p>
+            <h2>Protobot Rebuilt</h2>
+            <p>A completed browser-based robot builder from the Protobot Rebuilt fork. The live build is ready to explore in a WebGL-enabled browser.</p>
+            <details>
+              <summary>View project details</summary>
+              <p>This project gives visitors a working example of a browser-based robotics environment before students move to physical robots.</p>
+              <p><a class="inline-link" href="https://dashing-kangaroo-b025be.netlify.app/" target="_blank" rel="noopener noreferrer">Launch the live Protobot build<span aria-hidden="true"> ↗</span></a></p>
+            </details>
+          </article>
+
+          <article class="project-card tool-card" id="piloting-simulator" data-category="drones classroom">
+            <div class="card-icon" aria-hidden="true">02</div>
+            <p class="project-type">Drones · Planned</p>
+            <h2>CoDrone EDU Piloting Simulator</h2>
+            <p>A practice space for flight vocabulary, mission planning, pilot decisions, and safe responses before a live drone flight.</p>
+            <details>
+              <summary>View concept notes</summary>
+              <p>Students would use mission prompts, preflight checks, and debrief questions to connect screen-based practice with real piloting.</p>
+            </details>
+          </article>
+
+          <article class="project-card tool-card" id="tournament" data-category="robotics classroom">
+            <div class="card-icon" aria-hidden="true">03</div>
+            <p class="project-type">Classroom Systems · Planned</p>
+            <h2>Classroom Tournament Generator</h2>
+            <p>An organizer for classroom rounds that tracks matchups, results, gear choices, and design observations in one place.</p>
+            <details>
+              <summary>View concept notes</summary>
+              <p>The tool supports fair brackets and helps students connect performance data with engineering notebook reflections.</p>
+            </details>
+          </article>
+
+          <article class="project-card tool-card" id="drone-coach" data-category="drones classroom">
+            <div class="card-icon" aria-hidden="true">04</div>
+            <p class="project-type">Drones · Planned</p>
+            <h2>Assistant Drone Coach</h2>
+            <p>A guided resource for preflight routines, airspace awareness, practice missions, and post-flight documentation.</p>
+            <details>
+              <summary>View concept notes</summary>
+              <p>Its purpose is to give students a consistent checklist and help them explain why every flight decision matters.</p>
+            </details>
+          </article>
+        </div>
+        <p class="filter-status" data-filter-status aria-live="polite"></p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container feature-note">
+        <div class="feature-note-number" aria-hidden="true">?</div>
+        <div>
+          <p class="eyebrow">Designed for the learner</p>
+          <h2>Every tool begins with a classroom need.</h2>
+          <p>Clear prompts, visible feedback, and simple language help students spend more time thinking through a challenge and less time wondering what to do next.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>© <span data-current-year></span> Omar Cortez. STEM educator portfolio.</p>
+      <div class="footer-links">
+        <a href="https://www.linkedin.com/in/mrcortezrobotics/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+        <a href="#main-content">Back to top</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
