@@ -605,6 +605,10 @@ class SkillsFlight extends Flight{
      const toward=["Pitch forward (↑)","Fly forward and left (↑ ←)","Roll left (←)","Fly back and left (↓ ←)","Pitch back (↓)","Fly back and right (↓ →)","Roll right (→)","Fly forward and right (↑ →)"][(d+8)%8];
      return [name,toward+" to go north under red."];
    }
+   if(this.task==="green"){
+     if(this.pending==="green")return [name,"Keep flying north until the rear guards clear the ring."];
+     if(this.p.y>course.green.y+eduReach)return [name,"Green missed. Return south, then fly north through it at 4.75 ft."];
+   }
    return [name,details]
  }
  action(a){
@@ -634,7 +638,11 @@ class SkillsFlight extends Flight{
      this.banner="";return;
    }
    const n=this.phaseNumber,award=phaseEnd[++this.count];
-   if(!award){this.say(routeSteps[this.count-1][1]+" cleared",.85);return}
+   if(!award){
+     // The return prompt is obsolete once the pilot has flown back under red.
+     if(this.count===1)this.phaseNotice=null;
+     this.say(routeSteps[this.count-1][1]+" cleared",.85);return
+   }
    this.legs[n-1]+=award;
    if(n===4){
      // Start the new checklist with the lap counter. The return over red
@@ -686,13 +694,15 @@ class SkillsFlight extends Flight{
      if(inside(mid))lo=mid;else hi=mid;
    }
    this.rebound(nx,ny,nz,hi,blocked);
-   this.pending=null;
  }
  gates(old){
    const p=this.p;
    for(const obstacle of soloObstacles)if(clearance(obstacle,p)<0){
-     this.deflect(obstacle,old);return;
+     this.deflect(obstacle,old);break;
    }
+   // A rim graze can occur on the crossing frame or during the exit.
+   // Judge the resolved position every tick. crossing() cancels a reversal
+   // or an invalid line and still requires the trailing guard to clear.
    if(this.active)this.checkRoute(old);
  }
  checkRoute(old){this.checkTask(this.task,this.target,old)}

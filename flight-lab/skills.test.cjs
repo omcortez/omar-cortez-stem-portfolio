@@ -270,6 +270,39 @@ Object.assign(s.p,at(1.75,2.9,2.3));aim(s,at(1.75,1.2,2.3));aim(s,at(1.75,2.8,2.
 assert(s.returning&&s.task==="repeat"&&s.score===15);
 assert.equal(s.lap,2);assert(!s.completed.some(Boolean));
 console.log("PASS Lap 2 and Lap 3 clear all four checks at Phase 4, preserve points and time, and require the red overflight");
+// A pilot descending toward the cube may brush the lower rim just as the
+// center crosses green, or just before the last guard leaves the opening.
+for(const [mode,z] of [["timed",4.295],["practice",4.35]]){
+ const f=new SkillsFlight(mode);up(f);lap(f);
+ const fly=(...xyz)=>aim(f,at(...xyz));
+ fly(1.75,12,6.8);fly(1.75,1,6.8);fly(1.75,1,2.25);fly(1.75,3.5,2.3);
+ assert.equal(f.lap,2);assert.equal(f.task,"green");assert.equal(f.score,45);
+ fly(2,5,z);tick(f,.42);
+ for(let i=0;i<100&&f.p.y<course.green.y+.5;i++){
+   f.tick(.01,f.p.y<course.green.y?[0,-1,-1,0]:north);
+ }
+ assert.equal(f.hits,1);assert(f.p.y>course.green.y+.45);
+ assert.equal(f.task,"cube");assert.equal(f.score,45);
+ fly(1.75,7.12,.8);fly(1.75,10,.8);
+ assert.equal(f.lap,2);assert.equal(f.phaseNumber,2);assert.equal(f.task,"m1");
+ assert.deepEqual(f.completed,[true,false,false,false]);assert.equal(f.score,50);
+ assert.equal(f.phaseNotice.award,5);assert(f.time<60&&!f.done);
+ fly(1.75,7.12,.8);fly(1.75,10,.8);assert.equal(f.score,50);
+}
+console.log("PASS Lap 2 green rim contacts during the crossing and exit, followed by exactly one Phase 1 award");
+{
+ const f=airborne(2,5.9,4.75);f.count=1;
+ tick(f,.16,north);
+ assert.equal(f.pending,"green");assert.match(f.hint[1],/rear guards/);
+ tick(f,.56,[0,0,1,0]);
+ assert.equal(f.task,"green");assert.equal(f.pending,null);
+ aim(f,at(2,5,6.8));aim(f,at(2,7,6.8)); // Over the hoop
+ assert.equal(f.task,"green");assert.match(f.hint[1],/Return south/);
+ aim(f,at(2,7,4.75));aim(f,at(2,5,4.75)); // Wrong direction
+ assert.equal(f.task,"green");
+ aim(f,at(2,7,4.75));assert.equal(f.task,"cube");
+}
+console.log("PASS green rejects partial, over and backward passes, then accepts a clean retry");
 s=new SkillsFlight("practice");up(s);aim(s,at(1.75,3.25,2.25));land(s);assert.equal(s.score,20);
 up(s);assert.equal(s.score,5);aim(s,at(1.15,3.25,2.25));land(s);assert.equal(s.score,10);
 up(s);tick(s,61);assert(!s.done);
