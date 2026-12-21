@@ -1,0 +1,98 @@
+let last=performance.now(),accumulator=0,lastUI=0,batch=0,frames=0,fps=0;
+const dt=1/100;
+let renderedAt=last;
+// Count stick motion between frames, including short taps on slower computers.
+function advance(){
+ const t=performance.now(),elapsed=clamp((t-last)/1000,0,1);last=t;
+ if(sim.autonomous&&sim.limit&&sim.started){
+   if(!syncAutoClock()||document.hidden)return;
+   playTimeline(elapsed);return
+ }
+ if(dialog.open||document.hidden)return;
+ if(programMode){playTimeline(elapsed);return}
+ if(sim.done)return;
+ const input=axes();sim.cameraMode=view;accumulator+=elapsed;
+ while(accumulator>=dt&&!sim.done){
+   const p=sim.p,{vx,vy,vz,pitch,roll}=p,stage=sim.stage;
+   if(sim.active)sim.airtime=(sim.airtime||0)+dt;
+   sim.tick(dt,input);accumulator-=dt;
+   sim.ax=(p.vx-vx)/dt;sim.ay=(p.vy-vy)/dt;sim.az=(p.vz-vz)/dt;
+   sim.pitchRate=(p.pitch-pitch)/dt;sim.rollRate=(p.roll-roll)/dt;
+   if(stage==="landing"&&sim.stage==="ready")sim.landings=(sim.landings||0)+1;
+   if((stage==="lifting"||stage==="ready")&&sim.stage==="flying")sim.launches=(sim.launches||0)+1
+ }
+ sim.sticks=input;sim.buttons=buttonBits();
+}
+function update(now,fallback=false){
+ if(!fallback)requestAnimationFrame(update);
+ if(now<renderedAt+5&&!dirty)return;
+ const elapsed=Math.max(0,(now-renderedAt)/1000);renderedAt=now;
+ if(device===1||page==="controls")pollGamepad();
+ pollShoulder();
+ if(dialog.open){
+   if(sim.autonomous&&sim.limit&&sim.started&&!sim.done)advance();
+   if(now-lastUI>100){liveInput();if(sim.autonomous)refreshMatchDialog();lastUI=now}
+ }else{
+   const wasMoving=sim.active||sim.armed||sim.engine>.002||sim.cargo.some(c=>c.state==="falling");
+   advance();
+   if(wasMoving){
+     batch+=elapsed;frames++;
+     if(batch>=1){
+       fps=Math.round(frames/batch);batch=0;frames=0;
+       if(fps<28&&camera.quality>.62){camera.quality=Math.max(.62,camera.quality*.8);camera.resize();dirty=true}
+     }
+   }else if(camera.quality<1){
+     camera.quality=1;camera.resize();dirty=true;batch=0;frames=0;
+   }
+   if(dirty||wasMoving||sim.active||sim.done){camera.paint(sim,view,reticle);dirty=false}
+   if(now-lastUI>52||(!programMode&&sim.done)){refresh();updateSensors();lastUI=now}
+   if(!programMode&&sim.done){remember();menu("result")}
+ }
+}
+document.addEventListener("click",e=>{
+ const b=e.target.closest("button[data-do]");
+ if(b){b.blur();act(b.dataset.do)}
+ else if(e.target===dialog){
+   const r=dialog.getBoundingClientRect();
+   if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeMenu()
+ }
+});
+dialog.addEventListener("cancel",e=>{e.preventDefault();closeMenu()});
+function fit(){camera.resize();camera.paint(sim,view,reticle);dirty=true}
+window.addEventListener("resize",fit);document.addEventListener("fullscreenchange",()=>{$("fullIcon").innerHTML=icon(document.fullscreenElement?"small":"full");fit()});
+function deepLink(){
+ if(location.hash==="#skills-auto")return setProgramMode(true,4,"timed",-1);
+ if(location.hash==="#skills-auto-practice")return setProgramMode(true,4,"practice",-1);
+ const codeLink=location.hash.match(/^#program(?:-(lesson-)?(\d+))?$/);
+ if(codeLink){
+   const id=Number(codeLink[2]||1)-1;
+   if(codeLink[1]&&lessons[syllabus[id]-1])return setProgramMode(true,lessons[syllabus[id]-1].field,"lesson",syllabus[id]-1);
+   return setProgramMode(true,id>=0&&id<=4?id:0,id===4?"timed":"practice",-1)
+ }
+ if(programMode&&location.hash)setProgramMode(false);
+ if(location.hash==="#lessons")return menu("lessons");
+ if(location.hash==="#skills")return menu("skills");
+ if(location.hash==="#skills-practice")return goField(4,"practice");
+ if(location.hash==="#skills-run")return goField(4,"timed");
+ let m=location.hash.match(/^#(lesson|field|timed|free|pilot)-([1-9]\d?)$/);
+ if(!m)return;
+ let n=Number(m[2])-1;
+ if(m[1]==="pilot"&&fields[n]){
+   educationPilot=true;camera.pilotSpot=0;return goField(n,"practice")
+ }
+ if(m[1]==="lesson"&&lessons[n])goField(lessons[n].field,"lesson",n);
+ if(m[1]!=="lesson"&&fields[n])goField(n,m[1]==="field"?"practice":m[1]);
+}
+window.addEventListener("hashchange",deepLink);
+// Some school browsers throttle animation callbacks during screen sharing.
+setInterval(()=>{
+ if(sim.autonomous&&sim.started&&sim.limit&&(dialog.open||document.hidden)){
+   if(syncAutoClock()&&!document.hidden&&performance.now()-last>25)advance();
+   return
+ }
+ if(dialog.open||document.hidden||!sim.started)return;
+ const now=performance.now();
+ if(now-renderedAt>28)update(now,true);
+ else if(!sim.done)advance()
+},30);
+selectDevice(device);bindInputs();initStudio();deepLink();fit();refresh();requestAnimationFrame(update);

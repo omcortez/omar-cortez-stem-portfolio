@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a1420">
+<title>Owl Flight Lab | Drone simulator</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath fill='%23091a29' d='M0 0h48v48H0z'/%3E%3Cpath fill='%233af6dd' d='M2 5l22 9L46 5l-6 24-16 13L8 29z'/%3E%3Cpath fill='%23091a29' d='M8 15l14 6-4 8-6-2zm32 0l-14 6 4 8 6-2z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="editor/codemirror.css">
+<style>/*STYLES*/</style>
+</head>
+<body>
+<header id="bar">
+ <div class="brand"><svg viewBox="0 0 54 48" width="43" height="40" aria-hidden="true">
+ <path d="M1 3 27 13 53 3 48 16 27 24 6 16Z" fill="#42f2da"/><path d="M5 19 15 23 20 32 24 26 27 28 30 26 34 32 39 23 49 19 42 33 27 45 12 33Z" fill="#f0f7fe"/><path d="m16 22 6 2-2 4ZM38 22l-6 2 2 4ZM23.5 30l3.5-2 3.5 2-3.5 7Z" fill="#48f4dc"/></svg>
+ <span>Owl<span class="wordmark"> Flight Lab</span></span></div>
+ <div class="separator"></div>
+ <button data-do="fields" class="nav" title="Choose field and mode"><i data-icon="map"></i><span id="fieldTitle">Flight Hangar</span><i data-icon="chev"></i></button>
+ <button data-do="lessons" class="nav" title="Guided lessons"><i data-icon="book"></i><span>Lessons</span></button>
+ <button data-do="skills" class="nav skillsbtn" title="Fast Track solo skills"><i data-icon="flag"></i><span>Skills</span></button>
+ <div class="fill"></div>
+ <div id="flyMode" role="group" aria-label="Flight mode">
+   <button id="pilotMode" aria-pressed="true">Pilot</button><button id="programMode" aria-pressed="false">Program</button>
+ </div>
+ <button class="nav" id="instruments" title="Sensor dashboard" aria-label="Sensor dashboard" aria-pressed="false"><i data-icon="speed"></i><span>Sensors</span></button>
+ <button class="nav input" data-do="controls" title="Input and button map"><i data-icon="keyboard" id="deviceIcon"></i><span id="deviceTitle">Keyboard</span><i data-icon="chev"></i></button>
+ <div class="separator"></div>
+ <button class="icon" data-do="reset" aria-label="Restart flight" title="Restart flight"><i data-icon="reset"></i></button>
+ <button class="icon" data-do="pause" title="Pause (Esc)" aria-label="Pause flight"><i data-icon="pause"></i></button>
+ <button class="icon" data-do="full" title="Full screen" aria-label="Full screen"><i data-icon="full" id="fullIcon"></i></button>
+</header>
+<aside id="studio" aria-label="Flight lab" hidden>
+ <div id="studioTop">
+  <div class="labTabs" role="group" aria-label="Workspace">
+   <button id="codeTab" aria-pressed="true" class="coding"><b>&lt;/&gt;</b> Python</button>
+   <button id="dataTab" aria-pressed="false">Sensors</button>
+   <button id="guideTab" aria-pressed="false" class="coding">Guide</button>
+  </div>
+  <span class="fill"></span>
+  <button id="wideEditor" class="coding" aria-label="Expand workspace" title="Expand workspace"><i data-icon="expand"></i></button>
+  <button id="exitData" aria-label="Close sensors"><i data-icon="x"></i></button>
+  <button id="runCode" class="coding" title="Run Python (Ctrl + Enter)"><span>▶</span> Run</button>
+ </div>
+ <div id="matchTools" hidden>
+   <button data-do="placeDrone" id="placeDrone"><i data-icon="reset"></i>Reset drone</button>
+   <button data-do="scoreAuto" id="autoCard">Scorecard</button>
+   <button data-do="endAuto" id="endAuto">Finish</button>
+ </div>
+ <div id="codePane">
+  <div class="fileTools">
+   <span class="filename">main.py</span>
+   <select id="samples" aria-label="Python examples"><option value="">Examples</option></select>
+   <select id="programFiles" aria-label="Python files"><option value="">File</option><option value="save">Save .py</option><option value="open">Open .py</option><option value="undo">Restore previous</option></select>
+   <input type="file" id="importPy" hidden accept=".py,text/x-python,text/plain">
+   <span class="fill"></span>
+   <button id="audioToggle" title="Mute buzzer" aria-label="Buzzer sound" aria-pressed="true">Sound on</button>
+  </div>
+  <div id="editorMount"><textarea spellcheck="false" autocapitalize="off" autocorrect="off" id="pythonSource" aria-label="Python program"></textarea></div>
+ </div>
+ <div id="dataPane" class="labPage" hidden>
+   <div id="ledCard"><div><span class="dot" id="droneLight"></span>Drone <b id="droneRGB"></b></div><div><span class="dot" id="remoteLight"></span>Controller <b id="remoteRGB"></b></div></div>
+   <label id="tileRow" class="coding">Launch color tile <select id="colorTile"><option value="">Field surface</option></select></label>
+   <label id="backRow" class="coding" hidden>Back half of tile <select id="backTile"><option value="">Match front</option></select></label>
+   <div id="sensorTable"></div>
+   <p>Simulated readings. Height measures clearance above the surface below the drone. Above 160 cm it reads 999.99. Front reads 999 beyond 150 cm. Both numbers mean out of range.</p>
+ </div>
+ <div id="guidePane" class="labPage" hidden></div>
+ <div id="outputArea" class="coding">
+   <div id="statusBar"><button id="showLog" aria-expanded="true">Console <i data-icon="chev"></i></button><span id="runStatus" role="status">Ready</span><span class="fill"></span><button id="clearLog">Clear</button></div>
+   <pre id="runLog" aria-label="Python output" tabindex="0"></pre>
+ </div>
+</aside>
+<main id="stage" aria-label="Flight simulator">
+ <canvas id="world" role="img" aria-label="Practice field and drone"></canvas>
+ <button id="mission" class="hud plate" data-do="mission">
+   <div class="kicker"><i data-icon="flag"></i><span id="eventMode">PRACTICE</span><span class="fill"></span><i data-icon="chev"></i></div>
+   <div class="row"><strong id="eventTitle"></strong><b id="progressText"></b></div>
+   <div id="progress"></div><div id="detail"></div>
+ </button>
+ <div id="compass" class="hud" aria-label="Heading"><canvas id="tape" width="510" height="112"></canvas></div>
+ <div id="stats" class="hud plate">
+   <div id="pilotScore" role="status" aria-atomic="true" hidden><span><i data-icon="trophy"></i>SCORE</span><strong id="pilotPoints">0</strong></div>
+   <div class="timeStat"><span><i data-icon="clock"></i><b id="timerLabel">TIME</b></span><strong id="timer">00:00.0</strong></div>
+   <div class="hitStat"><span><i data-icon="impact"></i>HITS</span><strong id="hits">0</strong></div></div>
+ <div id="notice" role="status"></div>
+ <div id="phaseAlert" class="hud" role="status" aria-live="polite" aria-atomic="true" hidden></div>
+ <button class="map plate hud" data-do="map" title="Expand route map" aria-label="Expand route map">
+   <canvas id="mini" width="360" height="360"></canvas><span class="n">N</span><i data-icon="expand"></i>
+ </button>
+ <div id="panel" class="hud">
+   <button class="plate gauges" data-do="telemetry" title="Show more flight data (V)">
+    <div><span><i data-icon="alt"></i>ALTITUDE</span><strong id="alt">0.0</strong> <small>ft</small></div>
+    <div><span><i data-icon="speed"></i>SPEED</span><strong id="spd">0.0</strong> <small>ft/s</small></div>
+    <div id="extra" hidden></div>
+   </button>
+   <div class="tools" id="flightTools">
+     <button class="plate" data-do="start" id="startSetup" title="Choose start position and heading" hidden><i data-icon="target"></i>Start setup</button>
+     <button class="plate" data-do="speed" id="speedStep" title="Cycle flight speed (M)"><i data-icon="speed"></i><span id="speedLevel">S2 · 70%</span></button>
+   </div>
+   <div class="tools">
+     <button class="plate" data-do="views" title="Camera views"><i data-icon="camera"></i><span id="viewLabel">Chase</span><i data-icon="chev"></i></button>
+     <button class="plate" data-do="gear" title="Module and flight settings"><i data-icon="settings"></i><span id="modLabel">Magnet</span><i data-icon="chev"></i></button>
+   </div>
+ </div>
+ <div id="actions" class="hud">
+   <div id="cargoState" hidden></div>
+   <div id="goBar">
+     <button data-do="arm" class="plate" id="quickStart" title="Start motors, then raise the throttle (W)"></button>
+     <button data-do="finish" class="aux plate" id="finish" hidden>Finish run</button>
+     <button data-do="hook" class="aux plate" id="hook" hidden></button>
+     <button id="go" data-do="go"></button>
+     <button data-do="drop" class="aux plate" id="drop" hidden>Drop</button>
+   </div>
+   <button data-do="controls" id="controlsHint"><i data-icon="controls"></i> Controls <kbd>?</kbd></button>
+ </div>
+ <div id="sticks" hidden><div class="stick" data-stick="0"><em>Yaw / Throttle</em><div></div></div><div class="stick" data-stick="2"><em>Roll / Pitch</em><div></div></div></div>
+ <button id="showHUD" hidden data-do="hide" class="plate">Show instruments</button>
+ <button id="sensorStrip" aria-label="Show live sensors" hidden>
+  <span class="stripLamp"><span class="dot" id="stripLight"></span><em>RGB</em></span>
+  <span><em>Height <small>cm</small></em><b id="stripH">0</b></span>
+  <span><em>Front <small>cm</small></em><b id="stripF">999</b></span>
+  <span><em>X <small>cm</small></em><b id="stripX">0</b></span>
+  <span><em>Y <small>cm</small></em><b id="stripY">0</b></span>
+  <span><em>Z <small>cm</small></em><b id="stripZ">0</b></span>
+  <span><em>Yaw</em><b id="stripYaw">0°</b></span>
+  <i data-icon="speed"></i>
+ </button>
+</main>
+<dialog id="dialog" aria-labelledby="dialogName"><div class="head"><h1 id="dialogName"></h1><button class="icon" data-do="close" aria-label="Close dialog"><i data-icon="x"></i></button></div><div id="content"></div></dialog>
+<script src="editor/codemirror.js"></script>
+<script src="editor/python.js"></script>
+<script src="editor/matchbrackets.js"></script>
+<script src="editor/closebrackets.js"></script>
+<script>
+"use strict";
+/*CODE*/
+</script></body></html>

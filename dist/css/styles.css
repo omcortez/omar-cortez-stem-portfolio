@@ -325,6 +325,35 @@ h3 {
   transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
 }
 
+.main-actions,
+.flight-links {
+  align-items: center;
+}
+.flight-launch {
+  gap: 0.55rem;
+}
+.tool-card .flight-launch {
+  align-self: flex-start;
+  margin-top: 1.2rem;
+}
+.flight-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 1rem;
+  margin-top: 1rem;
+}
+.flight-links a:not(.button) {
+  font-size: 0.9375rem;
+  text-underline-offset: 0.2em;
+}
+.path-accent .flight-links a:not(.button) {
+  color: var(--paper);
+}
+@media (max-width: 31rem), (min-width: 48rem) and (max-width: 68rem) {
+  .main-actions .flight-launch {
+    flex-basis: 100%;
+  }
+}
 .button-primary {
   color: var(--paper);
   background: var(--teal-800);

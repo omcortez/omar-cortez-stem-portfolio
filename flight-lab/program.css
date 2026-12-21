@@ -1,0 +1,324 @@
+/* Program lab and optional pilot instruments */
+:root{--labWidth:clamp(359px,35vw,560px);--studioDark:#0b1624;--mono:"Cascadia Code","SFMono-Regular",Consolas,"Liberation Mono",monospace}
+#flyMode{display:flex;align-items:center;background:#132536;border:1px solid #32495c;gap:2px;border-radius:10px;padding:3px;flex-shrink:0;margin-inline:4px}
+#flyMode button{font-weight:650;font-size:13px;border-radius:7px;color:#d8e6f2;height:30px;padding:0 13px}
+#flyMode button[aria-pressed=true]{background:var(--a);color:#052724}
+#flyMode button:hover:not([aria-pressed=true]),#studio button:hover:not(#runCode){background-color:#274258}
+#instruments[aria-pressed=true],#instruments i{color:var(--a)}
+.program #instruments,.program #exitData,body:not(.program) .coding,.program #goBar,.program #controlsHint,.program #sticks,.program .gauges,.program [data-do=lock],.program [data-do=hide],.program [data-do=telemetry]{display:none!important}
+.program #stage,.dash #stage{margin-left:var(--labWidth)}
+.dash{--labWidth:clamp(316px,28vw,400px)}
+.dash.clean #studio,.program.clean #studio,.program.clean #sensorStrip{display:none}
+.clean #stage{margin-left:0;margin-bottom:0}
+#studio{position:absolute;top:var(--top);bottom:0;left:0;width:var(--labWidth);display:flex;flex-direction:column;z-index:3;background:var(--studioDark);border-right:1px solid #2c4358;min-height:0}
+#studioTop,#statusBar,.labTabs,.fileTools,#tileRow,.reading,.plotKey{display:flex;align-items:center;flex-shrink:0}
+#studioTop{height:51px;gap:6px;padding:0 12px 0 7px;border-bottom:1px solid var(--line);background:#101f2f}
+.labTabs{height:100%}
+#studio button,#studio select{font-size:13px;color:var(--muted);font-weight:600}
+.labTabs button{border-radius:0;height:100%;padding:0 11px;gap:6px;box-shadow:inset 0 -2px transparent}
+.labTabs button[aria-pressed=true]{box-shadow:inset 0 -2px var(--a);color:var(--a)!important}
+.labTabs button b{font:700 15px var(--mono)}
+#wideEditor,#exitData{height:31px;width:31px}#wideEditor svg{width:17px}
+#studio #runCode{height:32px;min-width:74px;padding:0 12px;background:var(--a);color:#032f2c;font-size:14px;font-weight:750;gap:7px}
+#studio #runCode:hover{filter:brightness(1.1)}
+#studio #runCode.running{color:#fff;background:#bc4148}
+#runCode span{font:13px system-ui}
+#codePane,.labPage{flex:1;min-height:0}
+#codePane{display:flex;flex-direction:column}
+.fileTools{height:41px;background:#0d1927;gap:9px;padding:0 14px;border-bottom:1px solid var(--line)}
+.filename{font:13px var(--mono);letter-spacing:-.2px;color:#d3e4f0;padding-right:5px}
+#studio select{border-radius:5px;background:#16293b;border:1px solid #385064;padding:4px;cursor:pointer;font-family:inherit;font-weight:500}
+#studio .fileTools select{font-size:12px}
+#samples{width:94px}#programFiles{width:54px}
+#studio #audioToggle{font-size:12px;padding:6px;white-space:nowrap}
+#studio #audioToggle[aria-pressed=true]{color:var(--a)}
+#editorMount{min-height:0;flex:1;position:relative}
+#editorMount textarea,#editorMount .CodeMirror,.labPage,#runLog{user-select:text;touch-action:auto}
+#editorMount .CodeMirror,#pythonSource{height:100%;width:100%;font:clamp(13px,1vw,15px)/1.61 var(--mono);background:#091422;color:#e1effc}
+#pythonSource{resize:none;padding:12px;border:none;outline:none;white-space:pre}
+.cm-s-owl .CodeMirror-gutters{background:#091422;border-right:1px solid #14273a;padding-left:4px}
+.cm-s-owl .CodeMirror-linenumber{padding:0 9px 0 3px;color:#7792a8}
+.cm-s-owl .CodeMirror-lines{padding:13px 0 24px}
+.cm-s-owl pre.CodeMirror-line,.cm-s-owl pre.CodeMirror-line-like{padding:0 11px}
+.cm-s-owl .CodeMirror-cursor{border-left:2px solid var(--a)}
+.cm-s-owl .CodeMirror-selected,.cm-s-owl.CodeMirror-focused .CodeMirror-selected{background:#1c4962}
+.cm-s-owl span.cm-keyword{color:#d7a9fa}
+.cm-s-owl span.cm-number{color:#ffba7c}
+.cm-s-owl span.cm-def,.cm-s-owl span.cm-property{color:#77d2ff}
+.cm-s-owl span.cm-builtin,.cm-s-owl span.cm-variable-2{color:#5ce5c7}
+.cm-s-owl span.cm-comment{color:#8da6bb;font-style:italic}
+.cm-s-owl span.cm-string,.cm-s-owl span.cm-string-2{color:#b6df9d}
+.cm-s-owl span.cm-operator{color:#e6beff}
+.cm-s-owl span.cm-error{color:#ff9090}
+.cm-s-owl span.CodeMirror-matchingbracket{color:#80ffde;background:#145859}
+#outputArea{border-top:1px solid #314558;flex-shrink:0}
+#statusBar{height:36px;background:#132334;padding:0 11px;gap:12px}
+#statusBar button{font-size:12px;padding:6px 3px;gap:3px}#showLog[aria-expanded=false] i{transform:rotate(-90deg)}
+#runStatus{font-size:12px;color:#66ecd7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#runStatus.problem,.overRange{color:#ffb277!important}
+#runLog{margin:0;padding:10px 15px 16px;white-space:pre-wrap;overflow-wrap:anywhere;overflow:auto;height:clamp(76px,15vh,185px);font:12px/1.55 var(--mono);background:#07101b;color:#c5dfed}
+.labPage{padding:14px 16px 22px;overflow:auto;scrollbar-color:#354c60 transparent}
+.labPage h3{font-size:13px;color:var(--a);margin:16px 0 6px}
+.labPage p{font-size:13px;line-height:1.5;color:#b9cbda;margin:9px 0 13px}
+#guidePane h3{font-size:17px;margin-top:0;color:var(--ink)}
+#guidePane details{border-top:1px solid var(--line);font-size:14px;padding:0}
+#guidePane summary{font-weight:620;color:#e5f5ff;padding:13px 0;cursor:pointer}
+#guidePane summary::marker{color:var(--a)}
+#guidePane summary+p{margin-top:0}
+#guidePane pre{font:13px/1.65 var(--mono);color:#b6eeeb;white-space:pre-wrap;overflow-wrap:anywhere;background:#071220;border-radius:7px;padding:10px;margin:0}
+#guidePane .targets{margin:4px 0 16px;width:100%;font-size:13px}
+#guidePane .targets :is(td,th){font-size:12px;text-align:right;padding:6px;border:0;border-bottom:1px solid #ffffff0d}
+#guidePane .targets :is(td,th):first-child{text-align:left}
+.reading{justify-content:space-between;padding:7px 0;border-bottom:1px solid #cfedff12;font-size:12px;gap:6px;color:#c5d8e6}
+.reading b{font:600 12px var(--mono);color:#f1f6ff;text-align:right}
+#tileRow,#backRow{font-size:13px;display:flex;align-items:center;justify-content:space-between;margin:12px 0}
+#backRow select{font-size:12px}
+#studio #tileRow select{font-size:12px}
+#ledCard{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#ledCard>div{border:1px solid #2a4158;background:#122539;border-radius:8px;padding:10px;color:#c9dff0;font-size:12px}
+#ledCard b{font:600 13px var(--mono);display:block;color:white;margin-top:7px}
+.dot{display:inline-block;border-radius:50%;width:11px;height:11px;background:var(--led,#24e4be);box-shadow:0 0 9px var(--led),0 0 0 1px #a8d9f876;margin-right:6px}
+.plotKey{margin:12px 0 5px;color:var(--muted);font-size:12px;gap:12px}.plotKey b:first-child{color:var(--a)}.plotKey b:last-child{color:#ffb665}
+#sensorPlot{width:100%;height:auto;display:block;background:#081322;border-radius:5px}
+#sensorStrip{display:flex;position:absolute;z-index:3;width:100%;height:59px;bottom:0;left:0;background:#091624f7;border-radius:0;border-top:1px solid #b7dafe40;gap:0;justify-content:space-evenly}
+#sensorStrip>span{display:flex;flex-direction:column;align-items:center;min-width:10%;gap:3px}
+#sensorStrip>span+span{border-left:1px solid var(--line);padding-inline:2.5%}
+#sensorStrip b{font:600 15px var(--mono);color:#f3f9ff}
+#sensorStrip em{font:600 11px system-ui;color:#bacddd}
+#sensorStrip small{font-size:10px;font-weight:400}
+#sensorStrip .dot{margin:3px 0 1px;width:12px;height:12px}
+#sensorStrip i{color:var(--a)}
+#sensorStrip:hover{background:#11273b}
+.program #panel,.program .map{bottom:72px;transform:none}
+.program #panel{width:201px;right:12px}
+.program .tools button{font-size:12px;height:37px;padding:0 8px;gap:6px}
+.program .tools i:last-child{display:none}
+.program #mission{padding:12px;max-width:34%;width:234px}
+.program #stats{padding:11px 13px}
+.program #stats strong{font-size:20px}
+.program #stats .timeStat{min-width:78px}
+.program #stats .hitStat{margin-left:10px;padding-left:10px}
+.program #compass{left:53%}
+.program #tape{width:180px;height:auto}
+.program .map{width:122px;left:12px}
+.program #eventTitle{font-size:17px}
+.program #progress{margin:9px 0}
+.program #detail{font-size:12px;overflow-wrap:anywhere}
+.program #actions{bottom:76px;pointer-events:none}
+.program #cargoState{font-size:11px}
+.program #notice{max-width:42%;font-size:12px}
+.program.wideCode #studio{width:min(82%,1000px);box-shadow:12px 0 50px #020c19ba}
+.program.wideCode #stage{margin-left:0}
+@media(max-width:1240px){
+ .brand span,#instruments span{display:none}#bar .separator{margin:0 5px}
+ #bar .nav{padding:0 8px}
+ .program #tape,.dash #tape{width:140px}
+ .program #panel{width:178px}
+ .program .map{width:97px}
+ .program #stats strong{font-size:17px}
+ .program #stats .timeStat{min-width:68px}
+}
+@media(max-width:1050px){
+ #deviceTitle,.separator{display:none}#bar{gap:3px}
+ #flyMode button{padding:0 10px}
+ .program #compass,.dash #compass{display:none}
+ .program #mission{width:202px;max-width:54%;padding:10px}
+ .program #actions{bottom:118px}
+ .program #notice{top:99px;left:auto;right:12px;transform:none}
+ .program #panel{width:166px}
+ .labTabs button{padding:0 8px}.labTabs button b{display:none}
+}
+@media(max-width:855px){
+ .brand,.nav[data-do=lessons] span,.nav.skillsbtn span,.nav.input i:last-child{display:none}
+ #bar .nav{padding:0 6px}
+ #flyMode button{font-size:12px;padding:0 8px;height:27px}
+}
+@media(max-width:770px){
+ :root{--labHeight:51%}
+ .program #stage,.dash #stage{margin:0 0 var(--labHeight)}
+ .program #studio,.dash #studio{top:auto;bottom:0;right:0;width:100%;height:var(--labHeight);border:0;border-top:1px solid #385264}
+ .program.wideCode #studio{top:var(--top);height:auto;width:100%}
+ .program #mission,.dash #mission{max-width:60%;padding:7px 9px;width:213px}
+ .program #mission #detail,.dash #detail,.program #progress,.dash #progress,.program #notice,.dash #notice,.program .map,.dash .map,.dash .gauges{display:none}
+ .program #eventTitle,.dash #eventTitle{font-size:14px}
+ .program #mission .row,.dash #mission .row{margin-top:4px}
+ .program #stats,.dash #stats{padding:7px 9px}
+ .program #stats .hitStat,.dash #stats .hitStat{display:none}
+ .program #stats span,.dash #stats span{font-size:9px;margin-bottom:2px}
+ .program #sensorStrip{height:44px}
+ #sensorStrip>span{gap:1px}
+ #sensorStrip>span+span{padding-inline:1.5%}
+ #sensorStrip i{display:none}
+ #sensorStrip b{font-size:12px}
+ #sensorStrip em,#sensorStrip small{font-size:9px}
+ .program #panel{bottom:49px;right:6px;width:155px}
+ .program #panel button{height:30px;font-size:11px}
+ .program #actions{bottom:50px;left:7px;transform:none}
+ .program #cargoState{max-width:36vw;overflow:hidden;text-overflow:ellipsis}
+ .dash #actions{bottom:7px}.dash #controlsHint,.dash #panel{display:none}
+ #runLog{height:clamp(53px,9vh,100px);padding:6px 11px;font-size:11px}
+ #statusBar{height:30px}#studioTop{height:40px;padding:0 9px}
+ .fileTools{height:34px;gap:6px;padding-inline:9px}
+ #studio #runCode{height:29px;font-size:13px;min-width:63px;padding:0 8px}
+}
+@media(max-width:610px){
+ #bar .nav{padding:0 4px}#bar{gap:1px}
+ #bar .nav[data-do=fields] i:first-child,#bar .nav[data-do=fields] i:last-child,#bar .icon[data-do=pause]{display:none}
+ #bar .skillsbtn i{display:flex}
+ #bar .nav,#bar .icon{height:30px}
+ #bar .icon{width:26px}
+ #fieldTitle{max-width:80px;font-size:11px;text-overflow:ellipsis;overflow:hidden}
+ #flyMode{padding:2px;margin-inline:2px}
+ #flyMode button{font-size:11px;padding:0 6px}
+}
+@media(max-width:432px){
+ #bar .icon[data-do=full]{display:none}
+ #fieldTitle{max-width:65px}
+ #bar .nav{padding:0 3px}
+ #bar .nav.input{background:none;border:0}
+ .labTabs button{font-size:12px!important;padding:0 6px}
+ #sensorStrip small{display:none}
+ .filename{font-size:11px;padding:0}
+}
+@media(max-width:770px) and (max-height:540px){
+ .program{--labWidth:47%}
+ .program #studio,.dash #studio{height:auto;top:var(--top);width:var(--labWidth)}
+ .program #stage,.dash #stage{margin:0 0 0 var(--labWidth)}
+ #studioTop{height:36px;gap:4px;padding:0 4px}
+ #studio .labTabs button{padding:0 5px;font-size:11px}
+ .filename,#wideEditor{display:none}
+ .program #stats{padding:6px}.program #mission{max-width:57%}
+ #sensorStrip small{display:none}
+}
+@media(max-height:540px){
+ #runLog{height:54px}#studioTop{height:39px}.fileTools{height:35px}
+ #statusBar{height:29px}
+}
+.shareProgram{float:right;font-size:12px;color:var(--a);font-weight:550;line-height:21px}
+@media(max-width:430px){.shareProgram{float:none;display:block}}
+/* Launch controls stay inside the existing instrument stack. */
+#flightTools button{color:#f4fbff;gap:6px;background:#0b1b2bf5;border-color:#517382}
+#flightTools button:hover,#quickStart:hover{background:#203b4c}
+#flightTools i,#speedLevel,.launchTop b,#headingReadout,.rangeLine i,.quickGuide b{color:var(--a)}
+.program #flightTools button{padding-inline:2px}
+@media(max-width:1240px){.program #flightTools button i{display:none}}
+#flightTools button i svg{width:16px;height:16px}
+#speedLevel,#headingReadout,.rangeLine b{font-variant-numeric:tabular-nums}
+#speedStep{white-space:nowrap}
+#quickStart{border-radius:11px;min-height:47px;font-size:14px;font-weight:640;padding:0 15px;gap:9px}
+#quickStart.spinning{color:#ffc166;border-color:#ffb86091}
+#launchForm .launchTop,.bearingLine,.rangeLine,.bearingAdjust{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.launchTop,.bearingLine{font-size:14px;font-weight:650}
+.launchTop{margin-bottom:9px}
+#launchPreview{background-color:#091929;border:1px solid #2b455b;border-radius:12px 12px 0 0;overflow:hidden}
+#launchPreview:has(+.launchSlots) svg rect{cursor:pointer}
+#launchPreview svg{width:100%;display:block;font-size:11px;letter-spacing:1px;font-weight:700;background-image:linear-gradient(#24394960 1px,transparent 1px),linear-gradient(90deg,#24394960 1px,transparent 1px);background-size:22px 22px;background-position:center}
+.launchSlots{display:grid;grid-template-columns:repeat(3,1fr);padding:0 4.16% 9px;background:#091929;border:1px solid #2b455b;border-radius:0 0 12px 12px;border-top:0;margin-bottom:17px}
+.launchSlots button{height:37px;font-weight:600}
+.launchSlots button.on{background:#1d4051;color:var(--a)}
+#headingReadout{font-size:16px}
+.bearingAdjust{margin:9px 0 11px}
+.bearingAdjust button{padding:0 8px;min-width:56px;min-height:35px}
+#bearing{accent-color:var(--a);flex:1;min-width:40px;cursor:pointer;height:30px}
+#launchForm .options{flex-wrap:nowrap;gap:3px}
+#launchForm .options button{padding:4px 2px;font-size:13px}
+.rangeLine{font-size:13px}
+.rangeLine span{flex:1}
+.rangeLine b{color:#d6faff;font-size:13px}
+#content .launchNote,#content .drillStart{font-size:13px;line-height:1.4;color:#b8cddd;margin:10px 0 16px}
+#launchForm .actions button{flex:1}
+#content .quickGuide{font-size:13px;line-height:1.5}
+@media(max-width:1130px){
+ #flightTools button{gap:4px;padding-inline:2px}
+ #quickStart{min-height:42px;font-size:13px;padding:0 12px}
+ #quickStart kbd{display:none}
+}
+@media(max-width:900px),(max-height:560px){
+ #flightTools button i{display:none}
+ #quickStart{min-height:37px;font-size:12px;padding:0 9px}
+ #goBar{gap:5px}
+}
+@media(max-width:650px){
+ #goBar{max-width:70vw;flex-wrap:wrap;justify-content:center}
+ .touch #goBar{max-width:94vw}
+ #quickStart{min-height:35px}
+}
+@media(max-width:570px){
+ .program.touch #panel{bottom:49px;right:6px;transform:none}
+ .touch #panel{width:min(166px,calc(100vw - 195px))}
+ #flightTools button{font-size:11px}
+ #launchForm .actions button{padding:0 8px}
+}
+@media(max-height:490px){
+ #panel{gap:4px}
+ #flightTools button{font-size:10px}
+ #quickStart,#go{min-height:32px}
+ .touch #panel{bottom:102px}
+ .program #panel{bottom:48px}
+}
+
+/* Fast Track in Program mode */
+#matchTools:not([hidden]){display:flex;align-items:center;gap:5px;padding:6px 10px;background:#0f2131;border-bottom:1px solid var(--line);flex-shrink:0}
+#studio #matchTools button{flex:1;white-space:nowrap;height:32px;font-size:12px;gap:5px;border:1px solid #34506a;color:#d3e4ee}
+#studio #matchTools #placeDrone{flex:1.35;background:#14413f;color:#8fffe6;border-color:#287366}
+#studio #matchTools #placeDrone:hover{background:#205e55}
+#matchTools i svg{width:15px;height:15px}
+#studio #matchTools button:disabled{opacity:.47}
+.program #mission.solo #progress{gap:2px}
+#studio:has(#matchTools:not([hidden])) #runCode{white-space:nowrap}
+.missionTabs .options{margin-bottom:14px}
+.matchTable{margin-top:14px;font-variant-numeric:tabular-nums}
+.matchTable small{display:block;font-size:12px;line-height:1.35;color:var(--muted)}
+.matchTable td:first-child{color:var(--ink);font-weight:600}
+.matchTable td:first-child small{font-weight:400}
+.matchTable :is(th,td):not(:first-child){text-align:right;white-space:nowrap}
+#rtTable td:last-child{font-weight:650;color:var(--a)}
+.matchReadout{display:flex;align-items:center;justify-content:space-between;gap:6px;color:#cbdeed;padding:8px 14px;margin-bottom:12px;border:1px solid #2e5265;border-radius:10px;background:#071827;font-size:14px;font-variant-numeric:tabular-nums}
+.matchReadout b,#rtPoints{color:var(--a);font-size:16px;font-weight:680}
+.placeLayout{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:22px}
+#placeMap{width:100%;height:auto;display:block;border-radius:12px;touch-action:none;cursor:crosshair;outline:1px solid #345069}
+#placeMap:focus-visible{outline:2px solid var(--a)}
+.mapCaption,.bearingLine{display:flex;align-items:center;justify-content:space-between;font-size:13px;gap:8px;margin-top:10px}
+.mapCaption b{color:var(--muted)}
+#zoomRoom{min-height:30px;font-size:12px;padding:4px 12px}
+.positionForm .options{flex-wrap:nowrap;gap:4px;margin-bottom:10px}
+.positionForm .options button{padding:4px;min-height:30px}
+.positionForm small{font-size:12px;color:var(--muted);display:block;margin:5px 0 12px}
+.coordPair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.coordPair label,.bearingLine label{font-weight:600;font-size:13px}
+.coordPair input{display:block;width:100%;min-width:0;margin-top:4px;border-radius:8px;background:#081929;color:var(--ink);border:1px solid #425970;font:inherit;font-size:14px;padding:6px 8px}
+#placeHead{display:block;width:100%;margin:7px 0 12px;accent-color:var(--a)}
+#placeDegree{font-weight:700;color:var(--a)}
+#eligibility{font-size:13px;background:#142f3f;border-radius:9px;padding:9px 12px;line-height:1.4}
+#eligibility.legal{color:#94f5e4;background:#103534}
+#eligibility.open{color:#ffdaa0;background:#382d22}
+#eligibility.invalid{color:#ffa798;background:#3e222c}
+@media(max-width:1250px){
+ #studio:has(#matchTools:not([hidden])) .labTabs button{padding-inline:7px}
+ #studio:has(#matchTools:not([hidden])) .labTabs b{display:none}
+ #studio:has(#matchTools:not([hidden])) #runCode{font-size:13px;padding-inline:7px}
+}
+@media(max-height:715px){
+ dialog:has(#placeMap) #content{padding-block:12px}
+ dialog:has(#placeMap) .head{padding-block:8px}
+ #content .resetIntro{margin-bottom:9px}
+ .mapCaption{margin-top:5px}
+}
+@media(max-width:575px){
+ .placeLayout{grid-template-columns:minmax(0,1fr);gap:12px}
+ #placeMap{max-width: min(100%,31dvh);margin:auto}
+ .mapCaption{max-width:340px;margin:6px auto 0}
+ #content:has(#placeMap) .actions{position:sticky;bottom:0;background:#101f2f;padding:8px 0}
+ .matchReadout{padding:7px 9px;font-size:12px}
+ .matchReadout b,#rtPoints{font-size:14px}
+ .matchTable{font-size:12px}
+ .matchTable :is(th,td){padding:6px 3px}
+ .matchTable small{font-size:11px}
+}
+@media(max-width:390px),(max-height:540px) and (max-width:770px){
+ #studio:has(#matchTools:not([hidden])) .labTabs button{padding-inline:4px}
+ #studio:has(#matchTools:not([hidden])) #runCode span,#matchTools i{display:none}
+ #studio:has(#matchTools:not([hidden])) #studioTop{gap:2px;padding-inline:4px}
+ #studio #matchTools{padding:4px}
+ #studio #matchTools button{height:27px;font-size:11px}
+}

@@ -1,0 +1,10 @@
+Owl Flight Lab runs Python locally in a Web Worker.
+Pyodide 0.29.3, unmodified browser distribution. Mozilla Public License 2.0.
+Source https://github.com/pyodide/pyodide/tree/0.29.3
+See MPL-2.0.txt. Includes CPython 3.13.2 under the PSF license in PSF.txt.
+simple-pid 2.0.1 by Martin Lundberg, MIT license in PID-LICENSE.txt.
+Source https://github.com/m-lundberg/simple-pid
+CodeMirror 5.65.20, MIT license in ../editor/LICENSE.txt.
+Source https://github.com/codemirror/codemirror5
+The virtual CoDrone EDU classroom API is an independent simulation.
+Robolink does not supply or certify the simulated aircraft.

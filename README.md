@@ -1,6 +1,20 @@
 # Omar Cortez STEM Portfolio
 
-A four-page, static portfolio for a web design course. The site highlights active STEM education work in robotics, programming, and drones.
+A static portfolio for a web design course. The site highlights active STEM education work in robotics, programming, and drones.
+
+## Owl Flight Lab
+
+[Launch the simulator](https://omcortez.github.io/omar-cortez-stem-portfolio/flight-lab/) · [Lessons](https://omcortez.github.io/omar-cortez-stem-portfolio/flight-lab/#lessons) · [Fast Track](https://omcortez.github.io/omar-cortez-stem-portfolio/flight-lab/#skills)
+
+Fly with a keyboard, touch, Xbox controller, or CoDrone EDU controller. Program a virtual drone with Python. Student code runs in the browser. No installation or account is required.
+
+- [Pilot practice](https://omcortez.github.io/omar-cortez-stem-portfolio/flight-lab/#skills-practice)
+- [Timed piloting](https://omcortez.github.io/omar-cortez-stem-portfolio/flight-lab/#skills-run)
+- [Autonomous skills](https://omcortez.github.io/omar-cortez-stem-portfolio/flight-lab/#skills-auto)
+- [Student flight book](https://omcortez.github.io/omar-cortez-stem-portfolio/flight-lab/lessons/Owl-Flight-Lab-Lessons.pdf)
+- [Teacher guide and build instructions](flight-lab/README.txt)
+
+Edit simulator source in `flight-lab/`. Run `python3 flight-lab/build.py` to update the game in `dist/flight-lab/`. To test locally, serve `dist` over HTTP on localhost. The existing Pages workflow publishes `dist` on pushes to `main`. Keep the [Python runtime notices](dist/flight-lab/python/NOTICE.txt) and [editor license](dist/flight-lab/editor/LICENSE.txt) with the game.
 
 ## Pages
 
