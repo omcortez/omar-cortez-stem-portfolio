@@ -33,6 +33,7 @@ function toggleConsole(open){
  $("runLog").hidden=!open;editor?.refresh()
 }
 function configureLab(){
+ configureSwarm();
  $("matchTools").hidden=!sim.autonomous;
  const timedAuto=sim.autonomous&&sim.limit,clockBtn=document.querySelector('#bar [data-do="pause"]');
  clockBtn.title=timedAuto?"Match clock and score (Esc)":"Pause (Esc)";
@@ -51,7 +52,7 @@ function configureLab(){
    let code=localDrafts.get(key);
    if(code==null)try{code=localStorage.getItem(key)}catch{autoSave=false}
    $("colorTile").value=$("backTile").value="";$("backRow").hidden=true;
-   writeSource(code??activityStarter(sim));showPane("code")
+   writeSource(code??(sim.swarm?swarmSample(0):activityStarter(sim)));showPane("code")
  }
  if(sim.skills&&followsHeading(sourceText(),sim)&&sourceText()!==activityStarter(sim)){
    writeSource(activityStarter(sim));storeDraft()
@@ -59,7 +60,8 @@ function configureLab(){
  prepEducation(sim,flightOptions());
  $("runLog").textContent="";
  logText((sim.guide?.name||sim.field.name)+" · "+(autoSave?"Draft saved on this browser.":"Use File > Save .py to keep your work."));
- logText(sim.skills?"Start · "+(sim.from===1?laneNames[sim.slot]:"Phase "+sim.from)+" · "+deg3(sim.startPad.yaw)+". Open Guide for coordinates.":"Run starts at the launch pad. Open Guide for coordinates.");
+ if(sim.swarm)logText("Run dims the stage. Select a drone number to see its sensors.");
+ else logText(sim.skills?"Start · "+(sim.from===1?laneNames[sim.slot]:"Phase "+sim.from)+" · "+deg3(sim.startPad.yaw)+". Open Guide for coordinates.":"Run starts at the launch pad. Open Guide for coordinates.");
  if(sim.autonomous)logText(sim.limit?"Press Run to start 3:00. Reset drone keeps the clock running and saves completed tasks.":"Untimed autonomous practice. Reset drone to choose any clear spot.");
  statusLab("Ready");renderGuide();updateSensors();dirty=true
 }
@@ -111,10 +113,10 @@ function initStudio(){
    $("pythonSource").onkeydown=e=>{if((e.ctrlKey||e.metaKey)&&e.key==="Enter"){e.preventDefault();runOrStop()}}
  }
  for(const x of Object.keys(palette))if(x!=="Unknown")for(const k of ["colorTile","backTile"])$(k).add(new Option(x,x));
- for(const [i,[title]] of labSamples.entries())$("samples").add(new Option(title,i));
+
  $("samples").onchange=e=>{
    const n=e.target.value;e.target.value="";
-   if(n!=="")replaceSource(sampleFor(Number(n),sim))
+   if(n!=="")replaceSource(sim.swarm?swarmSample(+n):sampleFor(Number(n),sim))
  };
  $("programFiles").onchange=e=>{
    const cmd=e.target.value;e.target.value="";
@@ -136,7 +138,7 @@ function initStudio(){
  $("colorTile").onchange=$("backTile").onchange=()=>{
    sim.card=$("colorTile").value;sim.backCard=$("backTile").value;$("backRow").hidden=!sim.card;dirty=true;updateSensors()
  };
- $("pilotMode").onclick=()=>{if(programMode)setProgramMode(false,sim.index,sim.mode,sim.lesson,sim.from)};
+ $("pilotMode").onclick=()=>{if(sim.swarm)return setProgramMode(false,0,"practice",-1);if(programMode)setProgramMode(false,sim.index,sim.mode,sim.lesson,sim.from)};
  $("programMode").onclick=()=>{if(!programMode)setProgramMode(true,sim.index,sim.skills?"timed":sim.mode,sim.lesson,sim.skills?1:sim.from)};
  $("instruments").onclick=$("exitData").onclick=toggleDash;
  $("wideEditor").onclick=changeWidth;

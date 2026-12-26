@@ -67,7 +67,7 @@ function ranges(s){
  const p=s.p,m=unitsOf(s),dx=sin(p.yaw)/m,dy=cos(p.yaw)/m;
  let front=999,bottom=(p.z-s.restHeight)*m,step=s.skills?.008:.015;
  // The range finder sits at the nose. Distance to the floor comes from the underside.
- const offset=s.skills?.069:.34;
+ const offset=s.skills||s.member!=null?.069:.34;
  for(let a=0;a<=1.500001;a+=step){
    if(beamHit(s,p.x+dx*(offset+a),p.y+dy*(offset+a),p.z)){front=Math.round(a*1000)/10;break}
  }

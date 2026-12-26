@@ -8,6 +8,7 @@ A static portfolio for a web design course. The site highlights active STEM educ
 
 Fly with a keyboard, touch, Xbox controller, or CoDrone EDU controller. Program a virtual drone with Python. Student code runs in the browser. No installation or account is required.
 
+- [Swarm Lab](https://omcortez.github.io/omar-cortez-stem-portfolio/flight-lab/#swarm) lets students arrange 2 to 10 drones and program a light show with CoDrone EDU Python.
 - [Pilot practice](https://omcortez.github.io/omar-cortez-stem-portfolio/flight-lab/#skills-practice)
 - [Timed piloting](https://omcortez.github.io/omar-cortez-stem-portfolio/flight-lab/#skills-run)
 - [Autonomous skills](https://omcortez.github.io/omar-cortez-stem-portfolio/flight-lab/#skills-auto)

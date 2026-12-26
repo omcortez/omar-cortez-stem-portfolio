@@ -602,6 +602,106 @@ details{padding:15px 0 0;font-size:14px}details[open] summary{margin-bottom:12px
  #studio #matchTools{padding:4px}
  #studio #matchTools button{height:27px;font-size:11px}
 }
+
+/* Swarm Lab setup */
+.swHero{position:relative;background:#0a1827;border-radius:12px;overflow:hidden;border:1px solid var(--line);margin-bottom:20px}
+#fleetPreview{display:block;width:100%;height:clamp(128px,24dvh,210px)}
+.swBadge{position:absolute;top:11px;left:11px;display:flex;align-items:center;gap:7px;color:var(--a);font-size:10px;font-weight:700;letter-spacing:1.6px;background:#102134da;border:1px solid #6fffd54d;border-radius:7px;padding:5px 9px}
+.swBadge svg{width:16px;height:16px}
+.swQuestion{font-weight:650;font-size:21px;letter-spacing:-.4px;margin-bottom:2px}
+.swNumbers{display:grid;grid-template-columns:repeat(9,1fr);gap:7px;margin:12px 0 21px}
+.swNumbers button{background:#1b3247;border:1px solid #354b60;font-size:17px;min-height:45px;font-weight:660}
+.swNumbers button:hover{background:#264860}
+.swNumbers button[aria-pressed=true]{color:var(--a);background:#134549;border-color:var(--a);box-shadow:0 0 0 1px var(--a) inset}
+dialog:has(#padMap){width:608px;max-height:96dvh}
+dialog:has(#padMap) .head{padding-block:10px}
+#content:has(#padMap){padding-block:15px}
+.swPresets .options{margin-bottom:9px;flex-wrap:nowrap}
+.swPresets .options button{min-height:32px;padding:4px}
+#content p.swHelp{font-size:13px;margin:0 0 10px}
+.swMap{display:flex;justify-content:center;background:#091521;border-radius:11px;border:1px solid var(--line);overflow:hidden}
+#padMap{display:block;width:min(100%,max(52dvh,310px));height:auto;aspect-ratio:11/7;cursor:crosshair;touch-action:none}
+#padMap:focus-visible{outline:2px solid var(--a);outline-offset:-2px}
+.swCoords{margin-top:11px;display:grid;gap:10px;grid-template-columns:1fr 1.6fr 1.6fr}
+.swCoords label{font-size:12px;font-weight:600;min-width:0;color:var(--muted)}
+.swCoords :is(select,input){display:block;width:100%;padding:8px 9px;height:37px;border:1px solid #41556b;color:#fff;background:#071628;font:600 15px var(--mono);border-radius:7px;margin-top:4px}
+.swCoords :focus-visible{outline:1px solid var(--a)}
+#padInfo{font-size:12px;color:#c7dbe9;margin:9px 0 0}
+#padInfo.invalid{color:#ffae83;font-weight:600}
+.swDoc{color:var(--a);text-underline-offset:3px}
+@media(max-width:540px){
+ dialog:has(.swQuestion) #content,dialog:has(#padMap) #content{padding:12px}
+ .swNumbers{grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:15px}
+ .swNumbers button{min-height:38px}
+ .swCoords{gap:7px}.swCoords label{font-size:11px}
+ #content:has(#padMap) .actions button{font-size:13px;padding-inline:5px}
+}
+@media(max-height:570px){
+ #content:has(#padMap) .actions,#content:has(.swQuestion) .actions{position:sticky;bottom:0;background:#101f2f;padding:8px 0}
+}
+@media(max-width:1360px){.brand span{display:none}}
+@media(max-width:935px){#swarmEntry span{display:none}}
+@media(max-width:505px){#swarmEntry{display:none}}
+/* Stage controls leave the center free for the light show. */
+.fleetMode #stage :is(.hud,#notice,#phaseAlert,#showHUD),.fleetMode :is(#tileRow,#backRow,#swarmEntry,#bar .input){display:none!important}
+.fleetMode.showStage #stage{margin:0!important}
+.fleetMode.showStage :is(#studio,#sensorStrip){display:none!important}
+body:not(.showStage) #stageRun{display:none}
+#swarmHUD{position:absolute;inset:0;z-index:2;pointer-events:none;--swbase:59px;font-size:13px;font-weight:600}
+.showStage #swarmHUD{--swbase:0px}
+#swarmHUD button{pointer-events:auto}
+.swTop,.swTools,#swSelect{position:absolute;display:flex;align-items:center;gap:8px;left:0;right:0;justify-content:center}
+#swarmHUD .plate{border-radius:11px;height:40px}
+.swTop{top:var(--pad);padding-inline:var(--pad)}
+#swEdit{padding:0 12px;margin-right:auto}
+#swEdit i:first-child{color:var(--a)}
+#swEdit span,#swLive b{color:var(--muted);font-size:12px}
+#swLive{display:flex;align-items:center;gap:11px;padding:0 14px}
+#swTime{font:600 14px var(--mono);border-left:1px solid #c3e6fa42;padding-left:11px}
+#swLive.live time{color:var(--a)}
+#showStage{width:40px}
+#swWarn{position:absolute;top:calc(var(--pad) + 47px);left:50%;transform:translateX(-50%);white-space:nowrap;color:#ffc3a0;background:#441e0ee0;border-radius:8px;padding:6px 12px}
+.swTools{bottom:calc(var(--swbase) + 55px)}
+.swCams{display:flex;padding:4px;gap:2px}
+.swCams button,#swLabels,#stageRun{padding:0 16px}
+.swCams button:hover,#swSelect button:hover{background:#33475e}
+.swCams button[aria-pressed=true],#swarmHUD #stageRun{background:var(--a);color:#07302e}
+#swarmHUD #stageRun.live{background:#ee745d;color:#101621}
+#swarmHUD #swLabels[aria-pressed=true],#swSelect button[aria-pressed=true]{color:var(--a);border-color:#42f3d9;background:#10373fe6}
+#swSelect{bottom:calc(var(--swbase) + 12px);gap:5px}
+#swSelect button{gap:6px;background:#0d1d2eef;border:1px solid #abc3df55;padding:0 12px;height:34px;font:600 14px var(--mono)}
+#swSelect i{width:9px;height:9px;border-radius:50%;background:var(--lamp);box-shadow:0 0 8px var(--lamp);border:1px solid #ffffff40}
+@media(max-width:770px){#swarmHUD{--swbase:44px}}
+@container field (max-width:615px){
+ #swEdit span{display:none}
+ #swSelect button{padding:0 7px}
+}
+@container field (max-width:530px){
+ .swTop{top:8px;padding-inline:8px;gap:5px}
+ #swarmHUD .plate{height:33px;border-radius:9px}
+ #showStage{width:33px}#showStage svg{width:17px}
+ #swEdit,#swLive{gap:5px;padding-inline:8px;font-size:12px}
+ #swTime{font-size:12px;padding-left:6px}
+ #swLive b{font-size:11px}#swWarn{top:46px;font-size:11px}
+ #swSelect{gap:3px;bottom:calc(var(--swbase) + 6px)}
+ #swSelect button{gap:3px;min-width:26px;height:28px;padding-inline:clamp(2px,1cqw,6px);font-size:12px}
+ #swSelect i{width:7px;height:7px}
+ .swTools{bottom:calc(var(--swbase) + 39px);font-size:12px;gap:4px}
+ .swCams button,#swLabels,#stageRun{padding:0 clamp(6px,2.6cqw,14px)}
+}
+@container field (max-width:340px){
+ #swLive b,#swEdit i:first-child{display:none}
+ #swTime{padding:0;border:0}
+ #swSelect button{padding-inline:0;min-width:21px}
+ #swSelect i{width:5px;height:5px}
+}
+@media(max-height:510px){
+ .swTop{top:6px}
+ .swTools{bottom:calc(var(--swbase) + 39px)}
+ #swSelect{bottom:calc(var(--swbase) + 5px)}
+ #swSelect button{height:28px}
+ #swarmHUD .plate{height:33px}
+}
 </style>
 </head>
 <body>
@@ -613,6 +713,7 @@ details{padding:15px 0 0;font-size:14px}details[open] summary{margin-bottom:12px
  <button data-do="fields" class="nav" title="Choose field and mode"><i data-icon="map"></i><span id="fieldTitle">Flight Hangar</span><i data-icon="chev"></i></button>
  <button data-do="lessons" class="nav" title="Guided lessons"><i data-icon="book"></i><span>Lessons</span></button>
  <button data-do="skills" class="nav skillsbtn" title="Fast Track solo skills"><i data-icon="flag"></i><span>Skills</span></button>
+ <button class="nav" id="swarmEntry" data-do="swarm" aria-label="Swarm Lab" title="Swarm Lab · Python"><i data-icon="fleet"></i><span>Swarm</span></button>
  <div class="fill"></div>
  <div id="flyMode" role="group" aria-label="Flight mode">
    <button id="pilotMode" aria-pressed="true">Pilot</button><button id="programMode" aria-pressed="false">Program</button>
@@ -667,6 +768,22 @@ details{padding:15px 0 0;font-size:14px}details[open] summary{margin-bottom:12px
 </aside>
 <main id="stage" aria-label="Flight simulator">
  <canvas id="world" role="img" aria-label="Practice field and drone"></canvas>
+ <div id="swarmHUD" hidden>
+  <div class="swTop">
+   <button class="plate" data-do="editPads" id="swEdit" title="Edit formation"><i data-icon="fleet"></i><strong id="swCount"></strong><span>Formation</span><i data-icon="chev"></i></button>
+   <div id="swLive" class="plate"><b id="swAir"></b><time id="swTime">00:00.0</time></div>
+   <button class="plate" data-do="showStage" id="showStage" aria-label="Expand stage" title="Expand stage"><i data-icon="expand"></i></button>
+  </div>
+  <div id="swWarn" role="status" hidden></div>
+  <div class="swTools">
+   <div class="swCams plate" role="group" aria-label="Stage view">
+    <button data-do="swCam-0" aria-pressed="true">Stage</button><button data-do="swCam-1" aria-pressed="false">Top</button><button data-do="swCam-2" aria-pressed="false">Front</button>
+   </div>
+   <button id="swLabels" class="plate" data-do="swLabels" aria-pressed="true">IDs</button>
+   <button id="stageRun" data-do="stageRun" class="plate">Run</button>
+  </div>
+  <div id="swSelect" role="group" aria-label="Select a drone for sensors"></div>
+ </div>
  <button id="mission" class="hud plate" data-do="mission">
    <div class="kicker"><i data-icon="flag"></i><span id="eventMode">PRACTICE</span><span class="fill"></span><i data-icon="chev"></i></div>
    <div class="row"><strong id="eventTitle"></strong><b id="progressText"></b></div>
@@ -711,7 +828,7 @@ details{padding:15px 0 0;font-size:14px}details[open] summary{margin-bottom:12px
  <div id="sticks" hidden><div class="stick" data-stick="0"><em>Yaw / Throttle</em><div></div></div><div class="stick" data-stick="2"><em>Roll / Pitch</em><div></div></div></div>
  <button id="showHUD" hidden data-do="hide" class="plate">Show instruments</button>
  <button id="sensorStrip" aria-label="Show live sensors" hidden>
-  <span class="stripLamp"><span class="dot" id="stripLight"></span><em>RGB</em></span>
+  <span class="stripLamp"><span class="dot" id="stripLight"></span><em id="stripID">RGB</em></span>
   <span><em>Height <small>cm</small></em><b id="stripH">0</b></span>
   <span><em>Front <small>cm</small></em><b id="stripF">999</b></span>
   <span><em>X <small>cm</small></em><b id="stripX">0</b></span>
@@ -1625,7 +1742,7 @@ function ranges(s){
  const p=s.p,m=unitsOf(s),dx=sin(p.yaw)/m,dy=cos(p.yaw)/m;
  let front=999,bottom=(p.z-s.restHeight)*m,step=s.skills?.008:.015;
  // The range finder sits at the nose. Distance to the floor comes from the underside.
- const offset=s.skills?.069:.34;
+ const offset=s.skills||s.member!=null?.069:.34;
  for(let a=0;a<=1.500001;a+=step){
    if(beamHit(s,p.x+dx*(offset+a),p.y+dy*(offset+a),p.z)){front=Math.round(a*1000)/10;break}
  }
@@ -1674,6 +1791,55 @@ function prepEducation(s,config){
  if(s.skills)s.setStation(config.station||0);
  s.hoverZ=.80/m+s.restHeight;
  return s;
+}
+
+// Shared launch coordinates, in cm from the stage center, positive X forward and Y left.
+// Flight uses metres with +x east and +y north. Each drone keeps a separate odometry origin.
+const SWARM_FIELD=5;
+const swarmField={name:"Swarm Lab",type:"swarm",indoor:true,w:6,d:8,h:5,gates:[],blocks:[]};
+function swarmLayout(n,shape="line"){
+ return Array.from({length:n},(_,i)=>{
+   const t=i-(n-1)/2;
+   if(shape==="ring"){
+     const angle=TAU*i/n,r=Math.min(240,Math.max(110,n*21));
+     return [Math.round(r*cos(angle)),Math.round(-r*sin(angle))];
+   }
+   if(shape==="vee")return [Math.round((n-1)*33-Math.abs(t)*130),Math.round(-t*100)];
+   if(shape==="grid"){
+     const cols=Math.ceil(n/2),row=i>=cols?1:0,count=row?n-cols:cols;
+     return [row?-90:90,Math.round(((count-1)/2-i%cols)*150)]
+   }
+   return [0,Math.round(-t*Math.min(160,900/(n-1)))];
+ });
+}
+function swarmProblem(pads){
+ if(!Array.isArray(pads)||pads.length<2||pads.length>10)return "Choose 2 to 10 drones.";
+ for(const [i,p] of pads.entries()){
+   if(!Array.isArray(p)||p.length!==2||!p.every(Number.isFinite)||Math.abs(p[0])>300||Math.abs(p[1])>500)
+     return "Drone "+i+" needs X from −300 to 300 and Y from −500 to 500 cm.";
+   for(let j=0;j<i;j++)if(hypot(p[0]-pads[j][0],p[1]-pads[j][1])<61)
+     return "Move drones "+j+" and "+i+" at least 61 cm apart.";
+ }
+ return "";
+}
+function setSwarmPad(s,[x,y]){
+ const east=-y/100,north=4+x/100;
+ Object.assign(s.p,{x:east,y:north,z:s.restHeight,yaw:0});
+ s.home={x:east,y:north,r:.245};s.startPad={...s.p};s.origin={...s.p};s.zeroYaw=0;
+}
+function swarmMember(pad,i){
+ const s=new Flight(0,"free");
+ s.field=swarmField;s.index=SWARM_FIELD;s.member=i;s.wallRadius=.12;s.restHeight=.04;
+ setSwarmPad(s,pad);
+ s.light={rgb:[255,255,255],level:1,mode:"solid",speed:5,start:0};
+ return s;
+}
+function swarmStage(pads){
+ const root=new Flight(0,"free");
+ root.index=SWARM_FIELD;root.field=swarmField;root.swarm=true;
+ root.pads=pads.map(p=>[...p]);
+ root.fleet=pads.map((p,i)=>prepEducation(swarmMember(p,i),{}));
+ return root;
 }
 
 // Software perspective renderer. The Chromebook only needs a 2D canvas.
@@ -2216,6 +2382,7 @@ class Camera {
  }
  paint(sim,view,reticle){
    if(!this.w||!this.h)return;
+   if(sim.swarm)return paintSwarm(this,sim);
    this.set(sim,view);
    if(sim.skills)return this.skillScene(reticle);
    const c=this.ctx,p=sim.p,f=sim.field,goal=sim.target;
@@ -2570,6 +2737,7 @@ function skillsMap(canvas,s,large){
 
 const $=id=>document.getElementById(id);
 const paths={
+ fleet:"M9 5a3 3 0 1 0 6 0 3 3 0 1 0-6 0ZM2 17a3 3 0 1 0 6 0 3 3 0 1 0-6 0Zm14 0a3 3 0 1 0 6 0 3 3 0 1 0-6 0ZM10 9l-2 3m6-3 2 3m-6 5h4",
  map:"m3 5 6-3 6 3 6-3v17l-6 3-6-3-6 3ZM9 2v17m6-14v17",
  book:"M12 6Q8 3 2 4v15q6-1 10 2 4-3 10-2V4q-6-1-10 2v15",
  keyboard:"M4 5h16q2 0 2 2v10q0 2-2 2H4q-2 0-2-2V7q0-2 2-2ZM6 9h.1m3.9 0h.1m3.9 0h.1m3.9 0h.1M6 12h.1m3.9 0h.1m3.9 0h.1m3.9 0h.1M8 15.5h8",
@@ -2909,6 +3077,7 @@ function pilotScoreDisplay(show){
  if(show)setText("pilotPoints",sim.score)
 }
 function refresh(){
+ if(sim.swarm)return refreshSwarm();
  const p=sim.p,flight=sim.active,g=sim.guide;
  const [title,desc]=sim.hint,n=g?sim.step:sim.count,free=sim.mode==="free";
  setText("fieldTitle",sim.field.name);
@@ -3126,7 +3295,7 @@ function goField(f,m="practice",l=-1,phase=1){
  const station=sim.stationMode,headless=sim.headless&&!sim.guide;
  autoStart=null;needsPlacement=false;
  const mod=sim.module,Course=programMode?AutonomousFlight:SkillsFlight;
- sim=f===4?new Course(m,phase,startChoices[m==="timed"?1:phase]):l>=0?new SchoolFlight(l,mod):new Flight(f,m,l,mod);fps=0;batch=0;frames=0;
+ sim=f===SWARM_FIELD?swarmStage(swarmPads):f===4?new Course(m,phase,startChoices[m==="timed"?1:phase]):l>=0?new SchoolFlight(l,mod):new Flight(f,m,l,mod);fps=0;batch=0;frames=0;
  if(sim.skills&&station)sim.setStation(station);
  if(!sim.guide)sim.headless=headless;
  if(keepSpeed)sim.setSpeed(level);
@@ -3168,7 +3337,7 @@ function fieldsPage(){
  frame("Choose a field",options(Object.entries(modes).map(([k,v])=>["mode-"+k,v,k===fieldMode]))+"<p>"+pref+'</p><div class="grid">'+fields.map((f,i)=>{
    let b=best(fieldMode+i);
    return button("field-"+i,'<canvas aria-hidden="true" id="thumb'+i+'"></canvas><span class="copy"><b>'+f.name+'</b><small>'+f.desc+'</small>'+(b!=null?'<small>Best here · '+(fieldMode==="timed"?b+" pts":formatTime(b))+'</small>':"")+'</span>',"choice field"+(sim.index===i&&fieldMode===sim.mode?" on":""))
- }).join("")+'</div>'+actions(button("skills",I("flag")+" Fast Track · Solo skills"))+'<p class="soft">Choosing a field starts a new flight. Your best results stay in this browser.</p>');
+ }).join("")+'</div>'+actions(button("skills",I("flag")+" Fast Track · Solo skills"),button("swarm",I("fleet")+" Swarm Lab · Python"))+'<p class="soft">Choosing a field starts a new flight. Your best results stay in this browser.</p>');
  fields.forEach((_,i)=>{
    const v=new Camera($("thumb"+i)),s=new Flight(i);
    s.p.z=1.4;v.paint(s,0,false);
@@ -3188,7 +3357,7 @@ function menu(name){
  clearKeys();page=name;
  switch(name){
  case "controls":controlsPage();break;
- case "fields":fieldMode=sim.guide?"practice":sim.mode;fieldsPage();break;
+ case "fields":fieldMode=sim.guide||sim.swarm?"practice":sim.mode;fieldsPage();break;
  case "lessons":lessonMenu();break;
  case "skills":skillsMenu();break;
  case "views":cameraMenu();break;
@@ -3213,9 +3382,11 @@ function menu(name){
   frame("Route map",'<canvas id="bigMap" width="640" height="600" aria-label="Overhead field map with north at the top"></canvas><p>North is up. The white arrow shows your position and heading. '+(sim.autonomous?"Score tasks in any order. ":"Cyan marks your next target. ")+(sim.skills?"The dot on the blue strip marks your pilot position. Red marks the landing pad.":view===4?"H marks home. The gold P marks your pilot position.":"H marks home.")+'</p>'+actions(button("close","Back to flight","primary")),true);
   drawMap($("bigMap"),true);break;
  case "pause":
+  if(sim.swarm){frame("Swarm paused",actions(button("close","Resume","primary"),button("restart","Reset drones")),true);break}
   if(sim.autonomous&&sim.limit){scoreAuto();break}
   frame("Flight paused",'<p>'+sim.field.name+" · "+(sim.autonomous?"Autonomous practice":sim.guide?.name||modes[sim.mode])+'</p>'+list([choice("close","play","Resume","Continue from the same position."),choice("controls","controls","Controls","Choose your input and see the button map."),choice("gear","settings","Flight settings","Change speed, instruments or module."),choice("restart","reset","Restart","Return to the launch pad.")]),true);break;
  case "reset":
+  if(sim.swarm){goField(SWARM_FIELD,"free");return}
   if(sim.autonomous){newAutoPrompt();break}
   if(!sim.started){goField(sim.index,sim.mode,sim.lesson,sim.from);return}
   frame("Restart this flight?","<p>Return to the launch pad and clear this run’s time and points.</p>"+actions(button("close","Keep flying"),button("restart","Restart","primary")),true);break;
@@ -3229,6 +3400,7 @@ function menu(name){
  }
 }
 function act(a){
+ if(swarmAction(a))return;
  if(matchAction(a))return;
  if(a==="start"){showSetup();return}
  if(page==="start"&&a!=="close"){startAction(a);return}
@@ -3498,7 +3670,8 @@ function paintTrace(d){
 }
 function updateSensors(){
  if($("studio").hidden)return;
- const d=readInstruments(sim);
+ const selected=sim.swarm?sim.fleet[swTarget]:sim;
+ const d=readInstruments(selected);
  const cm=v=>(v*100).toFixed(1),vec=a=>a.join(" / ");
  const light=(id,col)=>{$(id).style.setProperty("--led",ledHex(col))};
  if(programMode){
@@ -3521,7 +3694,7 @@ function updateSensors(){
    colorA:d.colors[0]+" · "+d.rgb[0].join(", "),colorB:d.colors[1]+" · "+d.rgb[1].join(", "),
    battery:d.battery+"%",flight:d.stage+" · S"+d.speed+" "+["","Precision","Normal","Sport"][d.speed],duration:(d.time/1000).toFixed(2),
    counts:vec([d.launches,d.landings,d.hits]),module:(sim.module?"Hook":"Magnet")+(d.load?" · loaded":" · empty"),
-   pitchHz:vec(runSession?.tones||[0,0]),stickL:vec(sticks.slice(0,2)),stickR:vec(sticks.slice(2)),buttons:d.buttons};
+   pitchHz:vec(selected.tones||runSession?.tones||[0,0]),stickL:vec(sticks.slice(0,2)),stickR:vec(sticks.slice(2)),buttons:d.buttons};
  for(const [key,value] of Object.entries(vals))setText("reading-"+key,value)
 }
 function coordinateList(){
@@ -3536,6 +3709,7 @@ function coordinateList(){
  }).join("")+"</tbody></table>"
 }
 function renderGuide(){
+ if(sim.swarm)return swarmGuide();
  if(!programMode)return;
  const guides=[
   ["Start and land","drone = Drone()\ndrone.pair()\ndrone.takeoff()\ndrone.hover(2)\ndrone.land()\ndrone.close()",sim.autonomous?"Use Reset drone to reposition between programs. Your score carries over. Only the last landing counts.":"Run resets the field. Stop ends the simulation. Save your .py file before changing devices."],
@@ -3598,6 +3772,7 @@ function toggleConsole(open){
  $("runLog").hidden=!open;editor?.refresh()
 }
 function configureLab(){
+ configureSwarm();
  $("matchTools").hidden=!sim.autonomous;
  const timedAuto=sim.autonomous&&sim.limit,clockBtn=document.querySelector('#bar [data-do="pause"]');
  clockBtn.title=timedAuto?"Match clock and score (Esc)":"Pause (Esc)";
@@ -3616,7 +3791,7 @@ function configureLab(){
    let code=localDrafts.get(key);
    if(code==null)try{code=localStorage.getItem(key)}catch{autoSave=false}
    $("colorTile").value=$("backTile").value="";$("backRow").hidden=true;
-   writeSource(code??activityStarter(sim));showPane("code")
+   writeSource(code??(sim.swarm?swarmSample(0):activityStarter(sim)));showPane("code")
  }
  if(sim.skills&&followsHeading(sourceText(),sim)&&sourceText()!==activityStarter(sim)){
    writeSource(activityStarter(sim));storeDraft()
@@ -3624,7 +3799,8 @@ function configureLab(){
  prepEducation(sim,flightOptions());
  $("runLog").textContent="";
  logText((sim.guide?.name||sim.field.name)+" · "+(autoSave?"Draft saved on this browser.":"Use File > Save .py to keep your work."));
- logText(sim.skills?"Start · "+(sim.from===1?laneNames[sim.slot]:"Phase "+sim.from)+" · "+deg3(sim.startPad.yaw)+". Open Guide for coordinates.":"Run starts at the launch pad. Open Guide for coordinates.");
+ if(sim.swarm)logText("Run dims the stage. Select a drone number to see its sensors.");
+ else logText(sim.skills?"Start · "+(sim.from===1?laneNames[sim.slot]:"Phase "+sim.from)+" · "+deg3(sim.startPad.yaw)+". Open Guide for coordinates.":"Run starts at the launch pad. Open Guide for coordinates.");
  if(sim.autonomous)logText(sim.limit?"Press Run to start 3:00. Reset drone keeps the clock running and saves completed tasks.":"Untimed autonomous practice. Reset drone to choose any clear spot.");
  statusLab("Ready");renderGuide();updateSensors();dirty=true
 }
@@ -3676,10 +3852,10 @@ function initStudio(){
    $("pythonSource").onkeydown=e=>{if((e.ctrlKey||e.metaKey)&&e.key==="Enter"){e.preventDefault();runOrStop()}}
  }
  for(const x of Object.keys(palette))if(x!=="Unknown")for(const k of ["colorTile","backTile"])$(k).add(new Option(x,x));
- for(const [i,[title]] of labSamples.entries())$("samples").add(new Option(title,i));
+
  $("samples").onchange=e=>{
    const n=e.target.value;e.target.value="";
-   if(n!=="")replaceSource(sampleFor(Number(n),sim))
+   if(n!=="")replaceSource(sim.swarm?swarmSample(+n):sampleFor(Number(n),sim))
  };
  $("programFiles").onchange=e=>{
    const cmd=e.target.value;e.target.value="";
@@ -3701,7 +3877,7 @@ function initStudio(){
  $("colorTile").onchange=$("backTile").onchange=()=>{
    sim.card=$("colorTile").value;sim.backCard=$("backTile").value;$("backRow").hidden=!sim.card;dirty=true;updateSensors()
  };
- $("pilotMode").onclick=()=>{if(programMode)setProgramMode(false,sim.index,sim.mode,sim.lesson,sim.from)};
+ $("pilotMode").onclick=()=>{if(sim.swarm)return setProgramMode(false,0,"practice",-1);if(programMode)setProgramMode(false,sim.index,sim.mode,sim.lesson,sim.from)};
  $("programMode").onclick=()=>{if(!programMode)setProgramMode(true,sim.index,sim.skills?"timed":sim.mode,sim.lesson,sim.skills?1:sim.from)};
  $("instruments").onclick=$("exitData").onclick=toggleDash;
  $("wideEditor").onclick=changeWidth;
@@ -3721,7 +3897,7 @@ function initStudio(){
 
 // Each buzzer uses its own oscillator. No USB or hardware flight path.
 let soundOn=true,speaker=null,programWorker=null,runSession=null;
-const voices=[null,null];
+const voices=Array(20).fill(null);
 function initSound(){
  if(!soundOn)return;
  try{
@@ -3738,13 +3914,13 @@ function playNote(channel,hz){
  }
  if(!hz||!speaker||!soundOn||dialog.open||document.hidden)return;
  const o=speaker.createOscillator(),g=speaker.createGain(),t=speaker.currentTime;
- o.type=channel?"triangle":"square";o.frequency.value=hz;
- g.gain.value=0;g.gain.linearRampToValueAtTime(channel?.072:.031,t+.007);
+ o.type=channel%2?"triangle":"square";o.frequency.value=hz;
+ g.gain.value=0;g.gain.linearRampToValueAtTime((channel%2?.072:.031)/(sim.swarm?Math.sqrt(sim.fleet.length):1),t+.007);
  o.connect(g).connect(speaker.destination);o.start();voices[channel]={hz,o,g}
 }
-function muteNotes(){playNote(0,0);playNote(1,0)}
+function muteNotes(){voices.forEach((v,k)=>{if(v)playNote(k,0)})}
 function flightOptions(){
- return {field:sim.index,mode:sim.mode,spot:sim.autonomous?{x:sim.home.x,y:sim.home.y}:null,lesson:sim.lesson,module:sim.module,phase:sim.from||1,slot:sim.slot,startDegrees:sim.startDegrees,headless:sim.headless,
+ return {pads:sim.pads,field:sim.index,mode:sim.mode,spot:sim.autonomous?{x:sim.home.x,y:sim.home.y}:null,lesson:sim.lesson,module:sim.module,phase:sim.from||1,slot:sim.slot,startDegrees:sim.startDegrees,headless:sim.headless,
    slow:sim.slow,fast:sim.fast,station:sim.stationMode,card:$("colorTile").value,backCard:$("backTile").value,view,
    sticks:axes(),buttons:buttonBits()}
 }
@@ -3760,13 +3936,15 @@ function endRun(err,line){
  const t=runSession?.t||0;
  stopRun();
  if(err){
+   if(sim.swarm&&document.body.classList.contains("showStage"))act("showStage");
    toggleConsole(true);statusLab(line?"Line "+line:"Check console",true);
    logText((line?"Line "+line+" · ":"")+err);
    if(line&&editor){showPane("code");editor.setCursor(line-1,0);editor.scrollIntoView({line:line-1,ch:0},40)}
  }else{
    const label=sim.guide&&sim.success?"Lesson complete":sim.done&&!sim.success?"Time expired":"Finished";
    statusLab(label+" · "+t.toFixed(1)+" s");
-   logText(label+" · "+(sim.guide?sim.step+"/"+sim.total+" steps":sim.score+" pts")+" · "+sim.hits+" hits")
+   if(sim.swarm)logText(label+" · "+sim.fleet.length+" drones · "+t.toFixed(1)+" s");
+   else logText(label+" · "+(sim.guide?sim.step+"/"+sim.total+" steps":sim.score+" pts")+" · "+sim.hits+" hits")
  }
  if(sim.autonomous){
    if(sim.done)return completeAuto(!!sim.success);
@@ -3798,8 +3976,8 @@ function runOrStop(){
  $("samples").disabled=$("programFiles").disabled=$("colorTile").disabled=$("backTile").disabled=true;
  if(editor)editor.setOption("readOnly",true);else $("pythonSource").readOnly=true;
  try{
-   const w=programWorker=new Worker("lab-worker.js");
-   const run=runSession={t:0,acked:-1,queue:[],tones:[0,0],workerView:view,loading:true,idle:0};
+   const w=programWorker=new Worker("lab-worker.js?v=swarm1");
+   const run=runSession={t:0,lightStart:performance.now(),acked:-1,queue:[],tones:[0,0],workerView:view,loading:true,idle:0};
    w.onerror=e=>{if(programWorker===w)endRun(e.message||"Python failed to start. Reload the site and try Run again.")};
    w.onmessage=({data})=>{
      if(w!==programWorker)return;
@@ -3833,6 +4011,15 @@ function playTimeline(elapsed){
    while(r.queue.length&&r.queue[0].t<=r.t+1e-6){
      const f=r.queue.shift();
      if(f.kind==="end")return endRun(f.error,f.line);
+     if(f.confirm&&sim.swarm){
+       page="swConfirm";frame("Swarm connected","<p>Check the formation, then start the program.</p>"+actions(button("close","Start swarm","primary")),true);
+       content.querySelector("button").focus();return
+     }
+     if(f.fleet){
+       sim.started=true;sim.time=f.t;sim.near=f.near;
+       f.fleet.forEach((v,i)=>Object.assign(sim.fleet[i],v));
+       r.tones=f.tones;dirty=true;continue
+     }
      if(f.text!==undefined){logText(f.text);continue}
      const station=sim.stationMode,elapsedMatch=sim.time;
      Object.assign(sim,f.state);
@@ -3845,7 +4032,7 @@ function playTimeline(elapsed){
    }
    statusLab("Running · "+r.t.toFixed(1)+" s")
  }
- playNote(0,r.tones[0]);playNote(1,r.tones[1]);
+ r.tones.forEach((hz,i)=>playNote(i,hz));
  if(!r.loading&&(r.t-r.acked>.025||(!r.queue.length&&r.t!==r.acked))){
    r.acked=r.t;
    programWorker.postMessage({kind:"progress",t:r.t,sticks:axes(),buttons:buttonBits()})
@@ -4072,6 +4259,507 @@ function drawPlacement(typing=false){
  c.setLineDash([7,6]);c.beginPath();c.moveTo(0,-28);c.lineTo(0,-102);c.stroke();c.restore()
 }
 
+// Programs scale with the number of simulated drones. Only the placement example uses simulator extensions.
+const swarmSnippets=[
+ ["First formation",`swarm.takeoff()
+swarm.hover(1)
+
+# Give every other drone a blue light.
+for i in range(0, n, 2):
+    swarm.run_drone(i, "set_drone_LED",
+                    20, 150, 255, 100)
+
+swarm.move_forward(60, "cm", 0.5)
+swarm.hover(1)
+swarm.land()`],
+ ["White lights",`swarm.takeoff()
+swarm.hover(3)
+print("Height (cm)", swarm.get_height())
+swarm.land()`],
+ ["Color ripple",`swarm.takeoff()
+for rgb in [(255, 36, 88), (20, 245, 195),
+            (120, 75, 255), (255, 255, 255)]:
+    for i in range(n):
+        swarm.run_drone(i, "set_drone_LED",
+                        *rgb, 100)
+        time.sleep(0.25)
+    swarm.hover(0.5)
+swarm.land()`],
+ ["Parallel wave",`show = Sync()
+for i in range(n):
+    part = Sequence(i)
+    part.add("hover", 0.35 * i)
+    part.add("set_drone_LED", 255, 95, 20, 100)
+    part.add("move_upward", 50)
+    part.add("set_drone_LED", 0, 225, 240, 100)
+    part.add("move_downward", 50)
+    show.add(part)
+
+swarm.takeoff()
+swarm.run(show)
+swarm.land()`],
+ ["Sequential LEDs",`show = Sync()
+for i in range(n):
+    part = Sequence(i)
+    part.add("set_drone_LED", 255, 0, 110, 100)
+    part.add("set_drone_LED", 20, 190, 255, 100)
+    show.add(part)
+
+first = list(range(n))
+swarm.takeoff()
+swarm.run(show, type="sequential", delay=0.4,
+          order=[first, first[::-1]])
+swarm.hover(1)
+swarm.land()`],
+ ["Staircase",`# Z in meters from each drone's own pad.
+show = Sync()
+for i in range(n):
+    part = Sequence(i)
+    part.add("send_absolute_position",
+             0, 0, 0.65 + i * 0.18, 0.6, 0, 0)
+    part.add("get_pos_z", "cm")
+    show.add(part)
+swarm.takeoff()
+print("Z (cm)", swarm.run(show)[1])
+swarm.hover(2)
+swarm.land()`],
+ ["Place with Python",`# Owl simulator only. X forward, Y left, cm.
+pads = []
+for i in range(n):
+    x = 70 if i % 2 == 0 else -70
+    y = (n - 1) * 50 - i * 100
+    pads.append((x, y))
+swarm.sim_formation(pads)
+print("Pads", swarm.sim_positions())
+time.sleep(1)
+swarm.takeoff()
+swarm.hover(2)
+swarm.land()`],
+ ["Two teams",`swarm.takeoff()
+swarm[::2].set_drone_LED(255, 55, 0, 100)
+swarm[1::2].set_drone_LED(0, 210, 190, 100)
+swarm[::2].move_upward(50)
+swarm[1::2].turn_right(90)
+print(swarm.get_angle_z())
+swarm.hover(2)
+swarm.land()`],
+ ["Blank swarm",`# Add your flight commands here.
+`]
+];
+function swarmSample(i){
+ return `from codrone_edu.swarm import *
+import time
+
+swarm = Swarm(enable_color=False,
+              enable_pause=False)
+swarm.connect()
+n = len(swarm.get_drones())
+
+`+swarmSnippets[i][1]+"\n\nswarm.disconnect()\n"
+}
+
+// A group camera projects the full formation, independent of any drone's yaw.
+// Fit the takeoff pads as well as the moving centers so altitude changes stay visible.
+function paintSwarm(cam,s,preview=false){
+ const c=cam.ctx,w=cam.w,h=cam.h,mode=preview?0:swCamera;
+ const compact=w<530||h<450,expanded=document.body.classList.contains("showStage");
+ const upper=preview?12:compact?47:67;
+ const lower=preview?4:(expanded?0:(innerWidth<=770?44:59))+(compact?76:98);
+ const space=Math.max(65,h-upper-lower);
+ const tilt=preview?.31:mode===1?PI/2:mode===2?.10:.49;
+ cam.st=sin(tilt);cam.ct=cos(tilt);cam.sn=0;cam.cs=1;
+ const range=mode===1?80:preview?9:12;
+ const z0=preview?1:mode===1?0:.72;
+ cam.ex=0;cam.ey=4-range*cam.ct;cam.ez=z0+range*cam.st;
+ cam.cx=w/2;cam.cy=upper+space*.48;
+ let lens=Math.min(w*range/(preview?3.8:4.8),space*range/(preview?1.55:2.6));
+ for(const d of s.fleet)for(const p of preview?[d.p]:[d.p,d.startPad]){
+   const [x,y,z]=cam.tr([p.x,p.y,p.z]);
+   lens=Math.min(lens,(w*.46-8)*z/(Math.abs(x)+.36),Math.max(20,space*.47-5)*z/(Math.abs(y)+.30));
+ }
+ if(!preview){
+   if(!s.zoom||s.frameKey!==[w,h,mode].join())s.zoom=lens;
+   s.frameKey=[w,h,mode].join();
+   if(programWorker)s.zoom=Math.min(s.zoom,lens);
+   else if(!s.started)s.zoom=lens;
+   lens=s.zoom
+ }
+ cam.lens=lens;
+ c.save();
+ c.fillStyle=cam.grad(0,h,"#20374e","#324a64","#233c56");c.fillRect(0,0,w,h);
+ swarmRoom(cam,preview);
+ // Dim the room only. Keep editor, controls, sensor panel and aircraft lamps bright.
+ const night=preview?.72:programWorker?clamp((performance.now()-runSession.lightStart)/560,0,1):0;
+ c.fillStyle="rgba(1,4,18,"+(.82*night)+")";c.fillRect(0,0,w,h);
+ const ordered=s.fleet.slice().sort((a,b)=>cam.tr([b.p.x,b.p.y,b.p.z])[2]-cam.tr([a.p.x,a.p.y,a.p.z])[2]);
+ cam.swarmPoints=[];
+ for(const d of ordered){
+   const p=d.p,o=d.startPad,x=p.x,y=p.y,hgt=Math.max(0,p.z-d.restHeight);
+   const light=ledHex(ledAt(d.light,d.clock));
+   if(!preview){
+     cam.disc(o.x,o.y,0,.25,.25,night>.6?"#14213b":"#203a52","#94c3e58f",1,28);
+     cam.ring(o.x,o.y,.004,.224,.013,"#c0faff85",28);
+     cam.poly([[-.06,.26],[0,.32],[.06,.26]].map(([u,v])=>[o.x+u,o.y+v,.012]),"#78eddccc");
+     if(hgt>.23&&swIDs)cam.label(d.member,o.x,o.y,.02,.14,"#bbd9ebba")
+   }
+   cam.disc(x,y,.008,.18+hgt*.08,.15+hgt*.08,"#01081466",null,1,22);
+   if(light!=="#000000"){
+     c.save();c.globalAlpha=(.24+.45*night)/(1+.64*hgt);
+     swarmGlow(cam,x,y,.03,.6+.2*hgt,light,true);c.restore();
+   }
+   if(!preview&&swIDs&&hgt>.22&&mode!==1){
+     c.setLineDash([3,5]);cam.line([x,y,.02],[x,y,p.z],"#acdce675",1);c.setLineDash([]);
+     cam.disc(x,y,.01,.06,.06,"#c9fcff82")
+   }
+ }
+ const centers=ordered.map(d=>cam.point(d.p.x,d.p.y,d.p.z)).filter(Boolean),badges=[];
+ for(const d of ordered){
+   const p=d.p,pt=cam.point(p.x,p.y,p.z);
+   if(!pt)continue;
+   const light=ledHex(ledAt(d.light,d.clock)),id=d.member;
+   const scale=cam.lens/cam.tr([p.x,p.y,p.z])[2];
+   const r=clamp(scale*(preview?.365:.18),preview?10:8,preview?43:39);
+   const selected=!preview&&swTarget===id,hit=s.near?.includes(id);
+   if(light!=="#000000"){
+     c.save();c.globalAlpha=.13+night*.39;swarmGlow(cam,p.x,p.y,p.z,r/scale*2.85,light,false);c.restore()
+   }
+   swarmDrone(c,pt,r,d,tilt,light,night);
+   cam.swarmPoints.push([...pt,id]);
+   if(!preview&&(swIDs||hit)){
+     const [x,y]=pt,offset=r*(.4+.63*cam.st)+18;
+     // Place the ID on the less crowded side in tight formations.
+     const crowd=cy=>centers.filter(([a,b])=>Math.abs(x-a)<r+12&&Math.abs(cy-b)<r*cam.st+14).length+
+       badges.filter(([a,b])=>Math.abs(x-a)<24&&Math.abs(cy-b)<23).length+
+       (cy<upper+10||cy>upper+space-10?4:0);
+     const side=crowd(y-offset)>crowd(y+offset)?1:-1,top=y+side*offset;
+     badges.push([x,top]);
+     c.fillStyle=hit?"#ff9963":selected?cyan:"#0a1b2eee";
+     c.strokeStyle=hit?"#ff9963":selected?cyan:"#b7daff8c";c.lineWidth=1;
+     c.beginPath();c.roundRect(x-11,top-11,22,21,7);c.fill();c.stroke();
+     c.beginPath();c.moveTo(x-3,top-9*side);c.lineTo(x,top-13*side);c.lineTo(x+3,top-9*side);c.fill();
+     c.font="bold 12px system-ui";c.textAlign="center";c.textBaseline="middle";c.fillStyle=hit||selected?"#041722":"#ffffff";c.fillText(id,x,top);
+     cam.swarmPoints.push([x,top,id]);
+   }
+ }
+ c.restore();
+}
+// Dynamic gradients avoid caching thousands of different LED colors on Chromebooks.
+function swarmGlow(cam,x,y,z,r,col,floor){
+ const pt=cam.tr([x,y,z]);if(pt[2]<.01)return;
+ const [u,v]=cam.px(pt),size=cam.lens*r/pt[2],c=cam.ctx;
+ c.save();c.translate(u,v);c.scale(1,floor?Math.max(.15,cam.st):1);
+ const glow=c.createRadialGradient(0,0,0,0,0,size);
+ glow.addColorStop(0,col+"f5");glow.addColorStop(.41,col+"5f");glow.addColorStop(1,col+"00");
+ c.fillStyle=glow;c.fillRect(-size,-size,2*size,2*size);c.restore()
+}
+function swarmRoom(cam,preview){
+ const c=cam.ctx,w=cam.w,h=cam.h;
+ const wall=cam.point(0,8,0)[1];
+ c.fillStyle=cam.grad(0,Math.max(wall,1),"#091622","#1c3049","#21364b");c.fillRect(0,0,w,h);
+ const around=(x,z)=>[x,8,z];
+ for(let k=-16;k<=16;k++){
+   const x=k*1.5,post=k%4===0;
+   cam.line(around(x,0),around(x,8),post?"#0d2032":"#14273b",post?6:2);
+   if(post){
+     cam.line(around(x+.04,0),around(x+.04,7),"#619ab4",1);
+     cam.line(around(x+.10,.25),around(x+.10,5),"#51e2d7",2.3);
+     cam.halo(x+.1,8,2,.68,4,"#5ff8ed32")
+   }
+   if(k%4!==0){
+     cam.poly([around(x+.04,1.5),around(x+1.46,1.5),around(x+1.46,3.7),around(x+.04,3.7)],"#293e57");
+     for(let j=0;j<5;j++)cam.line(around(x+.06,1.65+j*.43),around(x+1.44,1.65+j*.43),"#172f4a",1);
+   }
+ }
+ for(const z of [0,.12,1.42,3.8,4.2,5.6]){
+   cam.line(around(-24,z),around(24,z),"#0c2035",6);
+   cam.line(around(-24,z+.04),around(24,z),z===.12?"#6dfde6":"#506982",z===.12?2:1)
+ }
+ for(const k of [-15,-11,-7,-3,3,7,11,15]){
+   cam.line(around(k-.85,3.86),around(k+.85,3.86),"#daffff",3);
+   cam.halo(k,8,3.85,2,.68,"#adfaff64")
+ }
+ cam.poly([around(-1.95,.2),around(1.95,.2),around(1.95,4.1),around(-1.95,4.1)],"#172b43","#54718c");
+ cam.label("SWARM   /   LAB",0,7.96,1.55,.255,"#c8edf5");
+ for(const sign of [-1,1]){
+   const wing=points=>points.map(([x,z])=>around(sign*x,z));
+   cam.poly(wing([[0,2.62],[.55,2.84],[.45,2.58],[0,2.37]]),"#5ce8d7");
+   cam.poly(wing([[0,2.29],[.42,2.48],[.30,2.17],[0,1.98]]),"#e1f4fe");
+ }
+ c.fillStyle=cam.grad(Math.max(-h*.5,wall),h,"#425d76","#2b455d","#152e46");
+ c.fillRect(0,Math.max(0,wall),w,h-Math.max(0,wall));
+ cam.rect(0,4,6,4,0,"#132e4387","#adccdf9e",1.6);
+ for(let x=-14;x<=14;x++){
+   cam.line([x,-6,0],[x,8,0],x===0?"#85dade6e":"#8ec1dd3b",1);
+   if(x%3===0)cam.halo(x,6,.01,1,2,"#92edff19")
+ }
+ for(let y=-5;y<=8;y++){
+   cam.line([-20,y,0],[20,y,0],y===4?"#85dade6e":"#8ec1dd3b",1);
+   if(y>0&&y<8)for(let x=-5;x<=5;x++){
+     cam.line([x-.035,y,.001],[x+.035,y,.001],"#bbede990",1.5);
+     cam.line([x,y-.035,.001],[x,y+.035,.001],"#bbede990",1.5)
+   }
+ }
+ cam.rect(0,4,5.45,3.45,.002,null,"#acd1e365",1);
+ for(const i of [-1,1])for(const j of [-1,1]){
+   cam.line([i*5.45,4+3.45*j,0],[i*5.45,4+3*j,0],cyan,2);
+   cam.line([i*5.45,4+3.45*j,0],[i*5,4+3.45*j,0],cyan,2);
+ }
+ cam.ring(0,4,.001,.71,.013,"#bcd5e55c");cam.ring(0,4,.002,.81,.018,"#bcd5e55c");
+ if(!preview){
+   for(const x of [-.10,0,.1])cam.poly([[x-.04,5,0],[x,5.09,0],[x+.04,5,0]],"#b5f9f4a1");
+   cam.label("+X",0,5.28,.01,.135,"#b5f9f4a1");
+ }
+}
+// Project guard centers and rotor discs with the actual bank, heading and pitch.
+// A small minimum display size keeps 10 drones legible on narrow screens.
+function swarmDrone(c,[x,y],r,s,tilt,col,night){
+ const p=s.p,yaw=p.yaw,roll=p.roll+(s.flipRoll||0),pitch=p.pitch+(s.flipPitch||0);
+ const u=cos(roll),v=sin(roll),j=cos(pitch),k=sin(pitch),a=cos(yaw),b=sin(yaw);
+ const transform=(x,y,z)=>{
+   const l=x*u+z*v,t=z*u-x*v,f=y*j+t*k;
+   return [l*a+f*b,-(f*a-l*b)*sin(tilt)-(t*j-y*k)*cos(tilt)]
+ };
+ c.save();c.translate(x,y);c.scale(r,r);
+ const oval=(x,y,rx,ry,fill,line,sw)=>{
+   c.beginPath();c.ellipse(x,y,rx,ry,0,0,TAU);c.fillStyle=fill;c.fill();
+   if(line){c.strokeStyle=line;c.lineWidth=sw;c.stroke()}
+ };
+ const axle=transform(1,0,0),fore=transform(0,1,0);
+ const tips=[[-1,-1],[1,-1],[-1,1],[1,1]].map(([i,j])=>[...transform(i*.53,j*.49,0),i,j]);
+ tips.sort((m,n)=>m[1]-n[1]);
+ const lamp=col!=="#000000",edge=lamp?col:"#6a7884";
+ for(const [tx,ty] of tips){
+   c.lineWidth=.21;c.strokeStyle="#061522";c.beginPath();c.moveTo(0,0);c.lineTo(tx,ty);c.stroke()
+ }
+ for(const [tx,ty,i,j] of tips){
+   c.save();c.translate(tx,ty);c.transform(axle[0],axle[1],fore[0],fore[1]-.025,0,0);
+   oval(0,0,.46,.46,"#101d30ad","#081421",.12);
+   oval(0,0,.45,.45,s.engine>.14?edge+"35":"#09152858",night>.5?edge+"ad":"#95abb9",.07);
+   c.save();c.rotate(i*j*s.blades);c.globalAlpha=1-.56*s.engine;
+   for(let j=0;j<3;j++){c.rotate(TAU/3);oval(.19,0,.18,.061,night>.5?edge:"#c2d2da")}
+   c.restore();oval(0,0,.115,.115,"#192939","#7391a8",.045);
+   c.restore();
+   if(lamp){c.shadowColor=col;c.shadowBlur=r*.29;oval(tx,ty,.082,.072,col);c.shadowBlur=0}
+ }
+ const corners=[[-.22,-.46],[-.24,.32],[0,.65],[.24,.32],[.22,-.46],[0,-.6]];
+ const face=(z,color)=>{
+   c.beginPath();for(const [i,j] of corners)c.lineTo(...transform(i,j,z));c.closePath();c.fillStyle=color;c.fill();
+ };
+ face(-.15,"#07101a");face(.14,night>.5?"#546782":"#e1edf1");
+ const nose=transform(0,.48,.16);oval(...nose,.083,.07,"#0c4657");
+ c.shadowColor=col;c.shadowBlur=lamp?r*.62:0;oval(0,0,.22,.185,"#071421");oval(0,0,.177,.153,col);
+ if(lamp)oval(0,0,.097,.09,col);
+ c.restore()
+}
+
+// The setup dialog edits a copy. Closing it never replaces the current program or formation.
+let swarmPads=swarmLayout(4),swDraft=[],swIndex=0,swShape="",swCamera=0,swTarget=0,swIDs=true;
+const swarmDocs="https://docs.robolink.com/docs/CoDroneEDU/Python/Swarm-Function-Documentation/";
+try{
+ const stored=JSON.parse(localStorage.getItem("owl.swarm.pads.1"));
+ if(!swarmProblem(stored))swarmPads=stored;
+}catch{}
+function beginSwarm(edit=false){
+ clearKeys();swDraft=swarmPads.map(p=>[...p]);swIndex=edit?swTarget:0;
+ if(edit)return arrangeSwarm();
+ chooseCount()
+}
+function chooseCount(){
+ page="swCount";
+ frame("Swarm Lab",'<div class="swHero"><canvas id="fleetPreview" aria-label="Drone formation preview"></canvas><div class="swBadge">'+I("fleet")+' PYTHON</div></div>'+
+ '<div class="swQuestion">How many drones?</div><p>Choose 2 to 10 virtual drones. Each starts with a white LED.</p>'+
+ '<div class="swNumbers" role="group" aria-label="Number of drones">'+Array.from({length:9},(_,i)=>button("count-"+(i+2),String(i+2),"")).join("")+'</div>'+
+ actions(button("arrange","Place drones "+I("next"),"primary")));
+ updateCount()
+}
+function updateCount(){
+ content.querySelectorAll(".swNumbers button").forEach((b,i)=>b.setAttribute("aria-pressed",String(swDraft.length===i+2)));
+ const preview=new Camera($("fleetPreview"));
+ const s=swarmStage(swarmLayout(swDraft.length,"line"));
+ s.fleet.forEach((f,i)=>{f.p.z=1.05+.32*cos((i-(s.fleet.length-1)/2)*1.1);f.engine=.8});
+ paintSwarm(preview,s,true);
+}
+function arrangeSwarm(){
+ page="swArrange";swIndex=Math.min(swDraft.length-1,swIndex);
+ const shapes=[["line","Line"],["grid","Grid"],["vee","V"],["ring","Circle"]];
+ swShape=shapes.find(([s])=>JSON.stringify(swarmLayout(swDraft.length,s))===JSON.stringify(swDraft))?.[0]||"";
+ const field=(id,title,min,max)=>'<label>'+title+'<input id="'+id+'" type="number" step="1" min="'+min+'" max="'+max+'" inputmode="numeric"></label>';
+ frame("Place "+swDraft.length+" drones",'<div class="swPresets">'+options(shapes.map(([key,name])=>["shape-"+key,name,key===swShape]))+'</div>'+
+  '<p class="swHelp">Drag a number or select a drone and tap the grid. Each square is 1 m.</p>'+
+  '<div class="swMap"><canvas id="padMap" width="1100" height="700" tabindex="0" aria-label="Launch pads. Arrow keys move the selected drone by 5 cm. Press Tab to enter coordinates."></canvas></div>'+
+  '<div class="swCoords"><label>Drone<select id="swPick">'+swDraft.map((_,i)=>'<option>'+i+'</option>').join("")+'</select></label>'+
+  field("swX","X forward · cm",-300,300)+field("swY","Y left · cm",-500,500)+'</div>'+
+  '<div id="padInfo" role="status"></div>'+
+  actions(button("swBack","Change count"),button("swLaunch","Open Python "+I("next"),"primary")));
+ const map=$("padMap");
+ let drag=null;
+ const point=e=>{
+   const r=map.getBoundingClientRect(),bx=(e.clientX-r.left)/r.width,by=(e.clientY-r.top)/r.height;
+   return [clamp(Math.round((350-by*700)/5)*5,-300,300),clamp(Math.round((550-bx*1100)/5)*5,-500,500)]
+ };
+ const move=p=>{swDraft[swIndex]=p;swShape="";drawPads()};
+ map.onpointerdown=e=>{
+   if(drag!==null||e.button!==0)return;
+   const [x,y]=point(e),d=swDraft.map(([a,b])=>Number.isFinite(a+b)?hypot(a-x,b-y):Infinity),nearest=Math.min(...d);
+   drag=e.pointerId;map.setPointerCapture(drag);
+   if(nearest<=Math.max(34,14800/map.clientWidth)){swIndex=d.indexOf(nearest);drawPads()}
+   else move([x,y])
+ };
+ map.onpointermove=e=>{if(drag===e.pointerId)move(point(e))};
+ map.onlostpointercapture=()=>{drag=null};
+ map.onkeydown=e=>{
+   const dir={ArrowUp:[1,0],ArrowDown:[-1,0],ArrowLeft:[0,1],ArrowRight:[0,-1]}[e.key];if(!dir)return;
+   e.stopPropagation();e.preventDefault();
+   const [a,b]=swDraft[swIndex];
+   move([clamp(a+dir[0]*5,-300,300),clamp(b+dir[1]*5,-500,500)])
+ };
+ $("swPick").onchange=e=>{swIndex=+e.target.value;drawPads()};
+ $("swX").oninput=$("swY").oninput=()=>{
+   const coords=[$("swX").valueAsNumber,$("swY").valueAsNumber];
+   swShape="";swDraft[swIndex]=coords;drawPads(false);
+ };
+ drawPads()
+}
+function drawPads(sync=true){
+ if(sync){
+   $("swPick").value=swIndex;
+   for(const [i,id] of ["swX","swY"].entries())$(id).value=Number.isFinite(swDraft[swIndex][i])?swDraft[swIndex][i]:""
+ }
+ const error=swarmProblem(swDraft);
+ const info=$("padInfo");info.textContent=error||"The center is (0, 0). Keep launch pads at least 61 cm apart.";
+ info.classList.toggle("invalid",!!error);
+ content.querySelector('[data-do="swLaunch"]').disabled=!!error;
+ content.querySelectorAll(".swPresets button").forEach(b=>{
+   const on=b.dataset.do==="shape-"+swShape;
+   b.classList.toggle("on",on);b.setAttribute("aria-pressed",String(on))
+ });
+ const c=$("padMap").getContext("2d");
+ c.fillStyle="#091521";c.fillRect(0,0,1100,700);c.fillStyle="#112737";c.fillRect(50,50,1000,600);
+ for(let k=0;k<=10;k++){
+   c.fillStyle=k===5?"#56a6aa":"#284358";c.fillRect(50+k*100,50,2,600);
+   if(k<7){c.fillStyle=k===3?"#56a6aa":"#284358";c.fillRect(50,50+k*100,1000,2)}
+ }
+ c.strokeStyle="#608298";c.lineWidth=2;c.strokeRect(50,50,1000,600);
+ c.font="bold 23px system-ui";c.textAlign="center";c.textBaseline="middle";
+ c.fillStyle=cyan;c.fillText("↑   +X",550,24);c.fillText("←   +Y",108,24);
+ c.fillStyle="#a2b8c9";c.fillText("−X",550,676);c.fillText("−Y   →",990,24);
+ for(const [i,[x,y]] of swDraft.entries()){
+   if(![x,y].every(Number.isFinite))continue;
+   const sel=i===swIndex,invalid=(Math.abs(x)>300||Math.abs(y)>500||swDraft.some(([a,b],j)=>i!==j&&hypot(x-a,y-b)<61));
+   const xx=550-clamp(y,-500,500),yy=350-clamp(x,-300,300);
+   if(sel){
+     c.beginPath();c.arc(xx,yy,61,0,TAU);c.fillStyle="#42f3d915";c.fill();
+     c.strokeStyle="#42f3d987";c.setLineDash([8,7]);c.stroke();c.setLineDash([])
+   }
+   c.fillStyle=invalid?"#ff956c":sel?cyan:"#eaf5ff";
+   c.beginPath();c.moveTo(xx-11,yy-33);c.lineTo(xx,yy-44);c.lineTo(xx+11,yy-33);c.fill();
+   c.beginPath();c.arc(xx,yy,27,0,TAU);c.fill();c.strokeStyle="#0d2033";c.lineWidth=3;c.stroke();
+   c.fillStyle="#081927";c.font="bold 32px system-ui";c.fillText(String(i),xx,yy)
+ }
+}
+function configureSwarm(){
+ const on=!!sim.swarm;
+ $("pilotMode").title=on?"Leave Swarm Lab for Flight Hangar":"Fly manually";
+ document.body.classList.toggle("fleetMode",on);
+ if(!on)document.body.classList.remove("showStage");
+ $("swarmHUD").hidden=!on;
+ $("world").setAttribute("aria-label",on?"Swarm flight stage":"Practice field and drone");
+ const menu=$("samples");
+ if(menu.dataset.swarm!==String(on)){
+   menu.dataset.swarm=String(on);menu.length=1;
+   (on?swarmSnippets:labSamples).forEach(([name],i)=>menu.add(new Option(name,i)));
+ }
+ if(!on){setText("stripID","RGB");return}
+ swTarget=Math.min(swTarget,sim.fleet.length-1);
+ $("swSelect").innerHTML=sim.fleet.map((_,i)=>button("track-"+i,'<i></i>'+i,"",'aria-label="Drone '+i+'"')).join("");
+ setText("fieldTitle",sim.field.name);
+ syncStageButton();
+}
+function syncStageButton(){
+ const large=document.body.classList.contains("showStage");
+ const b=$("showStage");b.title=large?"Show editor":"Expand stage";
+ b.setAttribute("aria-label",b.title);b.innerHTML=I(large?"small":"expand")
+}
+function refreshSwarm(){
+ const n=sim.fleet.length,live=!!programWorker;
+ setText("swCount",n+" drones");
+ $("swEdit").disabled=live;
+ setText("swAir",sim.fleet.filter(s=>s.active).length+" / "+n+" flying");
+ setText("swTime",formatTime(sim.time));
+ $("swLive").classList.toggle("live",live);
+ setText("stageRun",live?"Stop":"Run");$("stageRun").classList.toggle("live",live);
+ setText("stripID","ID "+swTarget);
+ const warn=sim.near?.length;
+ $("swWarn").hidden=!warn;
+ if(warn)setText("swWarn","Overlap · drones "+sim.near.join(", "));
+ for(const [i,s] of sim.fleet.entries()){
+   const btn=$("swSelect").children[i];
+   btn.setAttribute("aria-pressed",String(i===swTarget));btn.style.setProperty("--lamp",ledHex(ledAt(s.light,s.clock)));
+ }
+ $("swLabels").setAttribute("aria-pressed",String(swIDs));
+ document.querySelectorAll(".swCams button").forEach((b,i)=>b.setAttribute("aria-pressed",String(i===swCamera)));
+}
+function swarmAction(a){
+ if(a==="swarm"){beginSwarm();return true}
+ const [key,v]=a.split("-");
+ if(page==="swCount"){
+   if(key==="count"){if(+v!==swDraft.length)swDraft=swarmLayout(+v);updateCount();return true}
+   if(a==="arrange"){arrangeSwarm();return true}
+ }
+ if(page==="swArrange"){
+   if(a==="swBack"){chooseCount();return true}
+   if(key==="shape"){swShape=v;swDraft=swarmLayout(swDraft.length,v);drawPads();return true}
+   if(a==="swLaunch"){
+     if(swarmProblem(swDraft))return true;
+     swarmPads=swDraft.map(p=>[...p]);swTarget=swIndex;
+     try{localStorage.setItem("owl.swarm.pads.1",JSON.stringify(swarmPads))}catch{}
+     swCamera=0;swIDs=true;document.body.classList.remove("showStage");
+     setProgramMode(true,SWARM_FIELD,"free",-1);
+     return true
+   }
+ }
+ if(!sim.swarm)return false;
+ if(a==="editPads"||a==="map"){if(!programWorker)beginSwarm(true);return true}
+ if(key==="track"){swTarget=+v;traceSim=null;updateSensors()}
+ else if(key==="swCam")swCamera=+v;
+ else if(a==="cam")swCamera=(swCamera+1)%3;
+ else if(a==="swLabels"||a==="reticle")swIDs=!swIDs;
+ else if(a==="showStage"||a==="hide"){
+   if(wideEditor)changeWidth();
+   document.body.classList.toggle("showStage");syncStageButton();fit();editor?.refresh()
+ }else if(a==="stageRun"){runOrStop();return true}
+ else if(a==="reset"&&programWorker){runOrStop();return true}
+ else if(["speed","magnet","motor","gear","preflight","views","start"].includes(a))return true;
+ else return false;
+ dirty=true;refreshSwarm();return true
+}
+function initSwarm(){
+ window.addEventListener("resize",()=>{if(dialog.open&&page==="swCount")updateCount()});
+ $("world").addEventListener("click",e=>{
+   if(!sim.swarm)return;
+   const r=$("world").getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+   const hit=camera.swarmPoints?.map(([a,b,i])=>[a,b,i,hypot(x-a,y-b)]).filter(p=>p[3]<24).sort((a,b)=>a[3]-b[3])[0];
+   if(hit)act("track-"+hit[2])
+ });
+}
+function swarmGuide(){
+ const g=$("guidePane"),n=sim.fleet.length;
+ const rows=sim.pads.map(([x,y],i)=>'<tr><td>'+i+'</td><td>'+x+'</td><td>'+y+'</td></tr>').join("");
+ const refs=[
+  ["First flight","Choose Run. The room dims and each drone starts white. Change the second hover to 3 seconds. Run again.","from codrone_edu.swarm import *\nswarm = Swarm(enable_color=False, enable_pause=False)\nswarm.connect()\nswarm.takeoff()\nswarm.hover(2)\nswarm.land()\nswarm.disconnect()"],
+  ["One drone or a group","Use IDs 0 through "+(n-1)+". Try a group of alternating drones. Use these commands after takeoff and before landing.",'swarm.run_drone(0, "move_upward", 30)\nswarm[1::2].turn_left(90)\nprint(swarm.get_height())'],
+  ["Flight coordinates","Every drone starts with its own zero. X goes forward, Y left, Z up. move_distance uses relative meters and m/s. send_absolute_position uses meters from each launch pad.","swarm.move_distance(0.5, 0, 0, 0.4)\nswarm.run_drone(0, 'send_absolute_position', 0, 0, 1.2, 0.5, 0, 0)"],
+  ["Synchronized moves","Each drone follows its own sequence. A shorter part finishes early and waits. Choose Parallel wave in Examples.",'a = Sequence(0)\na.add("move_upward", 30)\nb = Sequence(1)\nb.add("turn_right", 90)\nshow = Sync(a, b)\nswarm.run(show)'],
+  ["One at a time","Use order to choose which drone goes first for each step. Delay is in seconds.",'a, b = Sequence(0), Sequence(1)\nfor part in (a, b):\n    part.add("set_drone_LED", 40, 90, 255, 100)\nswarm.run(Sync(a, b), type="sequential", delay=0.5, order=[[1, 0]])'],
+  ["Light and sound","RGB values use 0 to 255. Brightness uses 0 to 100. A buzzer duration uses milliseconds.",'swarm.set_drone_LED(255, 0, 120, 100)\nswarm.run_drone(0, "drone_buzzer", Note.C4, 300)\nswarm.hover(1)\nswarm.drone_LED_off()'],
+  ["Launch placement in Python","Simulator only. Use these helpers after connect() and before takeoff. Place all pads at once to avoid overlaps. X and Y are centimeters from stage center. Run restores the layout you chose in Formation.",'pads = '+JSON.stringify(sim.pads)+'\nswarm.sim_formation(pads)\nprint(swarm.sim_positions())']
+ ];
+ g.innerHTML='<h3>Swarm Lab</h3><p>Choose a drone number to track its sensors. Open Formation to rearrange pads. Try the Examples menu for complete programs.</p><details open><summary>Launch pads · cm from center</summary><table class="targets"><thead><tr><th>Drone</th><th>X forward</th><th>Y left</th></tr></thead><tbody>'+rows+'</tbody></table></details>'+
+   refs.map(([title,desc])=>'<details><summary>'+title+'</summary><p>'+desc+'</p><pre></pre></details>').join("")+
+   '<p>The virtual swarm starts white and skips the hardware prompt. Set enable_color=True for ID colors or enable_pause=True to wait for a click. Overlaps trigger a warning. Other drones do not block the range sensors or push one another.</p><a class="swDoc" target="_blank" rel="noopener" href="'+swarmDocs+'">Robolink swarm documentation ↗</a>';
+ g.querySelectorAll("pre").forEach((el,i)=>el.textContent=refs[i][2])
+}
+
 let last=performance.now(),accumulator=0,lastUI=0,batch=0,frames=0,fps=0;
 const dt=1/100;
 let renderedAt=last;
@@ -4107,7 +4795,7 @@ function update(now,fallback=false){
    if(sim.autonomous&&sim.limit&&sim.started&&!sim.done)advance();
    if(now-lastUI>100){liveInput();if(sim.autonomous)refreshMatchDialog();lastUI=now}
  }else{
-   const wasMoving=sim.active||sim.armed||sim.engine>.002||sim.cargo.some(c=>c.state==="falling");
+   const wasMoving=sim.swarm?!!programWorker:sim.active||sim.armed||sim.engine>.002||sim.cargo.some(c=>c.state==="falling");
    advance();
    if(wasMoving){
      batch+=elapsed;frames++;
@@ -4135,6 +4823,7 @@ dialog.addEventListener("cancel",e=>{e.preventDefault();closeMenu()});
 function fit(){camera.resize();camera.paint(sim,view,reticle);dirty=true}
 window.addEventListener("resize",fit);document.addEventListener("fullscreenchange",()=>{$("fullIcon").innerHTML=icon(document.fullscreenElement?"small":"full");fit()});
 function deepLink(){
+ if(location.hash==="#swarm"||location.hash==="#program-6")return beginSwarm();
  if(location.hash==="#skills-auto")return setProgramMode(true,4,"timed",-1);
  if(location.hash==="#skills-auto-practice")return setProgramMode(true,4,"practice",-1);
  const codeLink=location.hash.match(/^#program(?:-(lesson-)?(\d+))?$/);
@@ -4143,7 +4832,7 @@ function deepLink(){
    if(codeLink[1]&&lessons[syllabus[id]-1])return setProgramMode(true,lessons[syllabus[id]-1].field,"lesson",syllabus[id]-1);
    return setProgramMode(true,id>=0&&id<=4?id:0,id===4?"timed":"practice",-1)
  }
- if(programMode&&location.hash)setProgramMode(false);
+ if(programMode&&location.hash)setProgramMode(false,sim.swarm?0:sim.index);
  if(location.hash==="#lessons")return menu("lessons");
  if(location.hash==="#skills")return menu("skills");
  if(location.hash==="#skills-practice")return goField(4,"practice");
@@ -4169,6 +4858,6 @@ setInterval(()=>{
  if(now-renderedAt>28)update(now,true);
  else if(!sim.done)advance()
 },30);
-selectDevice(device);bindInputs();initStudio();deepLink();fit();refresh();requestAnimationFrame(update);
+selectDevice(device);bindInputs();initStudio();initSwarm();deepLink();fit();refresh();requestAnimationFrame(update);
 
 </script></body></html>

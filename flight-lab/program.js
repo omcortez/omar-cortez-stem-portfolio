@@ -34,7 +34,8 @@ function paintTrace(d){
 }
 function updateSensors(){
  if($("studio").hidden)return;
- const d=readInstruments(sim);
+ const selected=sim.swarm?sim.fleet[swTarget]:sim;
+ const d=readInstruments(selected);
  const cm=v=>(v*100).toFixed(1),vec=a=>a.join(" / ");
  const light=(id,col)=>{$(id).style.setProperty("--led",ledHex(col))};
  if(programMode){
@@ -57,7 +58,7 @@ function updateSensors(){
    colorA:d.colors[0]+" · "+d.rgb[0].join(", "),colorB:d.colors[1]+" · "+d.rgb[1].join(", "),
    battery:d.battery+"%",flight:d.stage+" · S"+d.speed+" "+["","Precision","Normal","Sport"][d.speed],duration:(d.time/1000).toFixed(2),
    counts:vec([d.launches,d.landings,d.hits]),module:(sim.module?"Hook":"Magnet")+(d.load?" · loaded":" · empty"),
-   pitchHz:vec(runSession?.tones||[0,0]),stickL:vec(sticks.slice(0,2)),stickR:vec(sticks.slice(2)),buttons:d.buttons};
+   pitchHz:vec(selected.tones||runSession?.tones||[0,0]),stickL:vec(sticks.slice(0,2)),stickR:vec(sticks.slice(2)),buttons:d.buttons};
  for(const [key,value] of Object.entries(vals))setText("reading-"+key,value)
 }
 function coordinateList(){
@@ -72,6 +73,7 @@ function coordinateList(){
  }).join("")+"</tbody></table>"
 }
 function renderGuide(){
+ if(sim.swarm)return swarmGuide();
  if(!programMode)return;
  const guides=[
   ["Start and land","drone = Drone()\ndrone.pair()\ndrone.takeoff()\ndrone.hover(2)\ndrone.land()\ndrone.close()",sim.autonomous?"Use Reset drone to reposition between programs. Your score carries over. Only the last landing counts.":"Run resets the field. Stop ends the simulation. Save your .py file before changing devices."],

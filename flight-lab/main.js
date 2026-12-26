@@ -33,7 +33,7 @@ function update(now,fallback=false){
    if(sim.autonomous&&sim.limit&&sim.started&&!sim.done)advance();
    if(now-lastUI>100){liveInput();if(sim.autonomous)refreshMatchDialog();lastUI=now}
  }else{
-   const wasMoving=sim.active||sim.armed||sim.engine>.002||sim.cargo.some(c=>c.state==="falling");
+   const wasMoving=sim.swarm?!!programWorker:sim.active||sim.armed||sim.engine>.002||sim.cargo.some(c=>c.state==="falling");
    advance();
    if(wasMoving){
      batch+=elapsed;frames++;
@@ -61,6 +61,7 @@ dialog.addEventListener("cancel",e=>{e.preventDefault();closeMenu()});
 function fit(){camera.resize();camera.paint(sim,view,reticle);dirty=true}
 window.addEventListener("resize",fit);document.addEventListener("fullscreenchange",()=>{$("fullIcon").innerHTML=icon(document.fullscreenElement?"small":"full");fit()});
 function deepLink(){
+ if(location.hash==="#swarm"||location.hash==="#program-6")return beginSwarm();
  if(location.hash==="#skills-auto")return setProgramMode(true,4,"timed",-1);
  if(location.hash==="#skills-auto-practice")return setProgramMode(true,4,"practice",-1);
  const codeLink=location.hash.match(/^#program(?:-(lesson-)?(\d+))?$/);
@@ -69,7 +70,7 @@ function deepLink(){
    if(codeLink[1]&&lessons[syllabus[id]-1])return setProgramMode(true,lessons[syllabus[id]-1].field,"lesson",syllabus[id]-1);
    return setProgramMode(true,id>=0&&id<=4?id:0,id===4?"timed":"practice",-1)
  }
- if(programMode&&location.hash)setProgramMode(false);
+ if(programMode&&location.hash)setProgramMode(false,sim.swarm?0:sim.index);
  if(location.hash==="#lessons")return menu("lessons");
  if(location.hash==="#skills")return menu("skills");
  if(location.hash==="#skills-practice")return goField(4,"practice");
@@ -95,4 +96,4 @@ setInterval(()=>{
  if(now-renderedAt>28)update(now,true);
  else if(!sim.done)advance()
 },30);
-selectDevice(device);bindInputs();initStudio();deepLink();fit();refresh();requestAnimationFrame(update);
+selectDevice(device);bindInputs();initStudio();initSwarm();deepLink();fit();refresh();requestAnimationFrame(update);

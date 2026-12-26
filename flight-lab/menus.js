@@ -23,7 +23,7 @@ function goField(f,m="practice",l=-1,phase=1){
  const station=sim.stationMode,headless=sim.headless&&!sim.guide;
  autoStart=null;needsPlacement=false;
  const mod=sim.module,Course=programMode?AutonomousFlight:SkillsFlight;
- sim=f===4?new Course(m,phase,startChoices[m==="timed"?1:phase]):l>=0?new SchoolFlight(l,mod):new Flight(f,m,l,mod);fps=0;batch=0;frames=0;
+ sim=f===SWARM_FIELD?swarmStage(swarmPads):f===4?new Course(m,phase,startChoices[m==="timed"?1:phase]):l>=0?new SchoolFlight(l,mod):new Flight(f,m,l,mod);fps=0;batch=0;frames=0;
  if(sim.skills&&station)sim.setStation(station);
  if(!sim.guide)sim.headless=headless;
  if(keepSpeed)sim.setSpeed(level);
@@ -65,7 +65,7 @@ function fieldsPage(){
  frame("Choose a field",options(Object.entries(modes).map(([k,v])=>["mode-"+k,v,k===fieldMode]))+"<p>"+pref+'</p><div class="grid">'+fields.map((f,i)=>{
    let b=best(fieldMode+i);
    return button("field-"+i,'<canvas aria-hidden="true" id="thumb'+i+'"></canvas><span class="copy"><b>'+f.name+'</b><small>'+f.desc+'</small>'+(b!=null?'<small>Best here · '+(fieldMode==="timed"?b+" pts":formatTime(b))+'</small>':"")+'</span>',"choice field"+(sim.index===i&&fieldMode===sim.mode?" on":""))
- }).join("")+'</div>'+actions(button("skills",I("flag")+" Fast Track · Solo skills"))+'<p class="soft">Choosing a field starts a new flight. Your best results stay in this browser.</p>');
+ }).join("")+'</div>'+actions(button("skills",I("flag")+" Fast Track · Solo skills"),button("swarm",I("fleet")+" Swarm Lab · Python"))+'<p class="soft">Choosing a field starts a new flight. Your best results stay in this browser.</p>');
  fields.forEach((_,i)=>{
    const v=new Camera($("thumb"+i)),s=new Flight(i);
    s.p.z=1.4;v.paint(s,0,false);
@@ -85,7 +85,7 @@ function menu(name){
  clearKeys();page=name;
  switch(name){
  case "controls":controlsPage();break;
- case "fields":fieldMode=sim.guide?"practice":sim.mode;fieldsPage();break;
+ case "fields":fieldMode=sim.guide||sim.swarm?"practice":sim.mode;fieldsPage();break;
  case "lessons":lessonMenu();break;
  case "skills":skillsMenu();break;
  case "views":cameraMenu();break;
@@ -110,9 +110,11 @@ function menu(name){
   frame("Route map",'<canvas id="bigMap" width="640" height="600" aria-label="Overhead field map with north at the top"></canvas><p>North is up. The white arrow shows your position and heading. '+(sim.autonomous?"Score tasks in any order. ":"Cyan marks your next target. ")+(sim.skills?"The dot on the blue strip marks your pilot position. Red marks the landing pad.":view===4?"H marks home. The gold P marks your pilot position.":"H marks home.")+'</p>'+actions(button("close","Back to flight","primary")),true);
   drawMap($("bigMap"),true);break;
  case "pause":
+  if(sim.swarm){frame("Swarm paused",actions(button("close","Resume","primary"),button("restart","Reset drones")),true);break}
   if(sim.autonomous&&sim.limit){scoreAuto();break}
   frame("Flight paused",'<p>'+sim.field.name+" · "+(sim.autonomous?"Autonomous practice":sim.guide?.name||modes[sim.mode])+'</p>'+list([choice("close","play","Resume","Continue from the same position."),choice("controls","controls","Controls","Choose your input and see the button map."),choice("gear","settings","Flight settings","Change speed, instruments or module."),choice("restart","reset","Restart","Return to the launch pad.")]),true);break;
  case "reset":
+  if(sim.swarm){goField(SWARM_FIELD,"free");return}
   if(sim.autonomous){newAutoPrompt();break}
   if(!sim.started){goField(sim.index,sim.mode,sim.lesson,sim.from);return}
   frame("Restart this flight?","<p>Return to the launch pad and clear this run’s time and points.</p>"+actions(button("close","Keep flying"),button("restart","Restart","primary")),true);break;
@@ -126,6 +128,7 @@ function menu(name){
  }
 }
 function act(a){
+ if(swarmAction(a))return;
  if(matchAction(a))return;
  if(a==="start"){showSetup();return}
  if(page==="start"&&a!=="close"){startAction(a);return}

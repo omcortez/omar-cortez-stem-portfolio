@@ -20,6 +20,9 @@ function output(value){
  if(pending.length>=8)flush()
 }
 self.eduCommand=(op,args)=>{
+ if(op==="fleetPause"&&self.swarmMode){
+   pending.push({t:radio.now(),confirm:true});flush();return "null"
+ }
  try{return JSON.stringify(radio.call(op,JSON.parse(args)))}
  catch(e){return "!"+e.message}
 };
@@ -33,15 +36,22 @@ async function runtime(){
  await py.runPythonAsync(API_SOURCE);
  return py;
 }
+function setInput(data){
+ if(self.swarmMode)radio.input(data.buttons,data.sticks);
+ else{radio.s.buttons=data.buttons;radio.s.sticks=data.sticks}
+}
 let ready;
 async function run(opts){
  const py=await ready;
- radio=new VirtualRadio(opts,capture);
- radio.log=output;radio.s.buttons=opts.buttons;radio.s.sticks=opts.sticks;
+ self.swarmMode=opts.field===SWARM_FIELD;
+ radio=self.swarmMode?new SwarmRadio(opts,capture):new VirtualRadio(opts,capture);
+ radio.log=output;setInput(opts);
  capture();flush();
  py.globals.set("_student_code",opts.code);
  const result=JSON.parse(await py.runPythonAsync("_run_flight(_student_code)"));
- if(radio.s.active&&!radio.s.done&&radio.step<29980){
+ if(self.swarmMode){
+   try{radio.finish()}catch(e){if(!result.error)result.error=e.message}
+ }else if(radio.s.active&&!radio.s.done&&radio.step<29980){
    output("Simulator landing. Add drone.land() before closing.");
    try{radio.land()}catch(e){if(!result.error)result.error=e.message}
  }
@@ -55,7 +65,7 @@ self.onmessage=({data})=>{
    ready=runtime();ready.then(()=>postMessage({kind:"ready"}),failure);
  }else if(data.kind==="run")run(data).catch(failure);
  else if(data.kind==="progress"&&radio){
-   played=data.t;radio.s.buttons=data.buttons;radio.s.sticks=data.sticks;
+   played=data.t;setInput(data);
    if(wake&&radio.now()-played<.095){const accept=wake;wake=null;accept()}
  }
 }

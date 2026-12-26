@@ -20,7 +20,10 @@ def _duration(v):
         raise ValueError("Duration must be zero or greater.")
     return float(v)
 
+_lane = None
 def _send(op, *args):
+    if _lane is not None:
+        op, args = "member", (_lane, op, args)
     result = js.eduCommand(op, json.dumps(args, allow_nan=False))
     if js.eduPauseNeeded() and can_run_sync():
         run_sync(js.eduPause())

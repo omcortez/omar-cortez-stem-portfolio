@@ -1,0 +1,99 @@
+/* Swarm Lab setup */
+.swHero{position:relative;background:#0a1827;border-radius:12px;overflow:hidden;border:1px solid var(--line);margin-bottom:20px}
+#fleetPreview{display:block;width:100%;height:clamp(128px,24dvh,210px)}
+.swBadge{position:absolute;top:11px;left:11px;display:flex;align-items:center;gap:7px;color:var(--a);font-size:10px;font-weight:700;letter-spacing:1.6px;background:#102134da;border:1px solid #6fffd54d;border-radius:7px;padding:5px 9px}
+.swBadge svg{width:16px;height:16px}
+.swQuestion{font-weight:650;font-size:21px;letter-spacing:-.4px;margin-bottom:2px}
+.swNumbers{display:grid;grid-template-columns:repeat(9,1fr);gap:7px;margin:12px 0 21px}
+.swNumbers button{background:#1b3247;border:1px solid #354b60;font-size:17px;min-height:45px;font-weight:660}
+.swNumbers button:hover{background:#264860}
+.swNumbers button[aria-pressed=true]{color:var(--a);background:#134549;border-color:var(--a);box-shadow:0 0 0 1px var(--a) inset}
+dialog:has(#padMap){width:608px;max-height:96dvh}
+dialog:has(#padMap) .head{padding-block:10px}
+#content:has(#padMap){padding-block:15px}
+.swPresets .options{margin-bottom:9px;flex-wrap:nowrap}
+.swPresets .options button{min-height:32px;padding:4px}
+#content p.swHelp{font-size:13px;margin:0 0 10px}
+.swMap{display:flex;justify-content:center;background:#091521;border-radius:11px;border:1px solid var(--line);overflow:hidden}
+#padMap{display:block;width:min(100%,max(52dvh,310px));height:auto;aspect-ratio:11/7;cursor:crosshair;touch-action:none}
+#padMap:focus-visible{outline:2px solid var(--a);outline-offset:-2px}
+.swCoords{margin-top:11px;display:grid;gap:10px;grid-template-columns:1fr 1.6fr 1.6fr}
+.swCoords label{font-size:12px;font-weight:600;min-width:0;color:var(--muted)}
+.swCoords :is(select,input){display:block;width:100%;padding:8px 9px;height:37px;border:1px solid #41556b;color:#fff;background:#071628;font:600 15px var(--mono);border-radius:7px;margin-top:4px}
+.swCoords :focus-visible{outline:1px solid var(--a)}
+#padInfo{font-size:12px;color:#c7dbe9;margin:9px 0 0}
+#padInfo.invalid{color:#ffae83;font-weight:600}
+.swDoc{color:var(--a);text-underline-offset:3px}
+@media(max-width:540px){
+ dialog:has(.swQuestion) #content,dialog:has(#padMap) #content{padding:12px}
+ .swNumbers{grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:15px}
+ .swNumbers button{min-height:38px}
+ .swCoords{gap:7px}.swCoords label{font-size:11px}
+ #content:has(#padMap) .actions button{font-size:13px;padding-inline:5px}
+}
+@media(max-height:570px){
+ #content:has(#padMap) .actions,#content:has(.swQuestion) .actions{position:sticky;bottom:0;background:#101f2f;padding:8px 0}
+}
+@media(max-width:1360px){.brand span{display:none}}
+@media(max-width:935px){#swarmEntry span{display:none}}
+@media(max-width:505px){#swarmEntry{display:none}}
+/* Stage controls leave the center free for the light show. */
+.fleetMode #stage :is(.hud,#notice,#phaseAlert,#showHUD),.fleetMode :is(#tileRow,#backRow,#swarmEntry,#bar .input){display:none!important}
+.fleetMode.showStage #stage{margin:0!important}
+.fleetMode.showStage :is(#studio,#sensorStrip){display:none!important}
+body:not(.showStage) #stageRun{display:none}
+#swarmHUD{position:absolute;inset:0;z-index:2;pointer-events:none;--swbase:59px;font-size:13px;font-weight:600}
+.showStage #swarmHUD{--swbase:0px}
+#swarmHUD button{pointer-events:auto}
+.swTop,.swTools,#swSelect{position:absolute;display:flex;align-items:center;gap:8px;left:0;right:0;justify-content:center}
+#swarmHUD .plate{border-radius:11px;height:40px}
+.swTop{top:var(--pad);padding-inline:var(--pad)}
+#swEdit{padding:0 12px;margin-right:auto}
+#swEdit i:first-child{color:var(--a)}
+#swEdit span,#swLive b{color:var(--muted);font-size:12px}
+#swLive{display:flex;align-items:center;gap:11px;padding:0 14px}
+#swTime{font:600 14px var(--mono);border-left:1px solid #c3e6fa42;padding-left:11px}
+#swLive.live time{color:var(--a)}
+#showStage{width:40px}
+#swWarn{position:absolute;top:calc(var(--pad) + 47px);left:50%;transform:translateX(-50%);white-space:nowrap;color:#ffc3a0;background:#441e0ee0;border-radius:8px;padding:6px 12px}
+.swTools{bottom:calc(var(--swbase) + 55px)}
+.swCams{display:flex;padding:4px;gap:2px}
+.swCams button,#swLabels,#stageRun{padding:0 16px}
+.swCams button:hover,#swSelect button:hover{background:#33475e}
+.swCams button[aria-pressed=true],#swarmHUD #stageRun{background:var(--a);color:#07302e}
+#swarmHUD #stageRun.live{background:#ee745d;color:#101621}
+#swarmHUD #swLabels[aria-pressed=true],#swSelect button[aria-pressed=true]{color:var(--a);border-color:#42f3d9;background:#10373fe6}
+#swSelect{bottom:calc(var(--swbase) + 12px);gap:5px}
+#swSelect button{gap:6px;background:#0d1d2eef;border:1px solid #abc3df55;padding:0 12px;height:34px;font:600 14px var(--mono)}
+#swSelect i{width:9px;height:9px;border-radius:50%;background:var(--lamp);box-shadow:0 0 8px var(--lamp);border:1px solid #ffffff40}
+@media(max-width:770px){#swarmHUD{--swbase:44px}}
+@container field (max-width:615px){
+ #swEdit span{display:none}
+ #swSelect button{padding:0 7px}
+}
+@container field (max-width:530px){
+ .swTop{top:8px;padding-inline:8px;gap:5px}
+ #swarmHUD .plate{height:33px;border-radius:9px}
+ #showStage{width:33px}#showStage svg{width:17px}
+ #swEdit,#swLive{gap:5px;padding-inline:8px;font-size:12px}
+ #swTime{font-size:12px;padding-left:6px}
+ #swLive b{font-size:11px}#swWarn{top:46px;font-size:11px}
+ #swSelect{gap:3px;bottom:calc(var(--swbase) + 6px)}
+ #swSelect button{gap:3px;min-width:26px;height:28px;padding-inline:clamp(2px,1cqw,6px);font-size:12px}
+ #swSelect i{width:7px;height:7px}
+ .swTools{bottom:calc(var(--swbase) + 39px);font-size:12px;gap:4px}
+ .swCams button,#swLabels,#stageRun{padding:0 clamp(6px,2.6cqw,14px)}
+}
+@container field (max-width:340px){
+ #swLive b,#swEdit i:first-child{display:none}
+ #swTime{padding:0;border:0}
+ #swSelect button{padding-inline:0;min-width:21px}
+ #swSelect i{width:5px;height:5px}
+}
+@media(max-height:510px){
+ .swTop{top:6px}
+ .swTools{bottom:calc(var(--swbase) + 39px)}
+ #swSelect{bottom:calc(var(--swbase) + 5px)}
+ #swSelect button{height:28px}
+ #swarmHUD .plate{height:33px}
+}

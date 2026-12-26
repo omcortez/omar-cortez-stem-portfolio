@@ -106,6 +106,7 @@
  }
  paint(sim,view,reticle){
    if(!this.w||!this.h)return;
+   if(sim.swarm)return paintSwarm(this,sim);
    this.set(sim,view);
    if(sim.skills)return this.skillScene(reticle);
    const c=this.ctx,p=sim.p,f=sim.field,goal=sim.target;

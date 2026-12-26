@@ -18,6 +18,7 @@
  <button data-do="fields" class="nav" title="Choose field and mode"><i data-icon="map"></i><span id="fieldTitle">Flight Hangar</span><i data-icon="chev"></i></button>
  <button data-do="lessons" class="nav" title="Guided lessons"><i data-icon="book"></i><span>Lessons</span></button>
  <button data-do="skills" class="nav skillsbtn" title="Fast Track solo skills"><i data-icon="flag"></i><span>Skills</span></button>
+ <button class="nav" id="swarmEntry" data-do="swarm" aria-label="Swarm Lab" title="Swarm Lab · Python"><i data-icon="fleet"></i><span>Swarm</span></button>
  <div class="fill"></div>
  <div id="flyMode" role="group" aria-label="Flight mode">
    <button id="pilotMode" aria-pressed="true">Pilot</button><button id="programMode" aria-pressed="false">Program</button>
@@ -72,6 +73,22 @@
 </aside>
 <main id="stage" aria-label="Flight simulator">
  <canvas id="world" role="img" aria-label="Practice field and drone"></canvas>
+ <div id="swarmHUD" hidden>
+  <div class="swTop">
+   <button class="plate" data-do="editPads" id="swEdit" title="Edit formation"><i data-icon="fleet"></i><strong id="swCount"></strong><span>Formation</span><i data-icon="chev"></i></button>
+   <div id="swLive" class="plate"><b id="swAir"></b><time id="swTime">00:00.0</time></div>
+   <button class="plate" data-do="showStage" id="showStage" aria-label="Expand stage" title="Expand stage"><i data-icon="expand"></i></button>
+  </div>
+  <div id="swWarn" role="status" hidden></div>
+  <div class="swTools">
+   <div class="swCams plate" role="group" aria-label="Stage view">
+    <button data-do="swCam-0" aria-pressed="true">Stage</button><button data-do="swCam-1" aria-pressed="false">Top</button><button data-do="swCam-2" aria-pressed="false">Front</button>
+   </div>
+   <button id="swLabels" class="plate" data-do="swLabels" aria-pressed="true">IDs</button>
+   <button id="stageRun" data-do="stageRun" class="plate">Run</button>
+  </div>
+  <div id="swSelect" role="group" aria-label="Select a drone for sensors"></div>
+ </div>
  <button id="mission" class="hud plate" data-do="mission">
    <div class="kicker"><i data-icon="flag"></i><span id="eventMode">PRACTICE</span><span class="fill"></span><i data-icon="chev"></i></div>
    <div class="row"><strong id="eventTitle"></strong><b id="progressText"></b></div>
@@ -116,7 +133,7 @@
  <div id="sticks" hidden><div class="stick" data-stick="0"><em>Yaw / Throttle</em><div></div></div><div class="stick" data-stick="2"><em>Roll / Pitch</em><div></div></div></div>
  <button id="showHUD" hidden data-do="hide" class="plate">Show instruments</button>
  <button id="sensorStrip" aria-label="Show live sensors" hidden>
-  <span class="stripLamp"><span class="dot" id="stripLight"></span><em>RGB</em></span>
+  <span class="stripLamp"><span class="dot" id="stripLight"></span><em id="stripID">RGB</em></span>
   <span><em>Height <small>cm</small></em><b id="stripH">0</b></span>
   <span><em>Front <small>cm</small></em><b id="stripF">999</b></span>
   <span><em>X <small>cm</small></em><b id="stripX">0</b></span>

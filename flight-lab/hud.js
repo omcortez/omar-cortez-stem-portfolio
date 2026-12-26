@@ -112,6 +112,7 @@ function pilotScoreDisplay(show){
  if(show)setText("pilotPoints",sim.score)
 }
 function refresh(){
+ if(sim.swarm)return refreshSwarm();
  const p=sim.p,flight=sim.active,g=sim.guide;
  const [title,desc]=sim.hint,n=g?sim.step:sim.count,free=sim.mode==="free";
  setText("fieldTitle",sim.field.name);

@@ -12,6 +12,7 @@ Freight Yard                https://omcortez.github.io/omar-cortez-stem-portfoli
 Pilot School                https://omcortez.github.io/omar-cortez-stem-portfolio/flight-lab/#program-4
 Autonomous skills, 3:00     https://omcortez.github.io/omar-cortez-stem-portfolio/flight-lab/#skills-auto
 Autonomous, untimed         https://omcortez.github.io/omar-cortez-stem-portfolio/flight-lab/#skills-auto-practice
+Swarm Lab, 2 to 10 drones   https://omcortez.github.io/omar-cortez-stem-portfolio/flight-lab/#swarm
 Piloting skills, 1:00       https://omcortez.github.io/omar-cortez-stem-portfolio/flight-lab/#skills-run
 
 For any numbered worksheet, append #program-lesson-N to the site address. Replace N with 1 through 23 in worksheet order. Guide offers a link to share, coordinates and command examples. Links open a student's own draft or the starter, without sharing anyone else's code. The manual lesson links below retain their original IDs.
@@ -22,6 +23,15 @@ Run and save
 3. Select Sensors while the program runs. The chart plots the last 10 simulated seconds of bottom range and position Z. The bottom strip always shows height, front range, X, Y, Z, yaw and the RGB LED.
 4. Use File > Save .py for your own copy. File > Open .py loads a local script into this level. File > Restore previous recovers the previous example or import in the same session. Code autosaves in this browser per level where storage is available. Save a separate copy before switching Chromebooks or signing out of a temporary session.
 5. Choose the Pilot tab for manual flying. The Pilot camera in the view menu is a separate choice.
+
+Swarm Lab
+1. Choose Swarm or open the link above. Pick 2 to 10 drones. IDs start at 0. Select Place drones, then choose Line, Grid, V or Circle. Drag a numbered drone, tap a location, or enter its coordinates. Arrow keys on the grid move the selected drone by 5 cm. Each square is 1 m.
+2. Select Open Python. Press Run to dim the room. All drones begin with white LEDs. The starter lifts the group, turns alternate LEDs blue, moves forward 60 cm and lands. Stop resets the drones. Each run starts from your chosen formation.
+3. Try Examples > Parallel wave and compare it with Sequential LEDs. Use Sequence for each drone, Sync to combine the sequences and swarm.run() to play them. Try swarm.run_drone(0, "turn_left", 90) or swarm[::2].turn_left(90) in the air. Look under Guide for more examples.
+4. Click a number to inspect one drone. Switch between Stage, Top and Front. Hide IDs or expand the stage for a class demonstration. Open Formation to move pads or change the count. Your browser remembers your chosen formation and the Swarm Lab Python draft separately from other fields.
+5. Try Examples > Place with Python. Before takeoff, swarm.sim_formation([(0, 100), (0, -100)]) sets up two drones. Give one (X, Y) pair per drone. Use swarm.sim_place(0, 50, 100) to move a single pad. X points forward and Y points left, in centimeters from the center of the room. Keep |X| at most 300 cm, |Y| at most 500 cm and pads at least 61 cm apart. swarm.sim_positions() returns stage coordinates in cm. These sim_ helpers exist only in Owl Flight Lab. The standard position methods measure from each drone's own launch pad.
+6. The virtual Swarm starts white and skips the hardware confirmation unless enable_color or enable_pause is True. Drones have separate sensors and share a simulation clock. The simulator flags overlapping drones. Other drones do not exert forces or block range sensors. It does not pair with physical drones.
+Robolink reference https://docs.robolink.com/docs/CoDroneEDU/Python/Swarm-Function-Documentation/
 
 Python classroom labs
 - First hover. In lesson 03, change the hover duration and compare the completed steps.
@@ -94,5 +104,5 @@ Keep index.html, lab-worker.js, editor, python, lessons and .nojekyll together. 
 For a local desktop test, extract the archive first. In a terminal inside the extracted folder run python -m http.server 8000 --bind 127.0.0.1 and open http://127.0.0.1:8000/ in Chrome. Directly opening index.html from disk supports manual flight only. Python needs HTTP on localhost or an HTTPS site. PDF links point to the public Owl Flight Lab site.
 
 Source and testing
-In this repository, open the flight-lab directory. In the standalone ZIP, open source, create source/dist and copy editor, python and lessons into source/dist first. Run python3 build.py to rebuild the flight page and its Python worker. Run node flight.test.cjs, node input.test.cjs, node skills.test.cjs, node program.test.cjs and node examples.test.cjs with a modern Node.js installation. No USB hardware is required. For new PDFs, install ReportLab, have Node.js available, and run python3 make_lessons.py in the same directory. Set FLIGHT_URL to your base URL to retarget lesson links and INTER_DIR to the Inter regular and bold TTF folder for matching fonts.
+In this repository, open the flight-lab directory. In the standalone ZIP, open source, create source/dist and copy editor, python and lessons into source/dist first. Run python3 build.py to rebuild the flight page and its Python worker. Run node flight.test.cjs, node input.test.cjs, node skills.test.cjs, node program.test.cjs, node examples.test.cjs and node swarm.test.cjs with a modern Node.js installation. No USB hardware is required. For new PDFs, install ReportLab, have Node.js available, and run python3 make_lessons.py in the same directory. Set FLIGHT_URL to your base URL to retarget lesson links and INTER_DIR to the Inter regular and bold TTF folder for matching fonts.
 

@@ -1,6 +1,6 @@
 // Each buzzer uses its own oscillator. No USB or hardware flight path.
 let soundOn=true,speaker=null,programWorker=null,runSession=null;
-const voices=[null,null];
+const voices=Array(20).fill(null);
 function initSound(){
  if(!soundOn)return;
  try{
@@ -17,13 +17,13 @@ function playNote(channel,hz){
  }
  if(!hz||!speaker||!soundOn||dialog.open||document.hidden)return;
  const o=speaker.createOscillator(),g=speaker.createGain(),t=speaker.currentTime;
- o.type=channel?"triangle":"square";o.frequency.value=hz;
- g.gain.value=0;g.gain.linearRampToValueAtTime(channel?.072:.031,t+.007);
+ o.type=channel%2?"triangle":"square";o.frequency.value=hz;
+ g.gain.value=0;g.gain.linearRampToValueAtTime((channel%2?.072:.031)/(sim.swarm?Math.sqrt(sim.fleet.length):1),t+.007);
  o.connect(g).connect(speaker.destination);o.start();voices[channel]={hz,o,g}
 }
-function muteNotes(){playNote(0,0);playNote(1,0)}
+function muteNotes(){voices.forEach((v,k)=>{if(v)playNote(k,0)})}
 function flightOptions(){
- return {field:sim.index,mode:sim.mode,spot:sim.autonomous?{x:sim.home.x,y:sim.home.y}:null,lesson:sim.lesson,module:sim.module,phase:sim.from||1,slot:sim.slot,startDegrees:sim.startDegrees,headless:sim.headless,
+ return {pads:sim.pads,field:sim.index,mode:sim.mode,spot:sim.autonomous?{x:sim.home.x,y:sim.home.y}:null,lesson:sim.lesson,module:sim.module,phase:sim.from||1,slot:sim.slot,startDegrees:sim.startDegrees,headless:sim.headless,
    slow:sim.slow,fast:sim.fast,station:sim.stationMode,card:$("colorTile").value,backCard:$("backTile").value,view,
    sticks:axes(),buttons:buttonBits()}
 }
@@ -39,13 +39,15 @@ function endRun(err,line){
  const t=runSession?.t||0;
  stopRun();
  if(err){
+   if(sim.swarm&&document.body.classList.contains("showStage"))act("showStage");
    toggleConsole(true);statusLab(line?"Line "+line:"Check console",true);
    logText((line?"Line "+line+" · ":"")+err);
    if(line&&editor){showPane("code");editor.setCursor(line-1,0);editor.scrollIntoView({line:line-1,ch:0},40)}
  }else{
    const label=sim.guide&&sim.success?"Lesson complete":sim.done&&!sim.success?"Time expired":"Finished";
    statusLab(label+" · "+t.toFixed(1)+" s");
-   logText(label+" · "+(sim.guide?sim.step+"/"+sim.total+" steps":sim.score+" pts")+" · "+sim.hits+" hits")
+   if(sim.swarm)logText(label+" · "+sim.fleet.length+" drones · "+t.toFixed(1)+" s");
+   else logText(label+" · "+(sim.guide?sim.step+"/"+sim.total+" steps":sim.score+" pts")+" · "+sim.hits+" hits")
  }
  if(sim.autonomous){
    if(sim.done)return completeAuto(!!sim.success);
@@ -77,8 +79,8 @@ function runOrStop(){
  $("samples").disabled=$("programFiles").disabled=$("colorTile").disabled=$("backTile").disabled=true;
  if(editor)editor.setOption("readOnly",true);else $("pythonSource").readOnly=true;
  try{
-   const w=programWorker=new Worker("lab-worker.js");
-   const run=runSession={t:0,acked:-1,queue:[],tones:[0,0],workerView:view,loading:true,idle:0};
+   const w=programWorker=new Worker("lab-worker.js?v=swarm1");
+   const run=runSession={t:0,lightStart:performance.now(),acked:-1,queue:[],tones:[0,0],workerView:view,loading:true,idle:0};
    w.onerror=e=>{if(programWorker===w)endRun(e.message||"Python failed to start. Reload the site and try Run again.")};
    w.onmessage=({data})=>{
      if(w!==programWorker)return;
@@ -112,6 +114,15 @@ function playTimeline(elapsed){
    while(r.queue.length&&r.queue[0].t<=r.t+1e-6){
      const f=r.queue.shift();
      if(f.kind==="end")return endRun(f.error,f.line);
+     if(f.confirm&&sim.swarm){
+       page="swConfirm";frame("Swarm connected","<p>Check the formation, then start the program.</p>"+actions(button("close","Start swarm","primary")),true);
+       content.querySelector("button").focus();return
+     }
+     if(f.fleet){
+       sim.started=true;sim.time=f.t;sim.near=f.near;
+       f.fleet.forEach((v,i)=>Object.assign(sim.fleet[i],v));
+       r.tones=f.tones;dirty=true;continue
+     }
      if(f.text!==undefined){logText(f.text);continue}
      const station=sim.stationMode,elapsedMatch=sim.time;
      Object.assign(sim,f.state);
@@ -124,7 +135,7 @@ function playTimeline(elapsed){
    }
    statusLab("Running · "+r.t.toFixed(1)+" s")
  }
- playNote(0,r.tones[0]);playNote(1,r.tones[1]);
+ r.tones.forEach((hz,i)=>playNote(i,hz));
  if(!r.loading&&(r.t-r.acked>.025||(!r.queue.length&&r.t!==r.acked))){
    r.acked=r.t;
    programWorker.postMessage({kind:"progress",t:r.t,sticks:axes(),buttons:buttonBits()})

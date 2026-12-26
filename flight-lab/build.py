@@ -8,12 +8,12 @@ def read(file):
     return (folder/file).read_text(encoding="utf-8")
 def scripts(names):
     return "\n".join(read(name+".js") for name in names.split())
-common="flight school skills edu "
-worker='"use strict";\n'+scripts(common+"link")+"\n"
+common="flight school skills edu swarm-core "
+worker='"use strict";\n'+scripts(common+"link swarm-radio")+"\n"
 for variable,src in [("API_SOURCE","edu_api.py"),("PID_SOURCE",dist/"python/pid.py")]:
-    worker+="const "+variable+"="+json.dumps(read(src))+";\n"
+    worker+="const "+variable+"="+json.dumps(read(src)+("\n"+read("swarm_api.py") if variable=="API_SOURCE" else ""))+";\n"
 (dist/"lab-worker.js").write_text(worker+read("pyworker.js"),encoding="utf-8")
-js=scripts(common+"camera hall drone skills-view icons input hud launch curriculum menus examples program studio playback match main")
+js=scripts(common+"camera hall drone skills-view icons input hud launch curriculum menus examples program studio playback match swarm-samples swarm-view swarm-ui main")
 assert "function initStudio()" in js and "function playTimeline(" in js and "function updateSensors()" in js
-html=read("layout.html").replace("/*STYLES*/",read("style.css")+"\n"+read("program.css")).replace("/*CODE*/",js)
+html=read("layout.html").replace("/*STYLES*/",read("style.css")+"\n"+read("program.css")+"\n"+read("swarm.css")).replace("/*CODE*/",js)
 (dist/"index.html").write_text(html,encoding="utf-8")
