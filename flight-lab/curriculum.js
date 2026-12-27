@@ -15,11 +15,11 @@ function lessonMenu(){
 }
 function skillsMenu(auto=programMode){
  page="skills";
- const tabs='<div class="missionTabs">'+options([["showPilot","Pilot · 1:00",!auto],["showAuto","Program · 3:00",auto]])+'</div>';
+ const tabs='<div class="missionTabs">'+options([["showPilot","Pilot · 1:00",!auto],["showAuto","Program · 3:00",auto],["teamwork","Teamwork · 1:30",false]])+'</div>';
  const n=saved[auto?"py.autonomous4":"timed4"],top=Number.isFinite(n)?n:null,s=new SkillsFlight("timed",1,startChoices[1]);
  if(sim.skills)s.setStation(sim.stationMode);
  if(auto){
-   frame("Fast Track · Solo skills",tabs+'<div class="brief"><canvas id="fieldPlan" width="640" height="600" aria-label="Fast Track skills field"></canvas><div>'+
+   frame("Fast Track",tabs+'<div class="brief"><canvas id="fieldPlan" width="640" height="600" aria-label="Fast Track skills field"></canvas><div>'+
      box("Autonomous · Python")+'<p>Run your code for up to 3 minutes. Score tasks in any order, twice each. One pass through yellow counts. Fly mini 1, 2 and 3 in order without interruption for the spiral bonus.</p>'+
      '<p>Reset as often as you like. The clock keeps running while you edit code. Restart inside the green strip for a match score. Choose any other clear spot for practice.</p>'+
      '<b>'+(top==null?"Maximum · "+autoMax+" pts":"Best on this device · "+top+" pts")+'</b></div></div>'+
@@ -29,7 +29,7 @@ function skillsMenu(auto=programMode){
    skillsMap($("fieldPlan"),new AutonomousFlight("timed",1,startChoices[1]),true);return
  }
  const rows=["Red arch, green ring, large cube","Mini hoops 1, 2, 3 from low to high","East under blue, north through yellow, loop over, repeat, tunnel down, west under blue","Repeat the spiral in the same order"];
- frame("Fast Track · Solo skills",tabs+'<div class="brief"><canvas id="fieldPlan" width="640" height="600" aria-label="Top view of the L-shaped solo field"></canvas><div>'+box("Solo piloting · 60 seconds")+'<p>Use Start setup to choose a lane and heading. Face north to pitch straight under red, or east to roll left. Takeoff earns 5 points. Finish phases 1–4 in order for 5, 10, 15 and 10 points. After Phase 4, the lap number goes up and the four checkmarks clear. Your points carry over. Fly over red toward the start, then back under it.</p><p>Land on the pad for 5, either cube for 10 or the bullseye for 15. Only the final landing counts.</p><b>'+(top!=null?"Best on this device · "+top+" pts":"One lap + bullseye · 60 pts")+'</b></div></div>'+
+ frame("Fast Track",tabs+'<div class="brief"><canvas id="fieldPlan" width="640" height="600" aria-label="Top view of the L-shaped solo field"></canvas><div>'+box("Solo piloting · 60 seconds")+'<p>Use Start setup to choose a lane and heading. Face north to pitch straight under red, or east to roll left. Takeoff earns 5 points. Finish phases 1–4 in order for 5, 10, 15 and 10 points. After Phase 4, the lap number goes up and the four checkmarks clear. Your points carry over. Fly over red toward the start, then back under it.</p><p>Land on the pad for 5, either cube for 10 or the bullseye for 15. Only the final landing counts.</p><b>'+(top!=null?"Best on this device · "+top+" pts":"One lap + bullseye · 60 pts")+'</b></div></div>'+
  actions(button("startPilot","Start challenge","primary"),button("practicePilot","Practice field"),skillSheet())+
  '<p class="soft">Pilot view follows the drone along the blue strip. Choose a fixed spot under Pilot or press C for Chase. Select Headless in Settings to keep forward aligned with launch. Press Q for Quick Start, then hold W to lift. Tap M to cycle speeds. The clock starts at takeoff. Practice has no time limit.</p>'+
  box("Practice a section")+list(rows.map((d,i)=>choice("drill-"+(i+1),null,phaseNames[i]+" · "+[5,10,15,10][i]+" pts",d,false,numbered(i+1))))+

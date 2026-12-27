@@ -123,64 +123,7 @@ Camera.prototype.skillScene=function(reticle){
    const mid=(x0+x1)/2;
    add(support,mid,support.y,z,()=>this.box(mid,support.y,z-.036,(x1-x0)/2,.038,.072,"#566779"));
  }
- for(let g of soloGates){
-   const {x,y,z,a,r,color}=g,u=cos(a),v=sin(a),hot=goal&&x===goal.x&&y===goal.y;
-   const pos=(i,h)=>[x+i*u,y-i*v,h];
-   if(g.arch){
-     const arc=(a,w,h)=>pos(sin(a)*w,h-2.5+2.5*cos(a));
-     for(let j=0;j<28;j++){
-       const l=(j/28-.5)*PI,b=l+PI/28;
-       const d=arc((l+b)/2,3.375,5.6);
-       add(g,...d,()=>{
-          this.poly([arc(l,2.5,5.25),arc(b,2.5,5.25),arc(b,4.25,74/12),arc(l,4.25,74/12)],j%5===1?mixColor(color,.83):color);
-          this.line(arc(l,2.5,5.25),arc(b,2.5,5.25),hot?cyan:ice,hot?4:1.4);
-          if(j%2)this.line(arc(l,4.04,6.06),arc(b,4.04,6.06),ice,2)
-       })
-     }
-     for(let sign of [-1,1])add(g,...pos(sign*3.3,2),()=>{
-       this.poly([pos(2.5*sign,.05),pos(4.25*sign,.05),pos(4.25*sign,74/12-2.5),pos(2.5*sign,2.75)],color);
-       this.line(pos(2.5*sign,.05),pos(2.5*sign,2.75),hot?cyan:ice,3);
-       for(let j=0;j<3;j++)this.line(pos(2.88*sign,.6+j*.22),pos(3.8*sign,1+j*.22),ice,3)
-     });
-     continue;
-   }
-   add(g,x,y,z,()=>{
-     const point=(k,r)=>pos(cos(k)*r,z+sin(k)*r);
-     let ray=hot?cyan:"#fcfeff";
-     // Give an edge-on hoop a narrow rim when seen from the pilot station.
-     if(this.view===4&&Math.abs((this.ex-x)*v+(this.ey-y)*u)<.44){
-       const lip=(a,sign)=>{const b=point(a,g.outer);return [b[0]+sign*v*.017,b[1]+sign*u*.017,b[2]]};
-       for(let j=0;j<36;j++){
-         const a=j*PI/18,b=a+PI/18;
-         this.poly([lip(a,-1),lip(a,1),lip(b,1),lip(b,-1)],color);
-       }
-     }
-     for(let j=0;j<36;j++){
-       let l=j*PI/18,b=l+PI/18;
-       this.poly([point(l,r),point(b,r),point(b,g.outer),point(l,g.outer)],j%9===4?ray:color);
-       this.line(point(l,r),point(b,r),hot?cyan:"#193141",hot?3:1.7);
-       this.line(point(l,g.outer),point(b,g.outer),"#153149",1.6)
-     }
-     if(g.mini){
-       const q=poles[1];this.line([q.x,q.y,z],pos(g.mini===3?r:-r,z),"#293d4d",3);
-       this.label(String(g.mini),x,y,z+g.outer+.15,.23,ice);
-     }
-   })
- }
- for(let b of soloCubes){
-   const {x,y,h,color}=b,r=b.b;
-   for(let a of [-1,1])for(let d of [-1,1])add(b,x+a*r,y+d*r,h/2,()=>this.box(x+a*(r-.035),y+d*(r-.035),0,.035,.035,h,"#213344"));
-   for(let j of [-1,1]){
-     for(let z of [.01,h-.105]){
-       add(b,x,y+j*r,z,()=>this.box(x,y+j*(r-.035),z,r,.035,.092,color));
-       add(b,x+j*r,y,z,()=>this.box(x+j*(r-.035),y,z,.035,r,.092,color))
-     }
-   }
-   add(b,x,y,h,()=>{
-     this.rect(x,y,r,r,h,color,goal===b?cyan:ice,2);
-     this.ring(x,y,h+.01,r*.8,.04,ice);this.rect(x,y,.035,r*.48,h+.013,ice);this.rect(x,y,r*.48,.035,h+.014,ice)
-   })
- }
+ this.drawCourseFrames(soloGates,soloCubes,goal,add);
  const cyl=(a,z)=>[t.x+cos(a)*t.r,t.y+sin(a)*t.r,z];
  for(let j=0;j<28;j++){
    const a=j*TAU/28,b=a+TAU/28;
@@ -264,3 +207,65 @@ function skillsMap(canvas,s,large){
  const p=s.p;c.save();c.translate(X(p.x),Y(p.y));c.rotate(p.yaw);
  c.beginPath();c.moveTo(0,-14);c.lineTo(10,10);c.lineTo(0,6);c.lineTo(-10,10);c.closePath();c.strokeStyle="#001527";c.stroke();c.fillStyle=ice;c.fill();c.restore()
 }
+
+// Shared, true-size frames for both Fast Track arenas.
+Camera.prototype.drawCourseFrames=function(soloGates,soloCubes,goal,add){
+ for(let g of soloGates){
+   const {x,y,z,a,r,color}=g,u=cos(a),v=sin(a),hot=goal&&x===goal.x&&y===goal.y;
+   const pos=(i,h)=>[x+i*u,y-i*v,h];
+   if(g.arch){
+     const arc=(a,w,h)=>pos(sin(a)*w,h-2.5+2.5*cos(a));
+     for(let j=0;j<28;j++){
+       const l=(j/28-.5)*PI,b=l+PI/28;
+       const d=arc((l+b)/2,3.375,5.6);
+       add(g,...d,()=>{
+          this.poly([arc(l,2.5,5.25),arc(b,2.5,5.25),arc(b,4.25,74/12),arc(l,4.25,74/12)],j%5===1?mixColor(color,.83):color);
+          this.line(arc(l,2.5,5.25),arc(b,2.5,5.25),hot?cyan:ice,hot?4:1.4);
+          if(j%2)this.line(arc(l,4.04,6.06),arc(b,4.04,6.06),ice,2)
+       })
+     }
+     for(let sign of [-1,1])add(g,...pos(sign*3.3,2),()=>{
+       this.poly([pos(2.5*sign,.05),pos(4.25*sign,.05),pos(4.25*sign,74/12-2.5),pos(2.5*sign,2.75)],color);
+       this.line(pos(2.5*sign,.05),pos(2.5*sign,2.75),hot?cyan:ice,3);
+       for(let j=0;j<3;j++)this.line(pos(2.88*sign,.6+j*.22),pos(3.8*sign,1+j*.22),ice,3)
+     });
+     continue;
+   }
+   add(g,x,y,z,()=>{
+     const point=(k,r)=>pos(cos(k)*r,z+sin(k)*r);
+     let ray=hot?cyan:"#fcfeff";
+     // Give an edge-on hoop a narrow rim when seen from the pilot station.
+     if(this.view===4&&Math.abs((this.ex-x)*v+(this.ey-y)*u)<.44){
+       const lip=(a,sign)=>{const b=point(a,g.outer);return [b[0]+sign*v*.017,b[1]+sign*u*.017,b[2]]};
+       for(let j=0;j<36;j++){
+         const a=j*PI/18,b=a+PI/18;
+         this.poly([lip(a,-1),lip(a,1),lip(b,1),lip(b,-1)],color);
+       }
+     }
+     for(let j=0;j<36;j++){
+       let l=j*PI/18,b=l+PI/18;
+       this.poly([point(l,r),point(b,r),point(b,g.outer),point(l,g.outer)],j%9===4?ray:color);
+       this.line(point(l,r),point(b,r),hot?cyan:"#193141",hot?3:1.7);
+       this.line(point(l,g.outer),point(b,g.outer),"#153149",1.6)
+     }
+     if(g.mini){
+       const q=poles[1];this.line([q.x,q.y,z],pos(g.mini===3?r:-r,z),"#293d4d",3);
+       this.label(String(g.mini),x,y,z+g.outer+.15,.23,ice);
+     }
+   })
+ }
+ for(let b of soloCubes){
+   const {x,y,h,color}=b,r=b.b;
+   for(let a of [-1,1])for(let d of [-1,1])add(b,x+a*r,y+d*r,h/2,()=>this.box(x+a*(r-.035),y+d*(r-.035),0,.035,.035,h,"#213344"));
+   for(let j of [-1,1]){
+     for(let z of [.01,h-.105]){
+       add(b,x,y+j*r,z,()=>this.box(x,y+j*(r-.035),z,r,.035,.092,color));
+       add(b,x+j*r,y,z,()=>this.box(x+j*(r-.035),y,z,.035,r,.092,color))
+     }
+   }
+   add(b,x,y,h,()=>{
+     this.rect(x,y,r,r,h,color,goal===b?cyan:ice,2);
+     this.ring(x,y,h+.01,r*.8,.04,ice);this.rect(x,y,.035,r*.48,h+.013,ice);this.rect(x,y,r*.48,.035,h+.014,ice)
+   })
+ }
+};

@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a1420">
+<title>Owl Flight Lab | Fast Track Teamwork</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath fill='%23091a29' d='M0 0h48v48H0z'/%3E%3Cpath fill='%233af6dd' d='M2 5l22 9L46 5l-6 24-16 13L8 29z'/%3E%3Cpath fill='%23091a29' d='M8 15l14 6-4 8-6-2zm32 0l-14 6 4 8 6-2z'/%3E%3C/svg%3E">
+<style>/*STYLES*/</style>
+</head>
+<body>
+<header>
+ <a class="brand" title="Back to Owl Flight Lab" href="../"><svg viewBox="0 0 54 48" width="43" height="40" aria-hidden="true">
+ <path d="M1 3 27 13 53 3 48 16 27 24 6 16Z" fill="#42f2da"/><path d="M5 19 15 23 20 32 24 26 27 28 30 26 34 32 39 23 49 19 42 33 27 45 12 33Z" fill="#f0f7fe"/><path d="m16 22 6 2-2 4ZM38 22l-6 2 2 4ZM23.5 30l3.5-2 3.5 2-3.5 7Z" fill="#48f4dc"/></svg>
+ <span>Owl<span class="wordmark"> Flight Lab</span></span></a>
+ <div id="crumb"><i data-icon="flag"></i><span>Fast Track</span><span class="slash">/</span>Teamwork</div>
+ <nav>
+  <button id="exit" hidden data-do="exit" title="Leave field">Leave</button>
+  <button id="controls" data-do="controls"><i data-icon="keyboard"></i><span>Controls</span></button>
+  <button data-do="rules" title="How to play" aria-label="How to play"><i data-icon="book"></i><span>How to play</span></button>
+  <button id="reset" data-do="reset" hidden title="Restart round" aria-label="Restart round"><i data-icon="reset"></i></button>
+  <button id="pause" data-do="pause" hidden title="Pause" aria-label="Pause"><i data-icon="pause"></i></button>
+  <button data-do="full" title="Full screen" aria-label="Full screen"><i id="fit" data-icon="full"></i></button>
+ </nav>
+</header>
+<main>
+ <canvas id="arena" aria-label="Fast Track 3D arena"></canvas>
+ <div id="landing">
+  <section id="intro">
+   <div class="tag"><i data-icon="flag"></i> Fast Track <span>•</span> Alliance mission</div>
+   <h1>Teamwork</h1>
+   <p>Two drones. Four tracks. One shared score.<br>Fly from the pilot station or load balls for your crew.</p>
+   <div class="pair">
+    <button class="primary" data-do="practice"><i data-icon="play"></i>Practice</button>
+    <button data-do="timed"><i data-icon="clock"></i>90 s match</button>
+   </div>
+   <div class="sub">One Chromebook · Switch pilots and load balls</div>
+   <div class="divider">Online room · 2–4 players</div>
+   <button id="host" data-do="host"><i data-icon="fleet"></i>Create room<i data-icon="next"></i></button>
+   <form id="join"><input id="code" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" required maxlength="6" aria-label="Six-character room code" placeholder="Room code"><button type="submit">Join room</button></form>
+   <div class="sub" id="connection" role="status">Rooms use PeerJS to connect browsers. No sign-in.</div>
+   <button id="cancel" hidden data-do="cancel">Cancel connection</button>
+  </section>
+  <section id="roomPanel" hidden>
+   <div id="roomTitle" class="tag">Room code</div>
+   <div class="pair"><strong id="digits"></strong><button data-do="copy">Copy link</button></div>
+   <p id="lobbyHint"></p>
+   <div id="seats"></div>
+   <button class="primary" id="ready" data-do="ready"></button>
+   <button data-do="exit">Leave room</button>
+  </section>
+  <div class="caption"><i data-icon="map"></i>Teamwork field <span>20 × 20 ft</span></div>
+ </div>
+ <div id="hud" hidden>
+  <div class="panel" id="player">
+   <div id="role"></div><div id="viewName"></div>
+   <div class="pair" id="flightInfo"><b id="alt"></b><b id="speed"></b><b id="hits"></b></div>
+  </div>
+  <div class="panel" id="board">
+   <div class="score"><small>Alliance</small><b id="total"></b></div>
+   <div class="score"><small id="timeLabel"></small><b id="clock"></b></div>
+   <div id="gpanel"><small>Goals · 1 to 4</small><div id="goals"></div></div>
+  </div>
+  <div id="brief" class="panel"><small id="briefName"></small><b id="task"></b><span id="detail"></span></div>
+  <button class="panel" id="mapButton" data-do="map" aria-label="Expand or shrink map" title="Expand map (N)"><canvas id="map" width="480" height="480"></canvas><i data-icon="expand"></i></button>
+  <div class="panel" id="loader">
+    <div id="supply"></div><div id="loads"></div>
+    <label id="distance">Place <input type="range" aria-label="Placement along first green segment" min="10" max="290" step="5" value="265"> <output>2.65 ft</output></label>
+  </div>
+  <div id="bottom">
+    <button id="swap" data-do="swap"></button><button class="primary" id="lift" data-do="lift"></button>
+    <button id="change" data-do="speed" title="Cycle speed (M)"></button>
+    <button id="compass" data-do="headless" title="Toggle headless mode (H)"></button>
+  </div>
+  <div id="count" hidden></div>
+ </div>
+ <div id="toast" role="status"></div>
+</main>
+<dialog id="sheet" aria-labelledby="heading"></dialog>
+<script>
+/*CODE*/
+</script>
+</body>
+</html>

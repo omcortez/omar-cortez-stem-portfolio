@@ -712,7 +712,7 @@ body:not(.showStage) #stageRun{display:none}
  <div class="separator"></div>
  <button data-do="fields" class="nav" title="Choose field and mode"><i data-icon="map"></i><span id="fieldTitle">Flight Hangar</span><i data-icon="chev"></i></button>
  <button data-do="lessons" class="nav" title="Guided lessons"><i data-icon="book"></i><span>Lessons</span></button>
- <button data-do="skills" class="nav skillsbtn" title="Fast Track solo skills"><i data-icon="flag"></i><span>Skills</span></button>
+ <button data-do="skills" class="nav skillsbtn" title="Fast Track · Solo skills and Teamwork"><i data-icon="flag"></i><span>Skills</span></button>
  <button class="nav" id="swarmEntry" data-do="swarm" aria-label="Swarm Lab" title="Swarm Lab · Python"><i data-icon="fleet"></i><span>Swarm</span></button>
  <div class="fill"></div>
  <div id="flyMode" role="group" aria-label="Flight mode">
@@ -2593,64 +2593,7 @@ Camera.prototype.skillScene=function(reticle){
    const mid=(x0+x1)/2;
    add(support,mid,support.y,z,()=>this.box(mid,support.y,z-.036,(x1-x0)/2,.038,.072,"#566779"));
  }
- for(let g of soloGates){
-   const {x,y,z,a,r,color}=g,u=cos(a),v=sin(a),hot=goal&&x===goal.x&&y===goal.y;
-   const pos=(i,h)=>[x+i*u,y-i*v,h];
-   if(g.arch){
-     const arc=(a,w,h)=>pos(sin(a)*w,h-2.5+2.5*cos(a));
-     for(let j=0;j<28;j++){
-       const l=(j/28-.5)*PI,b=l+PI/28;
-       const d=arc((l+b)/2,3.375,5.6);
-       add(g,...d,()=>{
-          this.poly([arc(l,2.5,5.25),arc(b,2.5,5.25),arc(b,4.25,74/12),arc(l,4.25,74/12)],j%5===1?mixColor(color,.83):color);
-          this.line(arc(l,2.5,5.25),arc(b,2.5,5.25),hot?cyan:ice,hot?4:1.4);
-          if(j%2)this.line(arc(l,4.04,6.06),arc(b,4.04,6.06),ice,2)
-       })
-     }
-     for(let sign of [-1,1])add(g,...pos(sign*3.3,2),()=>{
-       this.poly([pos(2.5*sign,.05),pos(4.25*sign,.05),pos(4.25*sign,74/12-2.5),pos(2.5*sign,2.75)],color);
-       this.line(pos(2.5*sign,.05),pos(2.5*sign,2.75),hot?cyan:ice,3);
-       for(let j=0;j<3;j++)this.line(pos(2.88*sign,.6+j*.22),pos(3.8*sign,1+j*.22),ice,3)
-     });
-     continue;
-   }
-   add(g,x,y,z,()=>{
-     const point=(k,r)=>pos(cos(k)*r,z+sin(k)*r);
-     let ray=hot?cyan:"#fcfeff";
-     // Give an edge-on hoop a narrow rim when seen from the pilot station.
-     if(this.view===4&&Math.abs((this.ex-x)*v+(this.ey-y)*u)<.44){
-       const lip=(a,sign)=>{const b=point(a,g.outer);return [b[0]+sign*v*.017,b[1]+sign*u*.017,b[2]]};
-       for(let j=0;j<36;j++){
-         const a=j*PI/18,b=a+PI/18;
-         this.poly([lip(a,-1),lip(a,1),lip(b,1),lip(b,-1)],color);
-       }
-     }
-     for(let j=0;j<36;j++){
-       let l=j*PI/18,b=l+PI/18;
-       this.poly([point(l,r),point(b,r),point(b,g.outer),point(l,g.outer)],j%9===4?ray:color);
-       this.line(point(l,r),point(b,r),hot?cyan:"#193141",hot?3:1.7);
-       this.line(point(l,g.outer),point(b,g.outer),"#153149",1.6)
-     }
-     if(g.mini){
-       const q=poles[1];this.line([q.x,q.y,z],pos(g.mini===3?r:-r,z),"#293d4d",3);
-       this.label(String(g.mini),x,y,z+g.outer+.15,.23,ice);
-     }
-   })
- }
- for(let b of soloCubes){
-   const {x,y,h,color}=b,r=b.b;
-   for(let a of [-1,1])for(let d of [-1,1])add(b,x+a*r,y+d*r,h/2,()=>this.box(x+a*(r-.035),y+d*(r-.035),0,.035,.035,h,"#213344"));
-   for(let j of [-1,1]){
-     for(let z of [.01,h-.105]){
-       add(b,x,y+j*r,z,()=>this.box(x,y+j*(r-.035),z,r,.035,.092,color));
-       add(b,x+j*r,y,z,()=>this.box(x+j*(r-.035),y,z,.035,r,.092,color))
-     }
-   }
-   add(b,x,y,h,()=>{
-     this.rect(x,y,r,r,h,color,goal===b?cyan:ice,2);
-     this.ring(x,y,h+.01,r*.8,.04,ice);this.rect(x,y,.035,r*.48,h+.013,ice);this.rect(x,y,r*.48,.035,h+.014,ice)
-   })
- }
+ this.drawCourseFrames(soloGates,soloCubes,goal,add);
  const cyl=(a,z)=>[t.x+cos(a)*t.r,t.y+sin(a)*t.r,z];
  for(let j=0;j<28;j++){
    const a=j*TAU/28,b=a+TAU/28;
@@ -2734,6 +2677,68 @@ function skillsMap(canvas,s,large){
  const p=s.p;c.save();c.translate(X(p.x),Y(p.y));c.rotate(p.yaw);
  c.beginPath();c.moveTo(0,-14);c.lineTo(10,10);c.lineTo(0,6);c.lineTo(-10,10);c.closePath();c.strokeStyle="#001527";c.stroke();c.fillStyle=ice;c.fill();c.restore()
 }
+
+// Shared, true-size frames for both Fast Track arenas.
+Camera.prototype.drawCourseFrames=function(soloGates,soloCubes,goal,add){
+ for(let g of soloGates){
+   const {x,y,z,a,r,color}=g,u=cos(a),v=sin(a),hot=goal&&x===goal.x&&y===goal.y;
+   const pos=(i,h)=>[x+i*u,y-i*v,h];
+   if(g.arch){
+     const arc=(a,w,h)=>pos(sin(a)*w,h-2.5+2.5*cos(a));
+     for(let j=0;j<28;j++){
+       const l=(j/28-.5)*PI,b=l+PI/28;
+       const d=arc((l+b)/2,3.375,5.6);
+       add(g,...d,()=>{
+          this.poly([arc(l,2.5,5.25),arc(b,2.5,5.25),arc(b,4.25,74/12),arc(l,4.25,74/12)],j%5===1?mixColor(color,.83):color);
+          this.line(arc(l,2.5,5.25),arc(b,2.5,5.25),hot?cyan:ice,hot?4:1.4);
+          if(j%2)this.line(arc(l,4.04,6.06),arc(b,4.04,6.06),ice,2)
+       })
+     }
+     for(let sign of [-1,1])add(g,...pos(sign*3.3,2),()=>{
+       this.poly([pos(2.5*sign,.05),pos(4.25*sign,.05),pos(4.25*sign,74/12-2.5),pos(2.5*sign,2.75)],color);
+       this.line(pos(2.5*sign,.05),pos(2.5*sign,2.75),hot?cyan:ice,3);
+       for(let j=0;j<3;j++)this.line(pos(2.88*sign,.6+j*.22),pos(3.8*sign,1+j*.22),ice,3)
+     });
+     continue;
+   }
+   add(g,x,y,z,()=>{
+     const point=(k,r)=>pos(cos(k)*r,z+sin(k)*r);
+     let ray=hot?cyan:"#fcfeff";
+     // Give an edge-on hoop a narrow rim when seen from the pilot station.
+     if(this.view===4&&Math.abs((this.ex-x)*v+(this.ey-y)*u)<.44){
+       const lip=(a,sign)=>{const b=point(a,g.outer);return [b[0]+sign*v*.017,b[1]+sign*u*.017,b[2]]};
+       for(let j=0;j<36;j++){
+         const a=j*PI/18,b=a+PI/18;
+         this.poly([lip(a,-1),lip(a,1),lip(b,1),lip(b,-1)],color);
+       }
+     }
+     for(let j=0;j<36;j++){
+       let l=j*PI/18,b=l+PI/18;
+       this.poly([point(l,r),point(b,r),point(b,g.outer),point(l,g.outer)],j%9===4?ray:color);
+       this.line(point(l,r),point(b,r),hot?cyan:"#193141",hot?3:1.7);
+       this.line(point(l,g.outer),point(b,g.outer),"#153149",1.6)
+     }
+     if(g.mini){
+       const q=poles[1];this.line([q.x,q.y,z],pos(g.mini===3?r:-r,z),"#293d4d",3);
+       this.label(String(g.mini),x,y,z+g.outer+.15,.23,ice);
+     }
+   })
+ }
+ for(let b of soloCubes){
+   const {x,y,h,color}=b,r=b.b;
+   for(let a of [-1,1])for(let d of [-1,1])add(b,x+a*r,y+d*r,h/2,()=>this.box(x+a*(r-.035),y+d*(r-.035),0,.035,.035,h,"#213344"));
+   for(let j of [-1,1]){
+     for(let z of [.01,h-.105]){
+       add(b,x,y+j*r,z,()=>this.box(x,y+j*(r-.035),z,r,.035,.092,color));
+       add(b,x+j*r,y,z,()=>this.box(x+j*(r-.035),y,z,.035,r,.092,color))
+     }
+   }
+   add(b,x,y,h,()=>{
+     this.rect(x,y,r,r,h,color,goal===b?cyan:ice,2);
+     this.ring(x,y,h+.01,r*.8,.04,ice);this.rect(x,y,.035,r*.48,h+.013,ice);this.rect(x,y,r*.48,.035,h+.014,ice)
+   })
+ }
+};
 
 const $=id=>document.getElementById(id);
 const paths={
@@ -3244,11 +3249,11 @@ function lessonMenu(){
 }
 function skillsMenu(auto=programMode){
  page="skills";
- const tabs='<div class="missionTabs">'+options([["showPilot","Pilot · 1:00",!auto],["showAuto","Program · 3:00",auto]])+'</div>';
+ const tabs='<div class="missionTabs">'+options([["showPilot","Pilot · 1:00",!auto],["showAuto","Program · 3:00",auto],["teamwork","Teamwork · 1:30",false]])+'</div>';
  const n=saved[auto?"py.autonomous4":"timed4"],top=Number.isFinite(n)?n:null,s=new SkillsFlight("timed",1,startChoices[1]);
  if(sim.skills)s.setStation(sim.stationMode);
  if(auto){
-   frame("Fast Track · Solo skills",tabs+'<div class="brief"><canvas id="fieldPlan" width="640" height="600" aria-label="Fast Track skills field"></canvas><div>'+
+   frame("Fast Track",tabs+'<div class="brief"><canvas id="fieldPlan" width="640" height="600" aria-label="Fast Track skills field"></canvas><div>'+
      box("Autonomous · Python")+'<p>Run your code for up to 3 minutes. Score tasks in any order, twice each. One pass through yellow counts. Fly mini 1, 2 and 3 in order without interruption for the spiral bonus.</p>'+
      '<p>Reset as often as you like. The clock keeps running while you edit code. Restart inside the green strip for a match score. Choose any other clear spot for practice.</p>'+
      '<b>'+(top==null?"Maximum · "+autoMax+" pts":"Best on this device · "+top+" pts")+'</b></div></div>'+
@@ -3258,7 +3263,7 @@ function skillsMenu(auto=programMode){
    skillsMap($("fieldPlan"),new AutonomousFlight("timed",1,startChoices[1]),true);return
  }
  const rows=["Red arch, green ring, large cube","Mini hoops 1, 2, 3 from low to high","East under blue, north through yellow, loop over, repeat, tunnel down, west under blue","Repeat the spiral in the same order"];
- frame("Fast Track · Solo skills",tabs+'<div class="brief"><canvas id="fieldPlan" width="640" height="600" aria-label="Top view of the L-shaped solo field"></canvas><div>'+box("Solo piloting · 60 seconds")+'<p>Use Start setup to choose a lane and heading. Face north to pitch straight under red, or east to roll left. Takeoff earns 5 points. Finish phases 1–4 in order for 5, 10, 15 and 10 points. After Phase 4, the lap number goes up and the four checkmarks clear. Your points carry over. Fly over red toward the start, then back under it.</p><p>Land on the pad for 5, either cube for 10 or the bullseye for 15. Only the final landing counts.</p><b>'+(top!=null?"Best on this device · "+top+" pts":"One lap + bullseye · 60 pts")+'</b></div></div>'+
+ frame("Fast Track",tabs+'<div class="brief"><canvas id="fieldPlan" width="640" height="600" aria-label="Top view of the L-shaped solo field"></canvas><div>'+box("Solo piloting · 60 seconds")+'<p>Use Start setup to choose a lane and heading. Face north to pitch straight under red, or east to roll left. Takeoff earns 5 points. Finish phases 1–4 in order for 5, 10, 15 and 10 points. After Phase 4, the lap number goes up and the four checkmarks clear. Your points carry over. Fly over red toward the start, then back under it.</p><p>Land on the pad for 5, either cube for 10 or the bullseye for 15. Only the final landing counts.</p><b>'+(top!=null?"Best on this device · "+top+" pts":"One lap + bullseye · 60 pts")+'</b></div></div>'+
  actions(button("startPilot","Start challenge","primary"),button("practicePilot","Practice field"),skillSheet())+
  '<p class="soft">Pilot view follows the drone along the blue strip. Choose a fixed spot under Pilot or press C for Chase. Select Headless in Settings to keep forward aligned with launch. Press Q for Quick Start, then hold W to lift. Tap M to cycle speeds. The clock starts at takeoff. Practice has no time limit.</p>'+
  box("Practice a section")+list(rows.map((d,i)=>choice("drill-"+(i+1),null,phaseNames[i]+" · "+[5,10,15,10][i]+" pts",d,false,numbered(i+1))))+
@@ -3337,7 +3342,7 @@ function fieldsPage(){
  frame("Choose a field",options(Object.entries(modes).map(([k,v])=>["mode-"+k,v,k===fieldMode]))+"<p>"+pref+'</p><div class="grid">'+fields.map((f,i)=>{
    let b=best(fieldMode+i);
    return button("field-"+i,'<canvas aria-hidden="true" id="thumb'+i+'"></canvas><span class="copy"><b>'+f.name+'</b><small>'+f.desc+'</small>'+(b!=null?'<small>Best here · '+(fieldMode==="timed"?b+" pts":formatTime(b))+'</small>':"")+'</span>',"choice field"+(sim.index===i&&fieldMode===sim.mode?" on":""))
- }).join("")+'</div>'+actions(button("skills",I("flag")+" Fast Track · Solo skills"),button("swarm",I("fleet")+" Swarm Lab · Python"))+'<p class="soft">Choosing a field starts a new flight. Your best results stay in this browser.</p>');
+ }).join("")+'</div>'+actions(button("skills",I("flag")+" Solo skills"),button("teamwork",I("controls")+" Teamwork"),button("swarm",I("fleet")+" Swarm Lab · Python"))+'<p class="soft">Choosing a field starts a new flight. Your best results stay in this browser.</p>');
  fields.forEach((_,i)=>{
    const v=new Camera($("thumb"+i)),s=new Flight(i);
    s.p.z=1.4;v.paint(s,0,false);
@@ -3400,6 +3405,7 @@ function menu(name){
  }
 }
 function act(a){
+ if(a==="teamwork"){location.assign("teamwork/");return}
  if(swarmAction(a))return;
  if(matchAction(a))return;
  if(a==="start"){showSetup();return}
@@ -4823,6 +4829,7 @@ dialog.addEventListener("cancel",e=>{e.preventDefault();closeMenu()});
 function fit(){camera.resize();camera.paint(sim,view,reticle);dirty=true}
 window.addEventListener("resize",fit);document.addEventListener("fullscreenchange",()=>{$("fullIcon").innerHTML=icon(document.fullscreenElement?"small":"full");fit()});
 function deepLink(){
+ if(location.hash==="#teamwork")return location.replace("teamwork/");
  if(location.hash==="#swarm"||location.hash==="#program-6")return beginSwarm();
  if(location.hash==="#skills-auto")return setProgramMode(true,4,"timed",-1);
  if(location.hash==="#skills-auto-practice")return setProgramMode(true,4,"practice",-1);

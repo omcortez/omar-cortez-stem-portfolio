@@ -61,6 +61,7 @@ dialog.addEventListener("cancel",e=>{e.preventDefault();closeMenu()});
 function fit(){camera.resize();camera.paint(sim,view,reticle);dirty=true}
 window.addEventListener("resize",fit);document.addEventListener("fullscreenchange",()=>{$("fullIcon").innerHTML=icon(document.fullscreenElement?"small":"full");fit()});
 function deepLink(){
+ if(location.hash==="#teamwork")return location.replace("teamwork/");
  if(location.hash==="#swarm"||location.hash==="#program-6")return beginSwarm();
  if(location.hash==="#skills-auto")return setProgramMode(true,4,"timed",-1);
  if(location.hash==="#skills-auto-practice")return setProgramMode(true,4,"practice",-1);

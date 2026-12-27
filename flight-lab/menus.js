@@ -65,7 +65,7 @@ function fieldsPage(){
  frame("Choose a field",options(Object.entries(modes).map(([k,v])=>["mode-"+k,v,k===fieldMode]))+"<p>"+pref+'</p><div class="grid">'+fields.map((f,i)=>{
    let b=best(fieldMode+i);
    return button("field-"+i,'<canvas aria-hidden="true" id="thumb'+i+'"></canvas><span class="copy"><b>'+f.name+'</b><small>'+f.desc+'</small>'+(b!=null?'<small>Best here · '+(fieldMode==="timed"?b+" pts":formatTime(b))+'</small>':"")+'</span>',"choice field"+(sim.index===i&&fieldMode===sim.mode?" on":""))
- }).join("")+'</div>'+actions(button("skills",I("flag")+" Fast Track · Solo skills"),button("swarm",I("fleet")+" Swarm Lab · Python"))+'<p class="soft">Choosing a field starts a new flight. Your best results stay in this browser.</p>');
+ }).join("")+'</div>'+actions(button("skills",I("flag")+" Solo skills"),button("teamwork",I("controls")+" Teamwork"),button("swarm",I("fleet")+" Swarm Lab · Python"))+'<p class="soft">Choosing a field starts a new flight. Your best results stay in this browser.</p>');
  fields.forEach((_,i)=>{
    const v=new Camera($("thumb"+i)),s=new Flight(i);
    s.p.z=1.4;v.paint(s,0,false);
@@ -128,6 +128,7 @@ function menu(name){
  }
 }
 function act(a){
+ if(a==="teamwork"){location.assign("teamwork/");return}
  if(swarmAction(a))return;
  if(matchAction(a))return;
  if(a==="start"){showSetup();return}

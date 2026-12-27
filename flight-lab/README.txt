@@ -13,6 +13,7 @@ Pilot School                https://omcortez.github.io/omar-cortez-stem-portfoli
 Autonomous skills, 3:00     https://omcortez.github.io/omar-cortez-stem-portfolio/flight-lab/#skills-auto
 Autonomous, untimed         https://omcortez.github.io/omar-cortez-stem-portfolio/flight-lab/#skills-auto-practice
 Swarm Lab, 2 to 10 drones   https://omcortez.github.io/omar-cortez-stem-portfolio/flight-lab/#swarm
+Teamwork, four seats        https://omcortez.github.io/omar-cortez-stem-portfolio/flight-lab/teamwork/
 Piloting skills, 1:00       https://omcortez.github.io/omar-cortez-stem-portfolio/flight-lab/#skills-run
 
 For any numbered worksheet, append #program-lesson-N to the site address. Replace N with 1 through 23 in worksheet order. Guide offers a link to share, coordinates and command examples. Links open a student's own draft or the starter, without sharing anyone else's code. The manual lesson links below retain their original IDs.
@@ -106,3 +107,17 @@ For a local desktop test, extract the archive first. In a terminal inside the ex
 Source and testing
 In this repository, open the flight-lab directory. In the standalone ZIP, open source, create source/dist and copy editor, python and lessons into source/dist first. Run python3 build.py to rebuild the flight page and its Python worker. Run node flight.test.cjs, node input.test.cjs, node skills.test.cjs, node program.test.cjs, node examples.test.cjs and node swarm.test.cjs with a modern Node.js installation. No USB hardware is required. For new PDFs, install ReportLab, have Node.js available, and run python3 make_lessons.py in the same directory. Set FLIGHT_URL to your base URL to retarget lesson links and INTER_DIR to the Inter regular and bold TTF folder for matching fonts.
 
+
+Fast Track Teamwork, first classroom edition
+Choose Skills, then Teamwork. A separate browser page loads the field without the code editor or Python runtime. It uses the Skills drone model, a 2D canvas projection and a 100 Hz flight simulation with a render target of 30 fps. The pilot camera walks along the 10 ft strip behind the goals. Observers look toward the goals from the loading side. No automated pilots or loaders are included.
+
+Single Chromebook
+Practice runs without a time limit. A 90 s match includes a three-second countdown. Switch between the two drones with X. Fly with T to take off, L to land, W and S for altitude, A and D for yaw and arrow keys for travel. Q followed by W starts manually. M cycles speed, H toggles headless steering, N enlarges the map. Open Keyboard for Xbox and CoDrone EDU input. Physical controller use depends on Chrome device permissions. Keep the physical drone off.
+Use keys 1 to 4 or the numbered buttons to place balls. Move the slider to select another spot. A teal indicator means open and orange means occupied. Supply and open spots are shared. Balls start at rest. Four preloaded balls explain the initial four points.
+
+Classroom rooms
+One student chooses Create room. Other students on their own devices use the six-character code or the copied link and select Join room. Treat the code as private to your class. A visitor with the code could take an open seat. Choose a free seat before the round. Guests select Mark ready. The host starts the match and keeps the tab open. Two pilots and two loaders share the field. With fewer people, leave unused seats empty. Include a loader to add balls. Only pilots fly and only loaders place balls in a room. The timer continues while controls or instructions are open. If the host exits, the room ends. Return to the room between matches to switch roles.
+PeerJS 1.5.5 is served from teamwork/peerjs.min.js with its MIT license. Online rooms use the public PeerJS service for signaling and WebRTC data channels for the game. No names, audio or camera streams are requested. Public signaling and peer connectivity depend on school network settings. Single-device play uses neither. The host simulates both drones and sends positions, controls status, ball counts, clock and score to guests. Inactive inputs return to neutral. Use an open room only with your own classmates.
+The model approximates track bends, gate offsets, airflow, switches, contact and ball motion. It does not simulate referee decisions or fouls. Practice scoring follows section 5 of https://games.recf.org/adc/2.0. Check the event manual for competition decisions.
+
+To rebuild, retain the PeerJS bundle and license under dist/flight-lab/teamwork/ and run python3 flight-lab/build.py. Run node flight-lab/team.test.cjs for the scoring, pilot, timing and room tests.
