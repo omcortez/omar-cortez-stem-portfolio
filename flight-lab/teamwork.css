@@ -109,3 +109,132 @@ dialog #usbStatus{font-size:13px;color:#ffca92}dialog select{margin:14px 0;width
  #partner{width:188px;padding:8px}#orders button{font-size:12px;padding:0 3px}#stocks{font-size:10px}#crash{bottom:207px;min-width:205px}#job{font-size:13px}#lineup button{padding:0 3px;font-size:12px}
  #crumb span,#gpanel,#brief,#flightInfo,.brand span{display:none}#crumb{border:0;padding:0}header{gap:6px}#landing{justify-content:center}#board{left:auto;right:12px;transform:none}#board b{font-size:20px}.brand svg{width:30px}#mapButton{width:120px}#loader{padding:6px 7px}#bottom button{font-size:12px}#supply{font-size:11px}#loads button{padding:0 5px}#distance input{width:70px}#intro{font-size:14px}#digits{font-size:23px}#crumb{font-size:12px}section{padding:19px}#player{max-width:45%}#controls,.divider{gap:5px}nav{gap:1px}dialog{padding:20px}
 }
+
+/* Leave the lower corners free for thumbs. Keep the flight buttons between
+   the sticks on wide screens, below them in portrait. */
+:root{
+ --left:max(var(--gap),env(safe-area-inset-left));
+ --right:max(var(--gap),env(safe-area-inset-right));
+ --foot:env(safe-area-inset-bottom,0px);
+}
+body{padding-top:env(safe-area-inset-top);overscroll-behavior:none}
+header{padding-left:var(--left);padding-right:var(--right)}
+button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#hud{-webkit-user-select:none;-webkit-touch-callout:none}
+.touchPilot{--pad:clamp(98px,min(26vw,29dvh),152px);--base:calc(29px + var(--foot))}
+.touchPilot #hud{touch-action:none}
+.stick{
+ position:absolute;bottom:var(--base);left:var(--left);width:var(--pad);height:var(--pad);
+ display:grid;place-items:center;border-radius:50%;touch-action:none;pointer-events:auto;
+ background:radial-gradient(circle,#0c23386b,#091a2ba8);border:1.5px solid #c2e6fa99;
+ box-shadow:inset 0 0 20px #001b3138,0 3px 15px #03101b3d;
+}
+.stick:last-child{left:auto;right:var(--right)}
+.stick:before,.stick:after{content:"";position:absolute;background:#d8f5ff4a;pointer-events:none}
+.stick:before{width:84%;height:1px}.stick:after{height:84%;width:1px}
+.stick div{width:35%;aspect-ratio:1;border-radius:50%;border:1px solid #afffee9c;background:#66f0dace;box-shadow:0 2px 9px #03182299;z-index:1;pointer-events:none}
+.stick:active{border-color:#86f4de;background-color:#0b455a6b}
+.stick em{position:absolute;bottom:-21px;white-space:nowrap;font:650 12px/17px "Segoe UI",Arial,sans-serif;color:white;text-shadow:0 1px 3px #000,0 0 5px #01131d;pointer-events:none}
+.touchPilot #mapButton,.touchPilot #partner,.touchPilot #loader{bottom:calc(var(--base) + var(--pad) + 14px)}
+.touchPilot #player,.touchPilot #mapButton{left:var(--left)}
+.touchPilot #brief,.touchPilot #loader,.touchPilot #partner{right:var(--right)}
+.touchPilot #mapButton:not(.big){width:clamp(98px,14.6vw,169px)}
+.touchPilot #mapButton.big{top:45%;left:50%;transform:translate(-50%,-50%);bottom:auto;width:min(58dvh,75vw);z-index:4}
+.touchPilot #bottom{bottom:calc(var(--foot) + 20px)}
+.touchPilot #bottom kbd{display:none}
+.touchPilot #compass{display:inline-flex}
+.touchPilot #crash,.touchPilot #toast{bottom:calc(var(--foot) + 78px);max-width:46vw}
+.touchPilot #orders button,.touchPilot #loads button{height:38px}
+@media (max-width:930px){
+ .touchPilot #bottom button{padding:0 10px;gap:5px}
+ .touchPilot #board #goals b{font-size:14px}
+}
+@media (max-height:570px),(max-width:680px){
+ header{height:44px;gap:6px}
+ nav{gap:1px}nav button{min-height:38px;min-width:36px;padding:0 7px}
+ nav button span,.brand .wordmark,.caption{display:none}
+ .touchPilot{--gap:10px}
+ .touchPilot #player,.touchPilot #board{padding:7px 10px}
+ .touchPilot #player #viewName,.touchPilot #hits{display:none}
+ .touchPilot #player #flightInfo{display:flex;gap:7px;margin-top:2px}
+ .touchPilot #player #role{font-size:14px}
+ .touchPilot #board{gap:10px}
+ .touchPilot #board>div+div{padding-left:10px}
+ .touchPilot #board small{font-size:9px;letter-spacing:.6px}
+ .touchPilot #board b{font-size:19px;margin-top:1px}
+ .touchPilot #board #goals{gap:3px;margin-top:2px}
+ .touchPilot #board #goals b{width:21px;height:21px;font-size:13px}
+ .touchPilot #loader,.touchPilot #partner{padding:9px 10px;width:213px}
+ .touchPilot #job{margin:0 0 5px;font-size:13px}
+ .touchPilot #crewName{font-size:9px}
+ .touchPilot #stocks{margin-top:5px;font-size:11px}
+ .touchPilot #orders button,.touchPilot #loads button{height:36px;min-height:36px}
+ .touchPilot #bottom button{gap:5px;padding:0 9px;font-size:13px;min-height:42px}
+ .touchPilot #bottom #lift{font-size:14px}
+ .touchPilot #brief{width:auto;top:73px;left:50%;right:auto;transform:translateX(-50%);padding:5px 11px}
+ .touchPilot #briefName,.touchPilot #detail{display:none}
+ .touchPilot #task{margin:0;font-size:12px}
+ .touchPilot #crash,.touchPilot #toast{bottom:calc(68px + var(--foot));font-size:12px;padding:6px 10px}
+}
+@media (max-height:570px) and (min-width:490px){
+ .touchPilot{--pad:clamp(90px,29dvh,143px);--base:calc(23px + var(--foot))}
+ .touchPilot #board{left:46%;right:auto;transform:translateX(-50%)}
+ .touchPilot #mapButton:not(.big){top:70px;bottom:auto;width:clamp(64px,22dvh,106px)}
+ .touchPilot #partner,.touchPilot #loader{top:var(--gap);bottom:auto}
+ .touchPilot #bottom{bottom:calc(12px + var(--foot))}
+ .touchPilot #brief{left:46%;white-space:nowrap}
+ .touchPilot #bottom button{padding:0 11px}
+ .touchPilot #bottom #lift{min-width:106px}
+ .touchPilot #crash,.touchPilot #toast{bottom:calc(61px + var(--foot))}
+ #intro{padding:16px 20px}#intro h1{font-size:32px;margin:1px 0 5px}
+ #intro p,#intro .tag{display:none}
+ #intro .divider{margin:11px 0}#lineupHint{margin:6px 0 10px}
+ #landing{padding:10px var(--right) 10px var(--left)}
+}
+@media (max-height:570px) and (min-width:490px) and (max-width:780px){
+ .touchPilot #board{left:43%}
+ .touchPilot #gpanel,.touchPilot #brief{display:none}
+ .touchPilot #loader,.touchPilot #partner{width:195px;padding:7px}
+ .touchPilot #bottom button{padding:0 8px;font-size:12px}
+ .touchPilot #bottom #lift{min-width:89px}
+ #intro{width:min(375px,97%)}
+}
+@media (max-height:570px) and (min-width:490px) and (max-width:560px){
+ .touchPilot{--pad:clamp(78px,25dvh,96px)}
+ .touchPilot #board{left:41%}
+ .touchPilot #bottom{gap:4px}
+ .touchPilot #bottom button{padding:0 6px;gap:3px}
+ .touchPilot #bottom #change i{display:none}
+}
+@media (max-width:680px) and (min-height:571px),(max-width:489px){
+ .touchPilot{--base:calc(var(--foot) + 84px);--pad:clamp(98px,min(30vw,19dvh),140px)}
+ .touchPilot #mapButton:not(.big){top:75px;bottom:auto;width:min(26vw,113px)}
+ .touchPilot #loader,.touchPilot #partner{top:75px;bottom:auto;width:min(62vw,232px)}
+ .touchPilot #bottom{bottom:calc(var(--foot) + 10px);gap:6px}
+ .touchPilot #brief{display:none}
+ .touchPilot #toast,.touchPilot #crash{bottom:calc(var(--pad) + var(--base) + 12px);max-width:78vw;min-width:200px}
+ .touchPilot #player b{font-size:11px}
+ .touchPilot #partner #orders button{font-size:13px}
+ .touchPilot #board #gpanel{display:none}
+ .touchPilot #crewName{letter-spacing:1px}
+}
+@media(max-width:400px){
+ #crumb{display:none}
+ .touchPilot #bottom button{padding:0 7px;gap:3px;font-size:12px}
+ .touchPilot #bottom #change i{display:none}
+}
+@media(max-height:350px) and (min-width:490px){
+ .touchPilot #brief,.touchPilot #crewName{display:none}
+ .touchPilot #mapButton:not(.big){width:53px}
+ .touchPilot #partner,.touchPilot #loader{padding:6px 8px}
+ .touchPilot #distance,.touchPilot #stocks{margin-top:3px}
+}
+/* Browser bars sometimes leave less than 300px of usable height. */
+@media(max-height:310px) and (min-width:490px){
+ .touchPilot{--pad:clamp(74px,calc(100dvh - 176px - var(--foot)),90px)}
+ .touchPilot #player #flightInfo{display:none}
+ .touchPilot #mapButton:not(.big){top:49px;width:49px}
+ .touchPilot #loader,.touchPilot #partner{padding:4px 7px}
+ .touchPilot #supply,.touchPilot #job{margin-bottom:3px}
+ .touchPilot #distance,.touchPilot #stocks{margin-top:1px}
+}

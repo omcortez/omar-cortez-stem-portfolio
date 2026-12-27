@@ -16,7 +16,7 @@
  <div id="crumb"><i data-icon="flag"></i><span>Fast Track</span><span class="slash">/</span>Teamwork</div>
  <nav>
   <button id="exit" hidden data-do="exit" title="Leave field">Leave</button>
-  <button id="controls" data-do="controls"><i data-icon="keyboard"></i><span>Controls</span></button>
+  <button id="controls" data-do="controls" title="Flight controls" aria-label="Flight controls"><i data-icon="keyboard"></i><span>Controls</span></button>
   <button data-do="rules" title="How to play" aria-label="How to play"><i data-icon="book"></i><span>How to play</span></button>
   <button id="reset" data-do="reset" hidden title="Restart round" aria-label="Restart round"><i data-icon="reset"></i></button>
   <button id="pause" data-do="pause" hidden title="Pause" aria-label="Pause"><i data-icon="pause"></i></button>
@@ -30,7 +30,7 @@
    <div class="tag"><i data-icon="flag"></i> Fast Track <span>•</span> Alliance mission</div>
    <h1>Teamwork</h1>
    <p>Two drones. Four tracks. One shared score.</p>
-   <div id="lineup" role="group" aria-label="One Chromebook crew">
+   <div id="lineup" role="group" aria-label="Single-device crew">
     <button data-do="crew-2" aria-pressed="true">AI crew</button>
     <button data-do="crew-1" aria-pressed="false">AI loaders</button>
     <button data-do="crew-0" aria-pressed="false">Manual</button>
@@ -80,6 +80,10 @@
     <div id="stocks"><span id="west"></span><span id="east"></span></div>
   </div>
   <div id="crash" role="status" hidden></div>
+  <div id="sticks" hidden>
+    <div class="stick" data-stick="0" role="group" aria-label="Left joystick, yaw and throttle"><em>Yaw / Throttle</em><div></div></div>
+    <div class="stick" data-stick="2" role="group" aria-label="Right joystick, roll and pitch"><em>Roll / Pitch</em><div></div></div>
+  </div>
   <div id="bottom">
     <button id="swap" data-do="swap"></button><button class="primary" id="lift" data-do="lift"></button>
     <button id="change" data-do="speed" title="Cycle speed (M)"></button>

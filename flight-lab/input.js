@@ -55,7 +55,8 @@ function pollShoulder(released=false){
    shoulderAt=null;act("speed")
  }
 }
-function clearKeys(){shoulderAt=null;keys.clear();fingers.fill(0);document.querySelectorAll(".stick div").forEach(x=>x.style.transform="")}
+const centerSticks=[];
+function clearKeys(){shoulderAt=null;keys.clear();fingers.fill(0);for(const center of centerSticks)center()}
 function axes(){
  if(device===1&&gamepad&&!keys.size){
    let a=gamepad.axes;return [a[0],-a[1],a[2],-a[3]].map(v=>smooth(v||0))
@@ -180,16 +181,34 @@ function bindInputs(){
  function blur(){clearKeys();if(sim.armed)sim.action("land");if(sim.active&&!dialog.open&&!sim.done&&!(sim.autonomous&&sim.limit))menu("pause")}
  window.addEventListener("blur",blur);
  document.addEventListener("visibilitychange",()=>{if(document.hidden)blur()});
+ bindTouchSticks()
+}
+// Each thumb owns one pad until it lifts. Losing capture, changing pilots or
+// opening a panel clears ownership as well as the displayed position.
+function bindTouchSticks(allowed=()=>true){
  for(let stick of document.querySelectorAll(".stick")){
    let id=null,i=+stick.dataset.stick;
+   function center(e){
+     if(id===null||e&&e.pointerId!==id)return;
+     const old=id;id=null;
+     fingers[i]=fingers[i+1]=0;stick.lastElementChild.style.transform="";
+     if(stick.hasPointerCapture(old))stick.releasePointerCapture(old)
+   }
+   centerSticks.push(center);
    function change(e){
      if(e.pointerId!==id)return;
+     if(!allowed()){center();return}
      let b=stick.getBoundingClientRect(),r=b.width*.34,dx=(e.clientX-b.left-b.width/2)/r,dy=(e.clientY-b.top-b.height/2)/r;
-     let d=Math.max(1,hypot(dx,dy));fingers[i]=dx/d;fingers[i+1]=-dy/d;
+     let d=Math.max(1,hypot(dx,dy));
+     fingers[i]=dx/d;fingers[i+1]=-dy/d;
      stick.lastElementChild.style.transform="translate("+dx*r/d+"px,"+dy*r/d+"px)";
    }
-   stick.onpointerdown=e=>{id=e.pointerId;stick.setPointerCapture(id);change(e)};
+   stick.onpointerdown=e=>{
+     if(id!==null||e.button!==0||!allowed())return;
+     e.preventDefault();stick.setPointerCapture(e.pointerId);id=e.pointerId;change(e)
+   };
    stick.onpointermove=change;
-   stick.onlostpointercapture=e=>{if(e.pointerId===id){id=null;stick.lastElementChild.style.transform="";fingers[i]=fingers[i+1]=0}};
+   stick.onpointerup=stick.onpointercancel=stick.onlostpointercapture=center;
+   stick.oncontextmenu=e=>e.preventDefault()
  }
 }

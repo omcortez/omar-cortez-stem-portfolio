@@ -3,8 +3,8 @@ const fs=require("node:fs"),assert=require("node:assert/strict");
 const matchMedia=()=>({matches:false}),dialog={open:false},calls=[],act=a=>calls.push(a);
 const document={hidden:false},pad={connected:true,index:0,axes:[.25,-.5,.75,-1],buttons:Array.from({length:16},()=>({pressed:false}))};
 let now=1000;const sim={active:false};
-const {axes,pollGamepad,edu,controllerPacket,serialBytes,keys,setDevice,pollShoulder}=Function("sim","performance","matchMedia","dialog","act","document","navigator","clamp","zeroAxes",
- fs.readFileSync(__dirname+"/input.js","utf8")+"\nreturn {axes,pollGamepad,edu,controllerPacket,serialBytes,keys,pollShoulder,setDevice:i=>device=i}")(sim,{now:()=>now},matchMedia,dialog,act,document,{getGamepads:()=>[pad]},(x,a,b)=>Math.max(a,Math.min(b,x)),[0,0,0,0]);
+const {axes,pollGamepad,edu,controllerPacket,serialBytes,keys,setDevice,pollShoulder,bindTouchSticks,clearKeys}=Function("sim","performance","matchMedia","dialog","act","document","navigator","clamp","zeroAxes","hypot",
+ fs.readFileSync(__dirname+"/input.js","utf8")+"\nreturn {axes,pollGamepad,edu,controllerPacket,serialBytes,keys,pollShoulder,bindTouchSticks,clearKeys,setDevice:i=>device=i}")(sim,{now:()=>now},matchMedia,dialog,act,document,{getGamepads:()=>[pad]},(x,a,b)=>Math.max(a,Math.min(b,x)),[0,0,0,0],Math.hypot);
 keys.add("ArrowUp");assert.deepEqual(axes(),[0,0,0,1]);keys.clear();
 setDevice(1);pollGamepad();assert(axes().every(a=>a>0));
 const names=["take","land","lock","power","hook","drop",null,null,"cam","pause","speed","preflight","magnet","motor","reticle","telemetry"];
@@ -44,4 +44,29 @@ for(const active of [false,true]){
 l1(1);dialog.open=true;pollShoulder();dialog.open=false;l1(3);assert.deepEqual(calls,[]);
 l1(1);now+=55;l1(3);l1(4);assert.deepEqual(calls,["speed"]);
 edu.stickAt=now-500;assert.deepEqual(axes(),[0,0,0,0]);
-console.log("PASS keyboard, simulated Xbox buttons and axes, CoDrone USB frames, CRC rejection, button edges and stale input");
+// Two thumbs on independent pads. A third touch must not steal either pad.
+const sticks=[0,2].map(stick=>({
+ dataset:{stick},lastElementChild:{style:{}},
+ getBoundingClientRect:()=>({left:0,top:0,width:100,height:100}),
+ setPointerCapture(id){this.owner=id},hasPointerCapture(id){return id===this.owner},
+ releasePointerCapture(id){assert.equal(this.owner,id);this.owner=null}
+}));
+const touch=(pointerId,clientX,clientY)=>({pointerId,button:0,clientX,clientY,preventDefault(){}});
+const [left,right]=sticks;
+document.querySelectorAll=selector=>{assert.equal(selector,".stick");return sticks};
+setDevice(3);bindTouchSticks(()=>!dialog.open);
+left.onpointerdown(touch(7,67,33));right.onpointerdown(touch(8,33,67));
+left.onpointerdown(touch(9,14,6));left.onpointerup(touch(9));
+assert.deepEqual(axes(),[.5,.5,-.5,-.5]);
+right.onpointermove(touch(8,-52,-86));assert.deepEqual(axes(),[.5,.5,-.6,.8]);
+left.onpointerup(touch(7));assert.deepEqual(axes(),[0,0,-.6,.8]);
+right.onpointercancel(touch(8));assert.deepEqual(axes(),[0,0,0,0]);
+left.onpointerdown(touch(11,75,25));left.onlostpointercapture(touch(11));
+assert.deepEqual(axes(),[0,0,0,0]);
+dialog.open=true;right.onpointerdown(touch(12,23,34));dialog.open=false;
+assert.deepEqual(axes(),[0,0,0,0]);
+left.onpointerdown(touch(13,67,33));right.onpointerdown(touch(14,33,67));
+clearKeys();left.onpointermove(touch(13,20,80));
+assert.deepEqual(axes(),[0,0,0,0]);
+assert(sticks.every(s=>s.owner===null&&s.lastElementChild.style.transform===""));
+console.log("PASS keyboard, dual touch joysticks, simulated Xbox, CoDrone USB frames, CRC rejection, button edges and stale input");
