@@ -46,6 +46,21 @@ section button{width:100%;height:47px}
 #code::placeholder{text-transform:none;letter-spacing:0;color:#95adbf;font-weight:500}
 #join button{width:auto;flex:none}#cancel{margin-top:12px}
 #connection.error{color:#ffbf86}
+#lineup,#orders,#stocks,#fillLabel{display:flex;align-items:center;gap:5px}
+#lineup{background:#05121e;border:var(--border);border-radius:10px;padding:4px}
+#lineup button,#orders button{flex:1;font-size:13px;padding:0 7px;min-height:32px;height:35px;border:1px solid transparent;border-radius:6px;background:transparent;color:#bcd1e4}
+#lineup button[aria-pressed=true],#orders button[aria-pressed=true]{background:#143f46;color:#6bffdf;border-color:#49d6c6}
+#lineup button:hover,#orders button:hover{background:#20465c}
+#lineupHint{margin:9px 0 16px}
+#fillLabel{font-size:14px;margin-top:13px;gap:8px;cursor:pointer}
+#fill{accent-color:var(--a);min-height:0;width:17px;height:17px}
+#partner{bottom:var(--gap);right:var(--gap);padding:13px 15px;width:235px}
+#job{display:block;margin:3px 0 7px;font-size:15px;letter-spacing:-.15px}
+#orders button{font-size:14px;border:var(--border);background:#1a3449;color:#ecf4fa;height:32px}
+#orders button:first-child{flex:1.8}
+#stocks{justify-content:space-between;color:#bfd2e5;font-size:12px;gap:8px;margin-top:8px}
+#stocks span.live{color:var(--a)}
+#crash{position:absolute;left:50%;bottom:82px;transform:translateX(-50%);color:#ffdfbe;background:#351c1aec;border:1px solid #dd8962;border-radius:9px;text-align:center;font-size:14px;padding:8px 14px;font-weight:650}
 .caption{position:absolute;right:var(--gap);bottom:var(--gap);font-weight:650;background:#061624de;border:var(--border);border-radius:9px;padding:10px 16px;font-size:13px}
 .caption span{font-weight:500;color:#b6cce0;border-left:var(--border);padding-left:12px}
 #digits{font-size:32px;letter-spacing:5px;color:var(--a);font-variant-numeric:tabular-nums}#seats{display:grid;gap:8px}#seats button{justify-content:space-between;font-size:14px}
@@ -87,15 +102,19 @@ dialog p{margin:6px 0 15px;font-size:14px}dialog .pair{margin-top:18px}
 .split b{text-align:right}.split strong{font-size:24px;color:var(--a)}dialog button{margin-top:8px}
 dialog #usbStatus{font-size:13px;color:#ffca92}dialog select{margin:14px 0;width:100%}
 @media(max-height:680px){
+ dialog{padding:18px 24px;max-height:94vh}.split{padding:7px 0}dialog .pair{margin-top:9px}
  header{height:49px}#landing{padding-top:12px;padding-bottom:12px}section{padding:21px 24px}h1{font-size:42px;margin:5px 0}p{margin:6px 0 14px}.divider{margin:16px 0 12px}section button,#code{height:40px;min-height:38px}.panel{padding:10px 12px}#mapButton{width:138px}#toast{bottom:74px}
 }
 @media(max-width:1100px){
+ #partner{padding:10px;width:210px}#job{font-size:14px}#orders{gap:4px}
  #bottom button{padding:0 10px}#bottom kbd{display:none}#board{gap:11px;padding:10px 13px}#board>div+div{padding-left:11px}#board b{font-size:23px}#player{font-size:13px}#player,#brief{padding:10px 12px}.panel{border-radius:10px}#detail{font-size:11px}#loader{padding:10px}#player b{font-size:11px}#crumb{gap:6px}
 }
 @media(max-width:930px){
+ #partner{bottom:72px}#crash{bottom:62px;max-width:37%}
  nav button span,.brand .wordmark,.caption{display:none}nav button{padding:0 7px}#bottom{bottom:16px}#compass{display:none}section{width:min(400px,96%)}#detail{display:none}#role{font-size:15px}#viewName{font-size:11px}#flightInfo{gap:6px}#board small{letter-spacing:0}#board{gap:8px}#board>div+div{padding-left:8px}#brief{width:154px}#task{font-size:13px}#loader{bottom:72px}#mapButton{bottom:72px}#mapButton.big{width:min(48vh,46vw)}#toast{bottom:55%}
 }
 @media(max-width:680px){
+ #partner{width:188px;padding:8px}#orders button{font-size:12px;padding:0 3px}#stocks{font-size:10px}#crash{bottom:207px;min-width:205px}#job{font-size:13px}#lineup button{padding:0 3px;font-size:12px}
  #crumb span,#gpanel,#brief,#flightInfo,.brand span{display:none}#crumb{border:0;padding:0}header{gap:6px}#landing{justify-content:center}#board{left:auto;right:12px;transform:none}#board b{font-size:20px}.brand svg{width:30px}#mapButton{width:120px}#loader{padding:6px 7px}#bottom button{font-size:12px}#supply{font-size:11px}#loads button{padding:0 5px}#distance input{width:70px}#intro{font-size:14px}#digits{font-size:23px}#crumb{font-size:12px}section{padding:19px}#player{max-width:45%}#controls,.divider{gap:5px}nav{gap:1px}dialog{padding:20px}
 }
 </style>
@@ -121,13 +140,18 @@ dialog #usbStatus{font-size:13px;color:#ffca92}dialog select{margin:14px 0;width
   <section id="intro">
    <div class="tag"><i data-icon="flag"></i> Fast Track <span>•</span> Alliance mission</div>
    <h1>Teamwork</h1>
-   <p>Two drones. Four tracks. One shared score.<br>Fly from the pilot station or load balls for your crew.</p>
+   <p>Two drones. Four tracks. One shared score.</p>
+   <div id="lineup" role="group" aria-label="One Chromebook crew">
+    <button data-do="crew-2" aria-pressed="true">AI crew</button>
+    <button data-do="crew-1" aria-pressed="false">AI loaders</button>
+    <button data-do="crew-0" aria-pressed="false">Manual</button>
+   </div>
+   <div class="sub" id="lineupHint" aria-live="polite">You fly red. AI flies blue and loads both sides.</div>
    <div class="pair">
     <button class="primary" data-do="practice"><i data-icon="play"></i>Practice</button>
     <button data-do="timed"><i data-icon="clock"></i>90 s match</button>
    </div>
-   <div class="sub">One Chromebook · Switch pilots and load balls</div>
-   <div class="divider">Online room · 2–4 players</div>
+   <div class="divider">Online room · 2–4 players · Beta</div>
    <button id="host" data-do="host"><i data-icon="fleet"></i>Create room<i data-icon="next"></i></button>
    <form id="join"><input id="code" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" required maxlength="6" aria-label="Six-character room code" placeholder="Room code"><button type="submit">Join room</button></form>
    <div class="sub" id="connection" role="status">Rooms use PeerJS to connect browsers. No sign-in.</div>
@@ -138,6 +162,7 @@ dialog #usbStatus{font-size:13px;color:#ffca92}dialog select{margin:14px 0;width
    <div class="pair"><strong id="digits"></strong><button data-do="copy">Copy link</button></div>
    <p id="lobbyHint"></p>
    <div id="seats"></div>
+   <label id="fillLabel"><input type="checkbox" id="fill" checked> Fill open seats with AI at launch</label>
    <button class="primary" id="ready" data-do="ready"></button>
    <button data-do="exit">Leave room</button>
   </section>
@@ -159,6 +184,13 @@ dialog #usbStatus{font-size:13px;color:#ffca92}dialog select{margin:14px 0;width
     <div id="supply"></div><div id="loads"></div>
     <label id="distance">Place <input type="range" aria-label="Placement along first green segment" min="10" max="290" step="5" value="265"> <output>2.65 ft</output></label>
   </div>
+  <div class="panel" id="partner" hidden>
+    <small id="crewName"></small>
+    <b id="job" role="status"></b>
+    <div id="orders" role="group" aria-label="AI goal priority"></div>
+    <div id="stocks"><span id="west"></span><span id="east"></span></div>
+  </div>
+  <div id="crash" role="status" hidden></div>
   <div id="bottom">
     <button id="swap" data-do="swap"></button><button class="primary" id="lift" data-do="lift"></button>
     <button id="change" data-do="speed" title="Cycle speed (M)"></button>
@@ -2182,15 +2214,56 @@ function teamFixtures(){
  .map(o=>{const p=tracks[o.i].point(o.d);return {...o,x:p.x+o.offset,y:p.y,base:p.x,open:0,cleared:false}});
 }
 class TeamPilot extends SkillsFlight{
- constructor(id){
+ constructor(id,random=Math.random){
    super("practice",1,{startDegrees:0});this.field=teamField;this.id=id;
    this.home={x:id?7.5:2.5,y:6.5,z:halfHeight};Object.assign(this.p,this.home);
    this.light={rgb:id?[32,139,255]:[255,40,67],level:1,mode:"solid",speed:1,start:0};
    this.walk=this.home.x;this.path=0;this.around=false;this.pending=null;this.window=false;
+   this.random=random;this.bot=false;this.crashes=0;this.fallTime=0;this.recoveredAt=-Infinity;
+ }
+ get down(){return this.stage==="falling"||this.stage==="flipped"}
+ // Only speed into an obstacle counts. Sliding along it at full speed is fine.
+ rebound(nx,ny,nz,depth,blocked){
+   const p=this.p,speed=-(nx*p.vx+ny*p.vy+nz*p.vz);
+   const onCube=nz===1&&p.z>1&&p.z<2&&teamCubes.some(b=>Math.max(Math.abs(p.x-b.x),Math.abs(p.y-b.y))<b.b+.1);
+   super.rebound(nx,ny,nz,depth,blocked);
+   if(!this.bot&&this.active&&(this.itemContact||onCube)&&speed>=(Math.abs(nz)>.8?2.15:3.15))this.fall(this.random()<.5)
+ }
+ fall(flip){
+   if(!this.active)return;
+   const p=this.p;
+   this.stage="falling";this.crashes++;this.armed=false;this.engine=0;
+   this.contacts.length=0;this.pending=null;this.impact=.38;
+   this.fallTime=0;this.invert=flip;this.bank=p.roll;this.tilt=p.pitch;
+   p.vx*=.28;p.vy*=.28;p.vz=Math.min(0,p.vz);p.turn=0;
+   this.dropTo=this.surface(p)+halfHeight;
+   this.duration=Math.max(.18,(p.vz+Math.sqrt(p.vz*p.vz+64.348*Math.max(0,p.z-this.dropTo)))/32.174)
+ }
+ tick(dt,axes){
+   if(!this.down)return super.tick(dt,axes);
+   this.clock+=dt;this.cool-=dt;this.impact=Math.max(0,this.impact-dt);
+   if(this.stage==="flipped")return;
+   const p=this.p;
+   this.fallTime+=dt;
+   const t=Math.min(1,this.fallTime/this.duration);
+   p.roll=lerp(this.bank,this.invert?PI:0,t)+.5*sin(PI*t);
+   p.pitch=this.tilt*(1-t)+.24*sin(PI*t);
+   p.vz-=32.174*dt;
+   p.x=clamp(p.x+dt*p.vx,-10+eduReach,10-eduReach);
+   p.y=clamp(p.y+dt*p.vy,southLine+eduReach,northLine-eduReach);
+   this.dropTo=Math.min(this.dropTo,this.surface(p)+halfHeight);
+   p.z=Math.max(this.dropTo,p.z+p.vz*dt);
+   const landed=t===1&&p.z<=this.dropTo;
+   if(landed){
+     p.vx=p.vy=p.vz=p.pitch=0;p.roll=this.invert?PI:0;
+     this.stage=this.invert?"flipped":"ready";this.recoveredAt=this.clock;
+     this.inwardTime=0;this.ignoreCorners=false;
+   }
+   this.skillsTick(dt,landed)
  }
  get target(){return this.window?teamGates[teamRoute[this.path]]:null}
  action(a){
-   if(!pilotActs.includes(a)&&a!=="quickLift")return;
+   if(this.down||!pilotActs.includes(a)&&a!=="quickLift")return;
    if(a==="headless"){this.headless=!this.headless;return}
    if(a==="take"||a==="quickLift")this.hoverZ=this.p.z+2.2;
    Flight.prototype.action.call(this,a)
@@ -2199,10 +2272,42 @@ class TeamPilot extends SkillsFlight{
    for(const b of teamCubes)if(old.z>=b.h+halfHeight-.001&&Math.max(Math.abs(p.x-b.x),Math.abs(p.y-b.y))<=b.b+.09)return b.h;
    return 0
  }
+ // Low paddles, upright pillars and the two bag stands are small compared
+ // with the arch. Resolve a contact against their nearest exposed face.
+ fixtureHit(){
+   const p=this.p;
+   if(!this.fixtures||p.z>4)return;
+   const box=(x,y,w,d,bottom,top)=>{
+     const sx=w+eduExtent(p.yaw),sy=d+eduExtent(p.yaw+PI/2);
+     const dx=sx-Math.abs(p.x-x),dy=sy-Math.abs(p.y-y);
+     const hi=top+halfHeight-p.z,lo=p.z+halfHeight-bottom;
+     const depth=Math.min(dx,dy,hi,lo);
+     if(depth<=0)return false;
+     const nx=depth===dx?Math.sign(p.x-x)||1:0;
+     const ny=!nx&&depth===dy?Math.sign(p.y-y)||1:0;
+     const nz=nx||ny?0:depth===hi?1:-1;
+     this.rebound(nx,ny,nz,depth,q=>Math.abs(q.x-x)<sx&&Math.abs(q.y-y)<sy&&q.z<top+halfHeight&&q.z>bottom-halfHeight);
+     return true
+   };
+   for(const f of this.fixtures){
+     if(Math.abs(p.y-f.y)>.82)continue;
+     if(f.kind==="low"){
+       if(box(f.base+.61,f.y,.63,.34,-1,.68-.15*f.open))break
+     }else if(f.kind==="post"){
+       if(!f.cleared&&box(f.x,f.y,.095,f.rise>.7?.095:.4,-1,f.rise))break
+     }else{
+       const z=f.rise-.16*f.open;
+       if(box(f.x,f.y,.47,.4,z-.08,z+(f.cleared?0:.1))||box(f.x,f.y,.04,.04,-1,z-.08))break
+     }
+   }
+ }
  gates(old){
    const p=this.p;
    if(p.y<southLine+eduReach)this.rebound(0,1,0,southLine+eduReach-p.y,q=>q.y<southLine+eduReach);
+   this.itemContact=true;
    for(const o of teamObstacles)if(clearance(o,p)<0){this.deflect(o,old);break}
+   if(this.active)this.fixtureHit();
+   this.itemContact=false;
    if(this.active&&this.window&&this.path<5)this.checkTeamPath(old);
  }
  checkTeamPath(old){
@@ -2242,16 +2347,24 @@ function teamScore(s){
  const bags=10*s.fixtures.filter(f=>f.kind==="bag"&&f.cleared).length;
  const path=10*s.pilots.filter(t=>t.path===5).length;
  let landing=0;
- for(const b of teamCubes)if(s.pilots.some(t=>!t.active&&!t.armed&&Math.abs(t.p.z-halfHeight-b.h)<.01&&Math.max(Math.abs(t.p.x-b.x),Math.abs(t.p.y-b.y))<=b.b+.09))landing+=b.points;
+ for(const b of teamCubes)if(s.pilots.some(t=>!t.active&&!t.armed&&!t.down&&Math.abs(t.p.z-halfHeight-b.h)<.01&&Math.max(Math.abs(t.p.x-b.x),Math.abs(t.p.y-b.y))<=b.b+.09))landing+=b.points;
  return {goals,balls,bonus,zone,bags,path,landing,lost,total:balls+zone+bonus+bags+path+landing}
 }
 const ballAt=(i,d)=>({i,d,v:0,side:0,goal:false,lost:false});
 class TeamMatch{
- constructor(timed=false){
-   this.timed=timed;this.elapsed=0;this.done=false;this.pilots=[new TeamPilot(0),new TeamPilot(1)];
+ constructor(timed=false,random=Math.random){
+   this.random=random;this.timed=timed;this.elapsed=0;this.done=false;this.pilots=[new TeamPilot(0,random),new TeamPilot(1,random)];
    this.supply=[18,18];this.fixtures=teamFixtures();
+   for(const t of this.pilots)t.fixtures=this.fixtures;
    this.balls=[ballAt(1,6),ballAt(1,tracks[1].length-6),ballAt(2,6.06),ballAt(2,8.12)];
    this.state="lobby";this.countdown=0;
+   this.robot=-1;this.loaders=0;this.priority=0;this.job="";this.track=-1;this.loading=[-1,-1];
+ }
+ assign(robot,loaders,priority=0){
+   if(this.state!=="lobby")return;
+   this.robot=robot;this.loaders=loaders;this.priority=priority;
+   this.pilots.forEach((p,i)=>p.bot=i===robot);
+   this.crew=robot>=0||loaders?new TeamCrew(this):null
  }
  get score(){return teamScore(this)}
  get endgame(){return !this.timed||this.elapsed>=60-1e-8}
@@ -2262,13 +2375,19 @@ class TeamMatch{
      !this.fixtures.some(f=>f.i===i&&!f.cleared&&Math.abs(f.d-d)<.21)
  }
  command(seat,cmd,val){
+   if(cmd==="priority"&&this.robot>=0&&seat===1-this.robot&&!this.done&&Number.isInteger(val)&&val>=0&&val<=4){
+     this.priority=val;return true
+   }
    if(this.state!=="live")return false;
    if(seat===0||seat===1){
-     if(!pilotActs.includes(cmd))return false;
+     if(seat===this.robot||this.pilots[seat].down||!pilotActs.includes(cmd))return false;
      this.pilots[seat].action(cmd);return true
    }
-   if(seat!==2&&seat!==3||cmd!=="load"||!Array.isArray(val))return false;
+   if(seat!==2&&seat!==3||this.loaders&(1<<(seat-2))||cmd!=="load"||!Array.isArray(val))return false;
    const [i,d]=val;
+   return this.place(i,d)
+ }
+ place(i,d){
    if(!this.freeSpot(i,d))return false;
    this.balls.push(ballAt(i,d));this.supply[i>>1]--;return true
  }
@@ -2279,7 +2398,8 @@ class TeamMatch{
      this.countdown=0;this.state="live";return
    }
    if(this.timed)dt=Math.min(dt,90-this.elapsed);
-   this.pilots.forEach((t,i)=>{t.window=this.endgame;t.tick(dt,sticks[i]||zeroAxes)});
+   this.crew?.update();
+   this.pilots.forEach((t,i)=>{t.window=this.endgame;t.tick(dt,i===this.robot?this.crew.input:sticks[i]||zeroAxes)});
    this.separate();
    this.air(dt);
    this.elapsed+=dt;
@@ -2294,7 +2414,9 @@ class TeamMatch{
    if(!r){dx=1;r=1}
    for(const t of [a,b])if(t.active){
      const sign=t===a?1:-1,nx=sign*dx/r,ny=sign*dy/r;
-     t.rebound(nx,ny,0,gap/(a.active&&b.active?2:1),pt=>distance(pt,t===a?q:p)<2*soloR)
+     t.itemContact=true;
+     t.rebound(nx,ny,0,gap/(a.active&&b.active?2:1),pt=>distance(pt,t===a?q:p)<2*soloR);
+     t.itemContact=false
    }
  }
  air(dt){
@@ -2335,6 +2457,198 @@ class TeamMatch{
      b.d=next;
      if(b.d>=t.length-.41){b.goal=true;b.v=0}
      if(b.d<0){b.lost=true;b.v=0}
+   }
+ }
+}
+
+// Local crew. Only the host runs the controller. It supplies the same four
+// stick axes, takeoff and landing commands used by a student pilot.
+const crewJobs=["","Launching","Loading","Rolling","Clearing","Holding","Helping","Racing","Parking","Parked","Down","Waiting","Covering"];
+const liveBall=b=>!b.lost&&!b.goal;
+function nearDrop(p,i){
+ return p.y>=23&&p.y<=26&&Math.abs(p.x-trackXs[i])<=1.05&&p.z<3.55
+}
+class TeamCrew{
+ constructor(game){
+   this.g=game;this.input=zeroAxes;this.next=0;this.due=[0,0];this.lastLane=[-1,-1];
+   this.own=-1;this.help=null;this.hold=0;this.push=false;this.ball=null;
+   this.pilot=game.pilots[game.robot];this.partner=game.pilots[1-game.robot];
+   if(!this.pilot)return;
+   this.pilot.setSpeed(3);game.job="Launching";
+   // Draw once per round, never per frame. A missed run takes the outside
+   // of the first keyhole and still attempts the remaining gates and cube.
+   this.fallAt=game.random()<.1?8+game.random()*46:Infinity;
+   this.clean=game.random()<.5
+ }
+ update(){
+   const g=this.g;
+   if(g.elapsed+1e-8<this.next)return;
+   this.next=g.elapsed+.05;
+   for(let side=0;side<2;side++)if(g.loaders&(1<<side))this.feed(side);
+   if(!this.pilot)return;
+   const t=this.pilot;
+   this.input=zeroAxes;
+   if(t.active&&g.elapsed>=this.fallAt){this.fallAt=Infinity;t.fall(true)}
+   if(t.down){g.job="Down";return}
+   if(this.parking&&t.stage==="ready"){g.job="Parked";return}
+   if(t.stage==="ready")t.action("take");
+   if(t.stage!=="flying")return;
+   if(g.timed&&g.endgame){this.finish();return}
+   this.work()
+ }
+ feed(side){
+   const g=this.g;
+   g.loading[side]=-1;
+   if(!g.supply[side])return;
+   const waiting=[];
+   for(const a of g.pilots){
+     if(a.stage!=="flying")continue;
+     for(let i=side*2;i<side*2+2;i++)if(nearDrop(a.p,i))waiting.push({i,p:a.p})
+   }
+   // Alternate when both tracks request the same loader. Place on the
+   // goal side of the drone if possible, never stack balls in one spot.
+   waiting.sort((a,b)=>(a.i===this.lastLane[side])-(b.i===this.lastLane[side]));
+   for(const {i,p} of waiting){
+     g.loading[side]=i;
+     if(g.elapsed+1e-8<this.due[side])return;
+     const ideal=clamp(26-p.y+.65,1.05,2.85);
+     for(let j=0;j<29;j++){
+       const d=ideal-.1*j;
+       if(g.place(i,d)){
+         this.lastLane[side]=i;this.due[side]=g.elapsed+2;return
+       }
+     }
+   }
+ }
+ steer(x,y,z,speed=4.4){
+   const p=this.pilot.p,dx=x-p.x,dy=y-p.y,d=hypot(dx,dy);
+   const gain=Math.min(4.2,speed/Math.max(.001,d),Math.sqrt(13/Math.max(.001,d)));
+   const vx=dx*gain-.22*p.vx,vy=dy*gain-.22*p.vy;
+   const vz=clamp(3.8*(z-p.z)-.34*p.vz,-2.55,2.55);
+   const r=Math.max(3.7*100/70,hypot(vx,vy));
+   this.input=[0,vz/(2.25*100/70),vx/r,vy/r]
+ }
+ travel(x,y,z,speed=4.35){
+   const p=this.pilot.p;
+   // Use the open lane past red, and skirt the two keyhole posts.
+   if(y>13&&x<1.55&&p.y<12.48)return this.steer(2.05,13.25,3.68);
+   for(const gate of teamGates.slice(0,2)){
+     const s=p.y<gate.y?-1:1;
+     if(Math.max(x,p.x)>6.28&&(y-gate.y)*s<-.36&&Math.abs(p.y-gate.y)<5.4){
+       if(p.x>6.25)return this.steer(5.82,gate.y+s*.85,3.68);
+       if(Math.abs(p.y-gate.y)<1.85||x>6.3)return this.steer(5.85,gate.y-s*.8,3.68)
+     }
+   }
+   // Transit high enough to avoid pushing approaching balls backwards.
+   if(hypot(x-p.x,y-p.y)>1.25&&z<3.5)z=3.65;
+   this.steer(x,y,z,speed)
+ }
+ choose(){
+   const g=this.g;
+   if(g.priority)return g.priority-1;
+   const goals=g.score.goals,h=this.partner;
+   let choice=-1,best=Infinity;
+   for(let i=0;i<4;i++){
+     const ready=g.balls.some(b=>liveBall(b)&&b.i===i);
+     if(!ready&&!g.supply[i>>1])continue;
+     const overlap=h.active&&Math.abs(h.p.x-trackXs[i])<1.6&&h.p.y>13;
+     const cost=goals[i]*8+Math.abs(trackXs[i]-this.pilot.p.x)*.24+(overlap?5:0)-(ready?1.2:0);
+     if(cost<best){best=cost;choice=i}
+   }
+   return choice
+ }
+ assist(){
+   const g=this.g,h=this.partner,p=h.p;
+   // Enter and leave at distinct distances to avoid flickering at the edge.
+   const next=h.active&&p.z<3.7&&g.fixtures.find(f=>f.kind==="low"&&distance(f,p)<(this.help===f?3.45:2.65))||null;
+   if(this.help!==next){
+     this.help=next;this.hold=0;this.push=false;this.ball=null;this.engaged=false
+   }
+   if(!next)return false;
+   const at=distance(p,next)<(this.push?.95:.86)&&p.z>next.rise-.08&&p.z<next.rise+2.3;
+   this.hold=clamp(this.hold+(at?.05:-.08),0,.4);
+   if(this.hold>=.2)this.push=true;
+   if(!this.hold)this.push=false;
+   g.track=next.i;
+   if(!this.push){
+     g.job=next.open>=.7&&distance(this.pilot.p,next)<.86?"Holding":"Covering";this.engaged=false;this.ball=null;
+     this.travel(next.x+.28,next.y,2.67);return true
+   }
+   this.roll(next.i,next);return true
+ }
+ work(){
+   const g=this.g;
+   if(this.own===-1||this.choice!==g.priority){
+     this.choice=g.priority;this.own=this.choose();this.ball=null;this.engaged=false
+   }
+   if(this.assist())return;
+   if(this.ball&&!liveBall(this.ball)){
+     this.ball=null;this.engaged=false;this.own=this.choose()
+   }
+   g.track=this.own;
+   if(this.own<0){g.job="Waiting";return}
+   const block=g.fixtures.find(f=>f.i===this.own&&!f.cleared&&f.kind!=="low");
+   if(block){
+     g.job="Clearing";
+     this.travel(block.x,block.y,block.rise+(block.kind==="bag"?.63:1.12));return
+   }
+   this.roll(this.own,null)
+ }
+ roll(i,help){
+   const g=this.g,t=tracks[i],p=this.pilot.p;
+   if(!this.ball||!liveBall(this.ball)||this.ball.i!==i){
+     const active=g.balls.filter(b=>liveBall(b)&&b.i===i).sort((a,b)=>b.d-a.d);
+     this.ball=help?active.find(b=>b.d<help.d+.4)||active[0]:active[0];
+     this.engaged=false
+   }
+   const b=this.ball;
+   if(!b){
+     g.job="Loading";this.travel(t.x,24.38,2.15);
+     if(!g.supply[i>>1]&&!help){this.own=this.choose();g.job="Waiting"}
+     return
+   }
+   g.job=help?"Helping":"Rolling";
+   // Approach from behind, then follow the actual ball around the bends.
+   // On a solo paddle pass, overlap its inner edge briefly while pushing.
+   const f=g.fixtures.find(f=>f.i===i&&f.kind==="low"&&f.d>b.d&&f.d-b.d<.78);
+   const q=t.point(Math.max(1.52,b.d-.61+clamp(.17*b.v,0,.47)));
+   let x=q.x,y=clamp(q.y,i===0?12.78:11,24.48),z=1.74;
+   if(f&&f!==help){
+     x=f.base+.21;y=f.y+.355;z=1.65
+   }
+   const d=hypot(x-p.x,y-p.y);
+   if(d>2.5)this.engaged=false;
+   if(!this.engaged&&d<.48)this.engaged=true;
+   if(this.engaged)this.steer(x,y,z,4.65);else this.travel(x,y,d<.85?z:3.72)
+ }
+ finish(){
+   const g=this.g,t=this.pilot,p=t.p;
+   // Waypoints only. TeamPilot.checkTeamPath awards each crossing and
+   // teamScore checks the landing exactly as for a human flight.
+   if(!this.route){
+     g.track=-1;this.help=null;g.job="Racing";
+     const x=this.clean?7.85:5.95;
+     this.route=[];
+     if(p.y<12.5)this.route.push([2,10.45,3.5],[2,13.25,4.1]);
+     if(p.x>6.4&&p.y>16.55)this.route.push([5.92,p.y,4.1]);
+     this.route.push([5.92,15.8,4.75],[x,16,4.75],[x,18.1,4.75],
+       [7.85,20.32,5.92],[7.85,22.4,5.92],[7.1,25.57,3.1],
+       [.05,25.57,2.6],[.05,23.5,2.6],[1.98,13.5,2.55],[1.98,10.5,2.55],
+       [-3.3,10.5,2.55],[-3.3,13,2.55],[.05,23.8,2.6],[.05,25.58,2.6]);
+   }
+   if(this.route.length){
+     const [x,y,z]=this.route[0],d=hypot(p.x-x,p.y-y);
+     this.steer(x,y,z,5.15);
+     if(d<(y>25?.155:.38)&&Math.abs(p.z-z)<.33)this.route.shift();
+     return
+   }
+   g.job="Parking";
+   if(!this.cube)this.cube=teamCubes[distance(this.partner.p,teamCubes[0])<1.35?1:0];
+   const b=this.cube;
+   if(Math.abs(p.x-b.x)>1.08)return this.steer(b.x,25.54,2.25,5);
+   this.steer(b.x,b.y,b.h+.47,2.2);
+   if(distance(p,b)<.27&&hypot(p.vx,p.vy)<.7){
+     t.action("land");this.parking=true
    }
  }
 }
@@ -2435,7 +2749,7 @@ class TeamCamera extends Camera{
      this.box(b+.57,y,.03,.06,.38,.44,"#4a6376");
      this.box(b+.79,y,.01,.55,.075,.08,"#6791a4");
      const end=(s,k)=>[b+.61+s*cos(a)*.755,y+.35*k,.49+s*sin(a)*.746];
-     this.poly([end(-1,1),end(-1,-1),end(1,-1),end(1,1)],col,ice,1.1);
+     this.poly([end(-1,1),end(-1,-1),end(1,-1),end(1,1)],o>.7?"#11a895":col,ice,1.1);
      this.line(end(.34,1),end(.34,-1),o>.7?cyan:ice,2);
      this.disc(x,y,.045,.17,.17,o>.7?cyan:"#fcaf51")
    }else{
@@ -2514,7 +2828,7 @@ class TeamCamera extends Camera{
      this.sim=a;this.drone();
      if(!preview){
        if(t===a&&!load)this.pilotLocator(a.p,eduSize.width,dist);
-       if(a!==t||load)this.marker(a.id?"BLUE":"RED",x,y,z+Math.max(.42,.045*dist),a.id?"#72bbff":"#ff8c97")
+       if(a!==t||load)this.marker((a.id?"BLUE":"RED")+(a.bot?" AI":"")+(a.down?" · DOWN":""),x,y,z+Math.max(.42,.045*dist),a.down?"#ffd3a7":a.id?"#72bbff":"#ff8c97")
      }
    }
    if(!preview&&!load&&t.impact>0){c.strokeStyle="#ff725890";c.lineWidth=12;c.strokeRect(0,0,this.w,this.h)}
@@ -2549,7 +2863,9 @@ function drawRadar(canvas,s,seat,placement,free){
  for(const a of s.pilots){
    const {x,y,yaw}=a.p;
    if(a.id===seat)point(x,y,7.5,"#fff");
-   point(x,y,6,teamColors[a.id]);line(x,y,x+.86*sin(yaw),y+.86*cos(yaw),ice,2.2);
+   point(x,y,6,teamColors[a.id]);
+   if(a.down)text("×",x,y,ice,15);
+   else line(x,y,x+.86*sin(yaw),y+.86*cos(yaw),ice,2.2);
  }
  text("N ↑",-8.68,5,"#b6cbdd")
 }
@@ -2564,22 +2880,27 @@ const packedPose=["x","y","z","yaw","pitch","roll","vx","vy","vz"];
 const round3=x=>Math.round(x*1000)/1000;
 function packMatch(g){
  return [g.state,round3(g.elapsed),round3(g.countdown),g.supply,
- g.pilots.map(t=>[...packedPose.map(k=>round3(t.p[k])),t.stage,t.speedLevel,+t.headless,t.path,+t.armed,round3(t.walk),t.hits,round3(t.impact),+t.around]),
+ g.pilots.map(t=>[...packedPose.map(k=>round3(t.p[k])),t.stage,t.speedLevel,+t.headless,t.path,+t.armed,round3(t.walk),t.hits,round3(t.impact),+t.around,t.crashes]),
  g.fixtures.map(f=>[round3(f.open),+f.cleared]),
- g.balls.map(b=>[b.i,Math.floor(b.d*10000)/10000,+b.goal,+b.lost])]
+ g.balls.map(b=>[b.i,Math.floor(b.d*10000)/10000,+b.goal,+b.lost]),
+ [g.robot,g.loaders,g.priority,crewJobs.indexOf(g.job),g.track,...g.loading]]
 }
 function restoreMatch(g,data){
- if(!Array.isArray(data)||data.length!==7)return false;
- const [state,time,countdown,supply,pilots,objects,balls]=data;
+ if(!Array.isArray(data)||data.length!==8)return false;
+ const [state,time,countdown,supply,pilots,objects,balls,crew]=data;
  const matrix=(a,n,m)=>Array.isArray(a)&&a.length===n&&a.every(v=>Array.isArray(v)&&v.length===m&&v.every(x=>Number.isFinite(x)&&Math.abs(x)<1e6));
  if(!["lobby","countdown","live","end"].includes(state)||!matrix([[time,countdown]],1,2)||!matrix([supply],1,2)||
-    !Array.isArray(pilots)||pilots.length!==2||!pilots.every(a=>Array.isArray(a)&&["lifting","landing","flying","locked","ready"].includes(a[9])&&matrix([a.filter((_,k)=>k!==9)],1,17))||
+    !matrix([crew],1,7)||!crew.every(Number.isInteger)||![-1,0,1].includes(crew[0])||crew[1]<0||crew[1]>3||crew[2]<0||crew[2]>4||crewJobs[crew[3]]===undefined||crew.slice(4).some(i=>i< -1||i>3)||
+    !Array.isArray(pilots)||pilots.length!==2||!pilots.every(a=>Array.isArray(a)&&["lifting","landing","flying","locked","ready","falling","flipped"].includes(a[9])&&matrix([a.filter((_,k)=>k!==9)],1,18))||
     !matrix(objects,g.fixtures.length,2)||!Array.isArray(balls)||balls.length>40||!matrix(balls,balls.length,4)||!balls.every(b=>[0,1,2,3].includes(b[0])))return false;
  const jump=state!==g.state||Math.abs(time-g.elapsed)>.35;
+ g.robot=crew[0];g.loaders=crew[1];g.priority=crew[2];g.job=crewJobs[crew[3]];g.track=crew[4];g.loading=crew.slice(5);
  g.state=state;g.elapsed=time;g.countdown=countdown;g.supply=supply;g.done=state==="end";
  pilots.forEach((a,i)=>{
    const t=g.pilots[i];t.nextPose=Object.fromEntries(packedPose.map((k,j)=>[k,a[j]]));
-   if(jump||state!=="live")Object.assign(t.p,t.nextPose);
+   if(jump||state!=="live"||a[9]==="flipped")Object.assign(t.p,t.nextPose);
+   if(a[18]&&a[9]==="ready"&&(t.stage!=="ready"||a[18]!==t.crashes))t.recoveredAt=time;
+   t.bot=i===g.robot;t.crashes=a[18];
    t.stage=a[9];t.setSpeed(a[10]);t.headless=!!a[11];t.path=a[12];t.armed=!!a[13];t.walk=a[14];t.hits=a[15];t.impact=a[16];t.around=!!a[17];t.window=g.endgame;t.clock=time;
  });
  objects.forEach(([open,cleared],i)=>Object.assign(g.fixtures[i],{open,cleared:!!cleared}));
@@ -2607,15 +2928,15 @@ class TeamRoom{
    this.host=host;this.code=host?newCode(6):code;
    this.change=onChange;this.error=onError;this.message=onMessage;
    this.game=new TeamMatch(true);this.seat=host?0:-1;this.clients=new Map();
-   this.roles=[1,0,0,0];this.inputs=[zeroAxes,zeroAxes];this.timestamps=[0,0];
+   this.roles=[1,0,0,0];this.fill=true;this.inputs=[zeroAxes,zeroAxes];this.timestamps=[0,0];
    this.last=0;this.updated=performance.now();this.closed=false;this.online=false;
  }
  async open(){
    this.wait=setTimeout(()=>this.fail("Room connection timed out. Try another code or use one Chromebook."),16000);
    try{
      await peerLibrary();if(this.closed)return;
-     const id="owl-ft1-"+this.code;
-     const peer=this.peer=new Peer(this.host?id:"owl-ft1-player-"+newCode(14),{secure:true,debug:0});
+     const id="owl-ft2-"+this.code;
+     const peer=this.peer=new Peer(this.host?id:"owl-ft2-player-"+newCode(14),{secure:true,debug:0});
      peer.on("error",e=>{
        if(this.closed||this.host&&this.online&&e.type==="peer-unavailable")return;
        if(this.online&&this.game.state!=="lobby"&&e.type==="network")return;
@@ -2662,7 +2983,7 @@ class TeamRoom{
    this.message(roleNames[k]+" left the room.");this.sync()
  }
  sync(){
-   for(const [c,i] of this.clients)this.send(c,["seats",i,this.roles]);
+   for(const [c,i] of this.clients)this.send(c,["seats",i,this.roles,this.fill]);
    this.change()
  }
  handle(c,d){
@@ -2677,7 +2998,7 @@ class TeamRoom{
      }else if(kind==="ready"&&c){
        this.roles[k]=this.roles[k]===2?1:2;this.sync()
      }
-   }else if(this.game.state==="live"){
+   }else if(this.game.state==="live"||this.game.state==="countdown"&&kind==="act"&&arg==="priority"){
      if(kind==="axes"&&k<2){
        this.inputs[k]=cleanAxes(arg);this.timestamps[k]=performance.now()
      }else if(kind==="act"){
@@ -2692,6 +3013,10 @@ class TeamRoom{
  }
  start(){
    if(!this.startable)return;
+   if(this.fill){
+     const robot=this.roles.slice(0,2).indexOf(0);
+     this.game.assign(robot,(this.roles[2]?0:1)|(this.roles[3]?0:2))
+   }
    this.game.begin();this.publish();this.change()
  }
  back(){
@@ -2709,7 +3034,7 @@ class TeamRoom{
    if(kind==="full"||kind==="started")return this.fail(kind==="full"?"All four seats are taken.":"A round is underway. Join between matches.");
    if(kind==="blocked")return this.message("Placement blocked. Try another spot.");
    if(kind==="seats"&&Number.isInteger(v)&&v>=0&&v<4&&Array.isArray(roles)&&roles.length===4&&roles.every(x=>[0,1,2].includes(x))){
-     this.seat=v;this.roles=roles;this.connected()
+     this.seat=v;this.roles=roles;this.fill=d[3]===true;this.connected()
    }
    if(kind==="state"){
      const prev=this.game.state;
@@ -2735,7 +3060,7 @@ class TeamRoom{
 const view=new TeamCamera($("arena")),dialog=$("sheet"),slider=$("distance").querySelector("input");
 let game=new TeamMatch(),seat=0,sim=game.pilots[0],room=null,page="",inField=false;
 let lastFrame=performance.now(),remainder=0,renderAt=-1,hudAt=-1,toastTimer=0,announced=false;
-let localPause=false,changed=true;
+let localPause=false,changed=true,lineup=2;
 const txt=(id,v)=>{const el=$(id);if(el.textContent!==String(v))el.textContent=v};
 const html=(id,v)=>{const el=$(id);if(el.dataset.mark!==v){el.innerHTML=v;el.dataset.mark=v}};
 const btn=(action,label,cls="")=>'<button class="'+cls+'" data-do="'+action+'">'+label+'</button>';
@@ -2763,7 +3088,7 @@ function controlsPage(){
  const rows=commands.slice(0,9).map(c=>row(c[0],c[i])).join("");
  showSheet("controls","Flight controls",'<select aria-label="Input device" id="device">'+names.slice(0,3).map((n,j)=>'<option value="'+j+'" '+(j===device?"selected":"")+'>'+n+'</option>').join("")+'</select>'+
  (device===2?btn("edu",edu.port?"Disconnect controller":"Connect CoDrone EDU")+ '<p id="usbStatus"></p>':device===1?'<p>Press A to wake your gamepad. Left stick controls yaw and altitude. Right stick controls roll and pitch.</p>':"")+
- rows+row("Headless steering","H")+row("Expand map","N")+row("Load on a track","1 / 2 / 3 / 4")+(!room?row("Switch pilots","X")+row("Pause","Esc"):'<p>Online rounds continue while this panel is open.</p>'));
+ rows+row("Headless steering","H")+row("Expand map","N")+row("Pick AI goal · Auto","1–4 · 0")+row("Manual loader · choose track","1–4")+(!room?row("Switch human pilots","X")+row("Pause","Esc"):'<p>Online rounds continue while this panel is open.</p>'));
  $("device").onchange=e=>{selectDevice(+e.target.value);controlsPage()};liveInput()
 }
 function liveInput(){if($("usbStatus"))txt("usbStatus",usbText)}
@@ -2773,8 +3098,12 @@ function rules(){
  '<h3>Pilots</h3><p>Press T to lift off. Use the arrows to fly, W and S to climb or descend, and A and D to turn. Your view follows from the blue station. Press M for slower or faster flight. N enlarges the map.</p>'+
  '<p>Fly behind a gold ball at 1–2 ft to blow it down its track. Use a slow pass. Sideways downwash risks losing the ball. Hover over a low paddle to tip it up on tracks 1 and 3. Sweep away blue pillars on 2. Hover just above the two bags by the keyholes to release the blocks on 4.</p>'+
  '<h3>Loaders</h3><p>Move the slider along the first green segment, then press 1–4. Teal marks an open spot. Orange means blocked. Each supply has 18 balls. Tracks 1 and 2 share one supply, tracks 3 and 4 share the other. Both loaders have access to all four tracks. Four balls start in scoring zones.</p>'+
- '<h3>One Chromebook</h3><p>Press X to swap drones. You also control the loaders. The other drone holds its last position after slowing down.</p>'+
- '<h3>Online room</h3><p>Share the code with classmates. Pick seats, then guests mark ready. The host starts the round and keeps the tab open. Choose at least one loader for fresh balls. Empty seats stay empty.</p>'+
+ '<h3>AI crew</h3><p>You fly red. Blue picks a goal in Auto. Use 1–4 to assign a goal or 0 for Auto. Fly near a ground switch on track 1 or 3 and blue holds it while you push. Hover over the paddle yourself and blue rolls the ball. Leave the switch to send blue back.</p>'+
+ '<p>Fly low over a green loading strip at the far end. Each AI loader places one ball every two seconds while a pilot is there and space and supply remain. Tracks 1–2 and 3–4 each share a loader.</p>'+
+ '<p>With 30 seconds left, the AI attempts the flight path and a cube landing. Half its routes aim through all five gates. There is a 10% chance of a teammate flip each round.</p>'+
+ '<h3>Hard hits</h3><p>Light hits bounce. A hard hit drops your drone. An upright landing lets you press T to relaunch. A flip ends your flight for the round. Both outcomes have equal odds.</p>'+
+ '<h3>One Chromebook</h3><p>Choose AI loaders to fly both drones with X and get automatic feeds. In Manual, X switches drones and you also load balls.</p>'+
+ '<h3>Online room</h3><p>Share the code with classmates. Pick seats, then guests mark ready. The host chooses whether AI fills empty seats and keeps the tab open during play.</p>'+
  '<h3>Scoring</h3>'+row("On or past yellow, outside a goal","1 per ball")+row("In a goal","2 per ball")+row("Bonus","5 × lowest goal count")+row("Bags cleared","10 each")+row("Flight path","10 per drone")+row("Land on a cube","15 large · 20 small")+
  '<p>In the final 30 seconds, fly north through green and yellow, south under blue, around red, then north under red and blue. Land before time runs out. Each cube counts once.</p>'+
  '<p>Downwash, switches and obstacle placement are practice models. See the <a href="https://games.recf.org/adc/2.0" target="_blank" rel="noopener">Fast Track manual, section 5</a>.</p>');
@@ -2787,7 +3116,8 @@ function endScreen(){
  const b=game.score;
  showSheet("end","Time’s up",'<div class="split"><b>Alliance score</b><strong>'+b.total+' pts</strong></div>'+
  row("Balls in goals · "+b.goals.join(" / "),b.balls)+row("Scoring zones",b.zone)+row("Goal bonus",b.bonus)+row("Bean bags",b.bags)+row("Flight paths",b.path)+row("Cube landings",b.landing)+
- '<p>'+b.lost+' lost balls · '+game.pilots.map(t=>t.hits).join(' / ')+' contacts by pilot</p>'+
+ '<p>'+b.lost+' lost ball'+(b.lost===1?'':'s')+' · '+game.pilots.map(t=>t.hits).join(' / ')+' contacts by pilot</p>'+
+ game.pilots.map((t,i)=>row(roleNames[i]+(t.bot?" · AI":""),t.path+"/5 gates · "+(t.down?"Down":t.active?"In air":t.p.z>1?"On cube":"On floor"))).join("")+
  (room&&!room.host?"<p>Waiting for the host to return to the lobby.</p>":""),
  btn("leave","Leave")+(!room?btn("retry","Play again","primary"):room.host?btn("again","Back to room","primary"):""))
 }
@@ -2795,16 +3125,23 @@ function setField(value){
  inField=value;changed=true;
  $("landing").hidden=value;$("hud").hidden=!value;
  $("exit").hidden=!value;$("pause").hidden=$("reset").hidden=!value||!!room;
- $("loader").hidden=!!room&&seat<2;$("swap").hidden=!!room;
+ $("loader").hidden=room?seat<2:!!game.loaders;$("swap").hidden=!!room||game.robot>=0;
+ $("partner").hidden=seat>=2||game.robot<0&&!game.loaders;
  $("bottom").hidden=$("flightInfo").hidden=seat>=2;
  $("brief").hidden=false;
  $("mapButton").classList.remove("big");
  clearKeys();$("toast").classList.remove("active");remainder=0;lastFrame=performance.now();announced=false;
  page="";closeMenu();if(value)hud()
 }
-function localStart(timed){
- game=new TeamMatch(timed);game.begin();seat=0;sim=game.pilots[0];setField(true);
- if(!timed)toast("4 starting points from preloaded balls · N for map")
+function pickCrew(mode){
+ lineup=mode;
+ Array.from($("lineup").children).forEach(el=>el.setAttribute("aria-pressed",el.dataset.do==="crew-"+mode));
+ txt("lineupHint",["Switch pilots with X and load balls with 1–4.","Switch pilots with X. AI loads both sides.","You fly red. AI flies blue and loads both sides."][mode])
+}
+function localStart(timed,priority=0){
+ game=new TeamMatch(timed);game.assign(lineup===2?1:-1,lineup?3:0,priority);
+ game.begin();seat=0;sim=game.pilots[0];setField(true);
+ if(!timed)toast(lineup===2?"1–4 assigns a goal to blue · 0 for Auto":"4 starting points from preloaded balls · N for map")
 }
 function offline(note=""){
  if(room)room.shutdown();room=null;seat=0;game=new TeamMatch();sim=game.pilots[0];
@@ -2834,7 +3171,8 @@ function roomChanged(){
  $("intro").hidden=true;$("roomPanel").hidden=false;
  txt("digits",room.code);txt("roomTitle",room.host?"Host · Share your room code":"Connected · Room code");
  txt("lobbyHint",room.host?"Choose a seat. Keep this tab open during the match.":"Choose a seat and mark ready. The host starts the match.");
- $("seats").innerHTML=roleNames.map((n,i)=>'<button class="'+(seat===i?"on":"")+'" data-do="seat-'+i+'" '+(room.roles[i]?"disabled":"")+'><span style="color:'+roleColor(i)+'">'+n+'</span><em>'+(seat===i?"You":room.roles[i]===2?"Ready":room.roles[i]?"Taken":"Open")+'</em></button>').join("");
+ $("fill").checked=room.fill;$("fill").disabled=!room.host;
+ $("seats").innerHTML=roleNames.map((n,i)=>'<button class="'+(seat===i?"on":"")+'" data-do="seat-'+i+'" '+(room.roles[i]?"disabled":"")+'><span style="color:'+roleColor(i)+'">'+n+'</span><em>'+(seat===i?"You":room.roles[i]===2?"Ready":room.roles[i]?"Taken":room.fill?"Open · AI backup":"Open")+'</em></button>').join("");
  $("ready").disabled=room.host&&!room.startable;
  txt("ready",room.host?room.startable?"Start 90 s match":!room.clients.size?"Waiting for a classmate":!room.roles.slice(0,2).some(Boolean)?"Choose a pilot seat":"Waiting for ready":room.roles[seat]===2?"Ready ✓   ·   Undo":"Mark ready");
 }
@@ -2843,7 +3181,7 @@ function dispatch(cmd,val){
  game.command(seat,cmd,val)
 }
 function loadBall(i){
- if(!inField||game.state!=="live"||localPause||room&&seat<2)return;
+ if(!inField||game.state!=="live"||localPause||(room?seat<2:game.loaders))return;
  const d=+slider.value/100;
  if(!game.supply[i>>1])return toast("This station is out of balls.");
  if(!game.freeSpot(i,d))return toast("Spot occupied. Move the placement slider.");
@@ -2867,6 +3205,7 @@ function act(a){
    return
  }
  if(a==="close")return closeMenu();
+ if(a.startsWith("crew-")&&!inField&&!room)return pickCrew(+a.slice(-1));
  if(a==="practice"||a==="timed"){if(!room)localStart(a==="timed");return}
  if(a==="host")return connect(true);
  if(a==="leave"||a==="cancel")return offline();
@@ -2878,7 +3217,7 @@ function act(a){
  if(a==="ready"&&room)return room.host?room.start():room.request("ready");
  if(a.startsWith("seat-")&&room)return room.request("seat",+a.slice(5));
  if(a==="again"&&room?.host)return room.back();
- if(a==="retry"&&!room)return localStart(game.timed);
+ if(a==="retry"&&!room)return localStart(game.timed,game.priority);
  if(a==="exit"){
    if(!inField&&!room?.host)return offline();
    return showSheet("confirm","Leave this "+(room?"room":"round")+"?",'<p>'+(room?.host?"Leaving closes the room for everyone.":room?"Your seat will be empty until the next round.":"Your current practice score will reset.")+'</p>',btn("close","Stay")+btn("leave","Leave","primary"))
@@ -2888,14 +3227,35 @@ function act(a){
  if(a==="reset"&&!room)return showSheet("reset","Restart round?","<p>Reset the score, balls, switches and both drones.</p>",btn("close","Cancel")+btn("retry","Restart","primary"));
  if(dialog.open)return;
  if(a==="map"){ $("mapButton").classList.toggle("big");return }
+ if(a.startsWith("goal-")&&seat<2&&game.robot>=0){
+   if(game.timed&&game.endgame||game.pilots[game.robot].down)return;
+   dispatch("priority",+a.slice(-1));changed=true;return
+ }
  if(a.startsWith("load-"))return loadBall(+a.slice(-1));
- if(a==="swap"&&!room){
+ if(a==="swap"&&!room&&game.robot<0){
    clearKeys();seat=1-seat;sim=game.pilots[seat];changed=true;hud();toast(roleNames[seat]+" · Pilot station");return
  }
  if(seat>=2||game.state!=="live")return;
  if(a==="lift")a=sim.stage==="locked"?"power":sim.active?"land":"take";
  if(a==="powerSlow")a=sim.stage==="locked"?"power":"speed";
  if(pilotActs.includes(a))dispatch(a)
+}
+function crewHud(){
+ const id=game.robot,bot=game.pilots[id],k=game.track+1;
+ const closing=game.timed&&game.endgame;
+ const jobs={Launching:game.state==="countdown"?"Ready for takeoff":"Taking off",Loading:"Loading track "+k,Rolling:"Rolling on track "+k,
+   Clearing:"Clearing track "+k,Covering:"Moving to switch "+k,Holding:"Holding switch "+k+" · Push",Helping:"Pushing "+k+" · Hold switch",
+   Racing:"Flight path · "+(bot?.path||0)+"/5",Parking:"Landing on a cube",Parked:bot?.p.z>1?"Landed on cube":"Landed",Down:"Flipped · Out of play",Waiting:"Waiting for a switch"};
+ txt("crewName",bot?(id?"Blue":"Red")+" AI"+(closing||bot.down?"":" · Goal priority"):"AI loaders");
+ $("crewName").style.color=bot?roleColor(id):"";
+ txt("job",bot?jobs[game.job]||"Ready":"Fly over a green strip");
+ $("orders").hidden=!bot||bot.down||closing;
+ for(const [i,el] of Array.from($("orders").children).entries())el.setAttribute("aria-pressed",game.priority===i);
+ for(let j=0;j<2;j++){
+   const el=j?"east":"west",active=game.loading[j]>=0;
+   txt(el,(active?"Feeding "+(1+game.loading[j]):"Balls "+(j?"3–4":"1–2"))+" · "+game.supply[j]);
+   $(el).classList.toggle("live",active)
+ }
 }
 function hud(){
  const b=game.score,p=sim.p,load=seat>=2;
@@ -2910,24 +3270,33 @@ function hud(){
  let name="Ball control",task="Fly behind the ball",detail="Aim down the track at 1–2 ft. Hover over switches to open them.";
  if(load){
    name="Ball placement";task="Load tracks 1–4";detail="Move the slider to an open spot. Each pair shares one supply."
- }else if(ready&&!game.timed){
-   name="Pilot station";task="Take off with T";detail="Use arrows to fly. W and S change altitude. Press X to swap drones."
+ }else if(sim.down){
+   name="Hard impact";task=sim.stage==="falling"?"Falling":"Drone flipped";detail=game.timed?"Your flight ends on a flip. The round continues.":"Restart the round for a new flight."
+ }else if(ready&&(!sim.started&&!(game.timed&&game.endgame)||sim.crashes&&sim.clock-sim.recoveredAt<6)){
+   name="Pilot station";task=sim.crashes?"Relaunch with T":"Take off with T";detail=game.robot>=0?"Use arrows to fly and W/S for height. 1–4 assigns your teammate a goal.":"Use arrows to fly. W and S change altitude."+(room?"":" X switches pilots.")
  }else if(game.timed&&game.endgame){
    name="Final 30 seconds";task=pathHints[sim.path];detail=sim.path<2?"Aim for "+teamGates[sim.path].z.toFixed(2)+" ft. Fly north.":"Land on a cube before time expires."
+ }else if(game.job==="Covering"){
+   name="Track "+(game.track+1)+" · Teamwork";task="Help on the way";detail="Line up behind the ball. Push when the paddle turns teal."
+ }else if(["Holding","Helping"].includes(game.job)){
+   name="Track "+(game.track+1)+" · Teamwork";task=game.job==="Holding"?"You push the ball":"Hold the switch";detail=game.job==="Holding"?"The switch is open. Fly slowly behind the ball.":"Your teammate will roll the ball. Stay over the paddle."
  }else if(sim.path>0){
    name="Flight path";task=pathHints[sim.path];detail="Finish under blue. Land on a cube."
  }else if(sim.armed){name="Quick start";task="Raise throttle";detail="Hold W to climb."}
  else if(game.timed&&!game.endgame){name="Alliance · +"+b.bonus+" bonus";detail="Use downwash to push balls. Flight path opens at 0:30."}
  txt("briefName",name);txt("task",task);txt("detail",detail);
+ if(!$("partner").hidden)crewHud();
+ $("crash").hidden=load||!sim.down&&!(ready&&sim.clock-sim.recoveredAt<5);
+ if(!$("crash").hidden)txt("crash",sim.stage==="falling"?"Hard hit · Falling":sim.down?"Flipped · Out for this round":"Upright · Press T to fly again");
  txt("supply","Load 1–2 · "+game.supply[0]+"    |    3–4 · "+game.supply[1]);
  $("count").hidden=game.state!=="countdown";txt("count",Math.ceil(game.countdown));
  const live=game.state==="live";
  for(const el of $("loads").children)el.disabled=!live||!game.supply[Number(el.dataset.do.slice(-1))>>1];
- for(const id of ["lift","change","compass"])$(id).disabled=!live;
+ for(const id of ["lift","change","compass"])$(id).disabled=!live||sim.down;
  if(!load){
    html("swap","To "+(seat?"red":"blue")+" <kbd>X</kbd>");
    const fly=sim.active,lock=sim.stage==="locked";
-   html("lift",I(lock?"power":fly?"land":"take")+(lock?"Power":fly?"Land":"Take off")+" <kbd>"+(lock?"P":fly?"L":"T")+"</kbd>");
+   html("lift",sim.down?(sim.stage==="falling"?"Falling":"Flipped"):I(lock?"power":fly?"land":"take")+(lock?"Power":fly?"Land":"Take off")+" <kbd>"+(lock?"P":fly?"L":"T")+"</kbd>");
    html("change",I("speed")+"S"+sim.speedLevel+" <kbd>M</kbd>");
    txt("compass",sim.headless?"Headless":"Standard");$("compass").classList.toggle("on",sim.headless)
  }
@@ -2968,6 +3337,9 @@ document.addEventListener("keydown",e=>{
  const k=e.code;
  if(e.target===slider&&k.startsWith("Arrow"))return;
  if(stickKeys.includes(k)){e.preventDefault();keys.add(k);return}
+ if(seat<2&&game.robot>=0&&/^Digit[0-4]$/.test(k)){
+   e.preventDefault();if(!e.repeat)act("goal-"+k.slice(-1));return
+ }
  const a=({KeyX:"swap",KeyN:"map",KeyH:"headless",Escape:"pause",Slash:"controls",Digit1:"load-0",Digit2:"load-1",Digit3:"load-2",Digit4:"load-3"})[k]||keymap[k];
  if(!a)return;
  e.preventDefault();if(!e.repeat)act(a)
@@ -2980,6 +3352,9 @@ window.addEventListener("resize",()=>{view.resize();changed=true;view.staticKey=
 dialog.oncancel=e=>{e.preventDefault();closeMenu()};
 document.addEventListener("fullscreenchange",()=>{$("fit").innerHTML=icon(document.fullscreenElement?"small":"full")});
 $("join").onsubmit=e=>{e.preventDefault();connect(false)};
+$("fill").onchange=()=>{if(room?.host){room.fill=$("fill").checked;room.sync()}};
+$("orders").innerHTML=["Auto",1,2,3,4].map((n,i)=>btn("goal-"+i,n)).join("");
+Array.from($("orders").children).forEach((b,i)=>b.title=i?"Prioritize goal "+i:"Balance goals (0)");
 $("loads").innerHTML=tracks.map((_,i)=>btn("load-"+i,String(i+1))).join("");
 Array.from($("loads").children).forEach((b,i)=>b.title="Place a ball on track "+(i+1));
 slider.oninput=()=>$("distance").querySelector("output").value=(slider.value/100).toFixed(2)+" ft";

@@ -29,13 +29,18 @@
   <section id="intro">
    <div class="tag"><i data-icon="flag"></i> Fast Track <span>•</span> Alliance mission</div>
    <h1>Teamwork</h1>
-   <p>Two drones. Four tracks. One shared score.<br>Fly from the pilot station or load balls for your crew.</p>
+   <p>Two drones. Four tracks. One shared score.</p>
+   <div id="lineup" role="group" aria-label="One Chromebook crew">
+    <button data-do="crew-2" aria-pressed="true">AI crew</button>
+    <button data-do="crew-1" aria-pressed="false">AI loaders</button>
+    <button data-do="crew-0" aria-pressed="false">Manual</button>
+   </div>
+   <div class="sub" id="lineupHint" aria-live="polite">You fly red. AI flies blue and loads both sides.</div>
    <div class="pair">
     <button class="primary" data-do="practice"><i data-icon="play"></i>Practice</button>
     <button data-do="timed"><i data-icon="clock"></i>90 s match</button>
    </div>
-   <div class="sub">One Chromebook · Switch pilots and load balls</div>
-   <div class="divider">Online room · 2–4 players</div>
+   <div class="divider">Online room · 2–4 players · Beta</div>
    <button id="host" data-do="host"><i data-icon="fleet"></i>Create room<i data-icon="next"></i></button>
    <form id="join"><input id="code" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" required maxlength="6" aria-label="Six-character room code" placeholder="Room code"><button type="submit">Join room</button></form>
    <div class="sub" id="connection" role="status">Rooms use PeerJS to connect browsers. No sign-in.</div>
@@ -46,6 +51,7 @@
    <div class="pair"><strong id="digits"></strong><button data-do="copy">Copy link</button></div>
    <p id="lobbyHint"></p>
    <div id="seats"></div>
+   <label id="fillLabel"><input type="checkbox" id="fill" checked> Fill open seats with AI at launch</label>
    <button class="primary" id="ready" data-do="ready"></button>
    <button data-do="exit">Leave room</button>
   </section>
@@ -67,6 +73,13 @@
     <div id="supply"></div><div id="loads"></div>
     <label id="distance">Place <input type="range" aria-label="Placement along first green segment" min="10" max="290" step="5" value="265"> <output>2.65 ft</output></label>
   </div>
+  <div class="panel" id="partner" hidden>
+    <small id="crewName"></small>
+    <b id="job" role="status"></b>
+    <div id="orders" role="group" aria-label="AI goal priority"></div>
+    <div id="stocks"><span id="west"></span><span id="east"></span></div>
+  </div>
+  <div id="crash" role="status" hidden></div>
   <div id="bottom">
     <button id="swap" data-do="swap"></button><button class="primary" id="lift" data-do="lift"></button>
     <button id="change" data-do="speed" title="Cycle speed (M)"></button>

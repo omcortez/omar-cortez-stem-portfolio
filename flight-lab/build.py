@@ -22,6 +22,6 @@ html=read("layout.html").replace("/*STYLES*/",read("style.css")+"\n"+read("progr
 # classroom match. PeerJS is bundled locally and only loaded by room participants.
 team=dist/"teamwork"
 team.mkdir(exist_ok=True)
-teamcode=scripts("flight skills edu camera hall drone skills-view icons input team-core team-view team-room team-ui")
+teamcode=scripts("flight skills edu camera hall drone skills-view icons input team-core team-ai team-view team-room team-ui")
 teamhtml=read("teamwork.html").replace("/*STYLES*/",read("teamwork.css")).replace("/*CODE*/",teamcode)
 (team/"index.html").write_text(teamhtml,encoding="utf-8")

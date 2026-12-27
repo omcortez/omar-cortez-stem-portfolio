@@ -94,7 +94,7 @@ class TeamCamera extends Camera{
      this.box(b+.57,y,.03,.06,.38,.44,"#4a6376");
      this.box(b+.79,y,.01,.55,.075,.08,"#6791a4");
      const end=(s,k)=>[b+.61+s*cos(a)*.755,y+.35*k,.49+s*sin(a)*.746];
-     this.poly([end(-1,1),end(-1,-1),end(1,-1),end(1,1)],col,ice,1.1);
+     this.poly([end(-1,1),end(-1,-1),end(1,-1),end(1,1)],o>.7?"#11a895":col,ice,1.1);
      this.line(end(.34,1),end(.34,-1),o>.7?cyan:ice,2);
      this.disc(x,y,.045,.17,.17,o>.7?cyan:"#fcaf51")
    }else{
@@ -173,7 +173,7 @@ class TeamCamera extends Camera{
      this.sim=a;this.drone();
      if(!preview){
        if(t===a&&!load)this.pilotLocator(a.p,eduSize.width,dist);
-       if(a!==t||load)this.marker(a.id?"BLUE":"RED",x,y,z+Math.max(.42,.045*dist),a.id?"#72bbff":"#ff8c97")
+       if(a!==t||load)this.marker((a.id?"BLUE":"RED")+(a.bot?" AI":"")+(a.down?" · DOWN":""),x,y,z+Math.max(.42,.045*dist),a.down?"#ffd3a7":a.id?"#72bbff":"#ff8c97")
      }
    }
    if(!preview&&!load&&t.impact>0){c.strokeStyle="#ff725890";c.lineWidth=12;c.strokeRect(0,0,this.w,this.h)}
@@ -208,7 +208,9 @@ function drawRadar(canvas,s,seat,placement,free){
  for(const a of s.pilots){
    const {x,y,yaw}=a.p;
    if(a.id===seat)point(x,y,7.5,"#fff");
-   point(x,y,6,teamColors[a.id]);line(x,y,x+.86*sin(yaw),y+.86*cos(yaw),ice,2.2);
+   point(x,y,6,teamColors[a.id]);
+   if(a.down)text("×",x,y,ice,15);
+   else line(x,y,x+.86*sin(yaw),y+.86*cos(yaw),ice,2.2);
  }
  text("N ↑",-8.68,5,"#b6cbdd")
 }
