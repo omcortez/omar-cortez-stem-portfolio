@@ -103,7 +103,7 @@ dialog #usbStatus{font-size:13px;color:#ffca92}dialog select{margin:14px 0;width
 }
 @media(max-width:930px){
  #partner{bottom:72px}#crash{bottom:62px;max-width:37%}
- nav button span,.brand .wordmark,.caption{display:none}nav button{padding:0 7px}#bottom{bottom:16px}#compass{display:none}section{width:min(400px,96%)}#detail{display:none}#role{font-size:15px}#viewName{font-size:11px}#flightInfo{gap:6px}#board small{letter-spacing:0}#board{gap:8px}#board>div+div{padding-left:8px}#brief{width:154px}#task{font-size:13px}#loader{bottom:72px}#mapButton{bottom:72px}#mapButton.big{width:min(48vh,46vw)}#toast{bottom:55%}
+ nav button span,.brand .wordmark,.caption{display:none}nav button{padding:0 7px}#bottom{bottom:16px}section{width:min(400px,96%)}#detail{display:none}#role{font-size:15px}#viewName{font-size:11px}#flightInfo{gap:6px}#board small{letter-spacing:0}#board{gap:8px}#board>div+div{padding-left:8px}#brief{width:154px}#task{font-size:13px}#loader{bottom:72px}#mapButton{bottom:72px}#mapButton.big{width:min(48vh,46vw)}#toast{bottom:55%}
 }
 @media(max-width:680px){
  #partner{width:188px;padding:8px}#orders button{font-size:12px;padding:0 3px}#stocks{font-size:10px}#crash{bottom:207px;min-width:205px}#job{font-size:13px}#lineup button{padding:0 3px;font-size:12px}
@@ -237,4 +237,78 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
  .touchPilot #loader,.touchPilot #partner{padding:4px 7px}
  .touchPilot #supply,.touchPilot #job{margin-bottom:3px}
  .touchPilot #distance,.touchPilot #stocks{margin-top:1px}
+}
+
+/* Keep the field and both sticks usable while pilots prepare. */
+#bottom .modeFlag{font-size:11px;line-height:17px;background:#2b4054;color:#e0eafa;border-radius:6px;padding:1px 6px;letter-spacing:.2px}
+#bottom [aria-pressed=true]{background:#0b383e;color:#87ffe9;border-color:#4de6ce}
+#bottom [aria-pressed=true] .modeFlag{color:#062b2b;background:var(--a)}
+#bottom.preflight{
+ width:min(420px,calc(100% - var(--left) - var(--right)));
+ display:grid;grid-template-columns: .86fr 1fr 1.15fr;align-items:stretch;gap:8px;
+ border:var(--border);border-radius:17px;background:#071726f7;
+ padding:14px;box-shadow:0 8px 34px #0005;pointer-events:auto
+}
+#prepTitle,#waitForHost,#startTimer{grid-column:1/-1}
+#waitForHost,#startTimer{grid-row:3}
+#prepTitle{grid-row:1;display:flex;align-items:center;justify-content:space-between;padding:0 2px 3px;gap:6px}
+#prepTitle small{color:var(--a);display:flex;align-items:center;gap:6px;font-size:11px}
+#prepTitle svg{width:16px;height:16px}
+#prepHint,#waitForHost{font-weight:600;color:#c0d5e8;font-size:13px}
+#bottom.preflight button{padding:0 6px;gap:6px}
+#bottom.preflight #change,#bottom.preflight [aria-pressed]{
+ grid-row:2;flex-direction:column;min-height:61px;gap:4px;background-color:#162d42
+}
+#bottom.preflight [aria-pressed=true]{background-color:#0b383e}
+#bottom.preflight #change .modeFlag{color:#8fe4ff;background:#173e55}
+#bottom.preflight #swap{grid-row:3;grid-column:1}
+#bottom.preflight #swap kbd{display:none}
+#bottom.preflight.twoPilots #startTimer{grid-column:2/-1}
+#startTimer kbd{background:#06232d14;border-color:#06232d45}
+#waitForHost{min-height:40px;display:grid;place-items:center;color:#cde3f3;border:var(--border);border-radius:9px;background:#102438}
+#bottom.preflight #startTimer:hover{background:#8cfff0}
+@media(max-width:960px){
+ #bottom.preflight{width:min(355px,calc(100% - var(--left) - var(--right)));padding:10px;gap:6px}
+ #bottom.preflight button{font-size:13px}
+ #bottom.preflight #change,#bottom.preflight [aria-pressed]{min-height:54px;gap:2px}
+ #bottom.preflight #startTimer{font-size:15px}
+ #prepHint{font-size:12px}
+}
+@media(max-width:930px) and (min-height:490px){
+ body:not(.touchPilot) #bottom.preflight{bottom:calc(48% - 65px)}
+}
+@media(min-width:681px) and (max-width:840px) and (min-height:571px){
+ .touchPilot #bottom.preflight{width:clamp(306px,calc(100vw - 455px),355px)}
+ .touchPilot #bottom:not(.preflight) button{padding:0 8px;font-size:13px;gap:5px}
+}
+@media(max-width:680px) and (min-height:571px),(max-width:489px){
+ .touchPilot:has(#bottom.preflight){--base:calc(var(--foot) + 185px)}
+ .touchPilot #bottom.preflight{bottom:calc(var(--foot) + 8px)}
+}
+@media(max-height:570px) and (min-width:490px){
+ .touchPilot #bottom.preflight{width:min(356px,calc(100% - var(--pad)*2 - max(var(--left),var(--right))*2 - 18px))}
+ #bottom.preflight{padding:8px;gap:5px}
+ #bottom.preflight #change,#bottom.preflight [aria-pressed]{min-height:51px;gap:2px}
+ #bottom.preflight #startTimer,#bottom.preflight #swap{min-height:40px}
+}
+@media(max-width:380px),(max-height:370px),(max-width:560px) and (max-height:570px){
+ #bottom.preflight{padding:7px;gap:5px}
+ #bottom.preflight #change,#bottom.preflight [aria-pressed]{min-height:46px;gap:1px;font-size:12px}
+ #bottom.preflight #startTimer,#bottom.preflight #swap{min-height:38px}
+ #prepTitle{padding-bottom:0}
+ #prepTitle small,#prepHint{font-size:11px}
+ #bottom .modeFlag{font-size:10px;padding:0 4px}
+ #bottom:not(.preflight) #compass{flex-direction:column;gap:0}
+}
+@media(max-height:350px) and (min-width:490px){
+ #prepTitle{display:none}
+}
+@media(max-width:489px) and (max-height:600px){
+ .touchPilot:has(#bottom.preflight){--base:calc(var(--foot) + 161px)}
+}
+@media(max-width:780px),(max-height:350px){
+ .touchPilot #brief.armedHint{
+   display:block;position:absolute;left:50%;top:auto;right:auto;bottom:calc(65px + var(--foot));
+   transform:translateX(-50%);padding:6px 9px;white-space:nowrap;width:max-content;color:var(--a)
+ }
 }

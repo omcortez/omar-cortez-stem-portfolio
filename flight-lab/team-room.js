@@ -17,7 +17,7 @@ function restoreMatch(g,data){
  if(!Array.isArray(data)||data.length!==8)return false;
  const [state,time,countdown,supply,pilots,objects,balls,crew]=data;
  const matrix=(a,n,m)=>Array.isArray(a)&&a.length===n&&a.every(v=>Array.isArray(v)&&v.length===m&&v.every(x=>Number.isFinite(x)&&Math.abs(x)<1e6));
- if(!["lobby","countdown","live","end"].includes(state)||!matrix([[time,countdown]],1,2)||!matrix([supply],1,2)||
+ if(!["lobby","preflight","countdown","live","end"].includes(state)||!matrix([[time,countdown]],1,2)||!matrix([supply],1,2)||
     !matrix([crew],1,7)||!crew.every(Number.isInteger)||![-1,0,1].includes(crew[0])||crew[1]<0||crew[1]>3||crew[2]<0||crew[2]>4||crewJobs[crew[3]]===undefined||crew.slice(4).some(i=>i< -1||i>3)||
     !Array.isArray(pilots)||pilots.length!==2||!pilots.every(a=>Array.isArray(a)&&["lifting","landing","flying","locked","ready","falling","flipped"].includes(a[9])&&matrix([a.filter((_,k)=>k!==9)],1,18))||
     !matrix(objects,g.fixtures.length,2)||!Array.isArray(balls)||balls.length>40||!matrix(balls,balls.length,4)||!balls.every(b=>[0,1,2,3].includes(b[0])))return false;
@@ -41,7 +41,7 @@ function smoothMatch(g,dt){
      let diff=t.nextPose[k]-t.p[k];if(k==="yaw")diff=normalize(diff);
      t.p[k]+=diff*(1-Math.exp(-32*dt))
    }
-   if(t.active||t.armed)t.blades+=dt*68
+   if(t.active||t.armed)t.blades+=dt*(t.armed?26:68)
  }
 }
 function peerLibrary(){
@@ -126,7 +126,7 @@ class TeamRoom{
      }else if(kind==="ready"&&c){
        this.roles[k]=this.roles[k]===2?1:2;this.sync()
      }
-   }else if(this.game.state==="live"||this.game.state==="countdown"&&kind==="act"&&arg==="priority"){
+   }else if(this.game.state==="live"||this.game.preparing){
      if(kind==="axes"&&k<2){
        this.inputs[k]=cleanAxes(arg);this.timestamps[k]=performance.now()
      }else if(kind==="act"){
@@ -146,6 +146,11 @@ class TeamRoom{
      this.game.assign(robot,(this.roles[2]?0:1)|(this.roles[3]?0:2))
    }
    this.game.begin();this.publish();this.change()
+ }
+ startTimer(){
+   // Starting the clock is local to the host, never a pilot network command.
+   if(!this.host||this.closed||!this.game.startTimer())return false;
+   this.publish();this.change();return true
  }
  back(){
    if(!this.host)return;
@@ -173,14 +178,15 @@ class TeamRoom{
  }
  update(now,dt,stick){
    if(!this.online||this.closed)return;
+   const running=this.game.state==="live"||this.game.preparing;
    if(!this.host){
      smoothMatch(this.game,dt);
-     if(this.game.state==="live"&&this.seat<2&&now-this.last>38){this.request("axes",stick);this.last=now}
-     if(["live","countdown"].includes(this.game.state)&&now-this.updated>12000)this.fail("Lost contact with the host. Rejoin between matches.");
+     if(running&&this.seat<2&&now-this.last>38){this.request("axes",stick);this.last=now}
+     if(running&&now-this.updated>12000)this.fail("Lost contact with the host. Rejoin between matches.");
      return
    }
    if(this.seat<2){this.inputs[this.seat]=stick;this.timestamps[this.seat]=now}
    for(let i=0;i<2;i++)if(now-this.timestamps[i]>300)this.inputs[i]=zeroAxes;
-   if(now-this.last>55&&["live","countdown"].includes(this.game.state)){this.publish();this.last=now}
+   if(now-this.last>55&&running){this.publish();this.last=now}
  }
 }

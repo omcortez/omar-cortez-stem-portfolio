@@ -18,6 +18,7 @@ const teamField={w:10,d:northLine,h:10,indoor:true,blocks:[],gates:teamGates};
 const pathHints=["Green keyhole ↑","Yellow keyhole ↑","Blue arch ↓","Around red, then under ↑","Blue arch ↑","Path complete +10"];
 const teamRoute=[0,1,2,3,2],pathSigns=[1,1,-1,1,1];
 const pilotActs=["take","land","speed","arm","power","lock","headless"];
+const setupActs=["speed","arm","headless"];
 const trackXs=[-7.55,-4.05,.95,4.45];
 function makeTrack(i){
  const x=trackXs[i],pts=[[x,26],[x,23],[x,22],[x,21]];
@@ -63,6 +64,12 @@ class TeamPilot extends SkillsFlight{
    this.random=random;this.bot=false;this.crashes=0;this.fallTime=0;this.recoveredAt=-Infinity;
  }
  get down(){return this.stage==="falling"||this.stage==="flipped"}
+ prepare(dt,stick){
+   // Reuse the two-stick arming gesture without passing positive throttle to quickLift.
+   if(stick&&stick[1]<0)this.manualStart(dt,stick);
+   else this.inwardTime=0;
+   if(this.armed)this.blades+=dt*26
+ }
  // Only speed into an obstacle counts. Sliding along it at full speed is fine.
  rebound(nx,ny,nz,depth,blocked){
    const p=this.p,speed=-(nx*p.vx+ny*p.vy+nz*p.vz);
@@ -209,7 +216,15 @@ class TeamMatch{
  }
  get score(){return teamScore(this)}
  get endgame(){return !this.timed||this.elapsed>=60-1e-8}
- begin(){this.state=this.timed?"countdown":"live";this.countdown=this.timed?3:0}
+ begin(){
+   if(this.state==="lobby")this.state="preflight"
+ }
+ startTimer(){
+   if(this.state!=="preflight")return false;
+   this.state=this.timed?"countdown":"live";this.countdown=this.timed?3:0;
+   return true
+ }
+ get preparing(){return this.state==="preflight"||this.state==="countdown"}
  freeSpot(i,d){
    return Number.isInteger(i)&&i>=0&&i<4&&Number.isFinite(d)&&d>=.09&&d<=2.91&&this.supply[i>>1]>0&&
      !this.balls.some(b=>b.i===i&&!b.lost&&!b.goal&&Math.abs(b.d-d)<.2)&&
@@ -219,7 +234,7 @@ class TeamMatch{
    if(cmd==="priority"&&this.robot>=0&&seat===1-this.robot&&!this.done&&Number.isInteger(val)&&val>=0&&val<=4){
      this.priority=val;return true
    }
-   if(this.state!=="live")return false;
+   if(this.state!=="live"&&!(this.preparing&&setupActs.includes(cmd)))return false;
    if(seat===0||seat===1){
      if(seat===this.robot||this.pilots[seat].down||!pilotActs.includes(cmd))return false;
      this.pilots[seat].action(cmd);return true
@@ -234,7 +249,9 @@ class TeamMatch{
  }
  tick(dt,sticks){
    if(this.done||this.state==="lobby"||this.state==="paused")return;
-   if(this.state==="countdown"){
+   if(this.preparing){
+     for(let i=0;i<2;i++)if(i!==this.robot)this.pilots[i].prepare(dt,sticks[i]);
+     if(this.state==="preflight")return;
      this.countdown-=dt;if(this.countdown>1e-8)return;
      this.countdown=0;this.state="live";return
    }

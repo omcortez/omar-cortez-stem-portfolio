@@ -5,9 +5,44 @@ const api=eval(["flight","skills","team-core","team-ai","team-room"].map(name=>f
 const {TeamMatch,TeamRoom,TeamPilot,packMatch,restoreMatch,cleanAxes,teamGates,teamCubes,tracks,halfHeight,ballAt}=api;
 const step=(g,n,sticks=[])=>{for(let j=0;j<n;j++)g.tick(.01,sticks)};
 {
+ const g=new TeamMatch(true,()=>.82),[red,blue]=g.pilots;
+ assert.equal(g.startTimer(),false);g.assign(1,3);g.begin();
+ const initial=JSON.stringify([red.p,blue.p,g.balls,g.supply,g.fixtures,g.score]);
+ assert.equal(g.command(0,"headless"),true);assert.equal(g.command(0,"speed"),true);
+ assert.equal(g.command(0,"priority",4),true);
+ for(const cmd of ["arm","headless","speed"])assert.equal(g.command(1,cmd),false);
+ assert.equal(g.command(0,"take"),false);assert.equal(g.command(0,"quickLift"),false);
+ step(g,20,[[.7,-.7,-.7,-.7]]);assert.equal(red.armed,true);
+ assert.equal(g.command(0,"arm"),true);assert.equal(red.armed,false);
+ assert.equal(g.command(0,"arm"),true);
+ step(g,15000,[[.9,1,1,1]]);assert.equal(g.state,"preflight");assert.equal(g.elapsed,0);
+ assert.equal(red.armed,true);assert.equal(red.headless,true);assert.equal(red.speedLevel,3);
+ assert.ok(red.blades>0);assert.equal(g.job,"Launching");assert.equal(g.priority,4);
+ assert.equal(g.startTimer(),true);step(g,299,[[0,1,0,0]]);
+ assert.equal(g.startTimer(),false);assert.equal(g.state,"countdown");
+ assert.equal(JSON.stringify([red.p,blue.p,g.balls,g.supply,g.fixtures,g.score]),initial);
+ step(g,1);assert.equal(g.state,"live");assert.equal(g.elapsed,0);assert.ok(red.armed);
+ step(g,30,[[0,1,0,0]]);assert.equal(red.stage,"flying");assert.ok(red.p.z>halfHeight);
+ assert.ok(red.headless);assert.equal(red.speedLevel,3);assert.equal(g.startTimer(),false);
+ red.p.yaw=Math.PI/2;step(g,28,[[0,0,0,1]]);
+ assert.ok(red.p.vy>1&&Math.abs(red.p.vx)<.001);
+ assert.ok(g.command(0,"headless"));step(g,50,[[0,0,0,1]]);
+ assert.ok(red.p.vx>2);
+ console.log("PASS unlimited preflight, frozen match and AI, arm without lift, settings and headless direction")
+}
+{
+ const g=new TeamMatch();g.begin();step(g,6000);assert.equal(g.elapsed,0);
+ assert.equal(g.command(2,"load",[0,2.8]),false);assert.equal(g.command(2,"speed"),false);
+ assert.ok(g.command(0,"speed"));assert.ok(g.command(1,"arm"));assert.ok(g.command(1,"headless"));
+ assert.equal(g.pilots[0].armed,false);assert.equal(g.pilots[0].headless,false);
+ assert.equal(g.pilots[1].speedLevel,2);assert.ok(g.startTimer());assert.equal(g.state,"live");
+ step(g,100);assert.ok(Math.abs(g.elapsed-1)<.001);
+ console.log("PASS practice waits for explicit start, with independent pilot setup")
+}
+{
  const g=new TeamMatch(true);
  assert.deepEqual(g.supply,[18,18]);assert.equal(g.score.total,4);assert.equal(g.balls.length,4);
- assert.equal(g.command(0,"take"),false);g.begin();step(g,299);assert.equal(g.state,"countdown");
+ assert.equal(g.command(0,"take"),false);g.begin();g.startTimer();step(g,299);assert.equal(g.state,"countdown");
  assert.equal(g.command(2,"load",[1,1]),false);step(g,1);assert.equal(g.state,"live");
  assert.equal(g.command(0,"load",[1,1]),false);assert.equal(g.command(3,"take"),false);
  assert.equal(g.command(3,"load",[1,3.5]),false);assert.equal(g.command(3,"load",[1,2]),false);
@@ -23,7 +58,7 @@ const step=(g,n,sticks=[])=>{for(let j=0;j<n;j++)g.tick(.01,sticks)};
 }
 {
  const g=new TeamMatch(),a=g.pilots[0];
- g.begin();g.command(2,"load",[0,2.8]);a.stage="flying";
+ g.begin();g.startTimer();g.command(2,"load",[0,2.8]);a.stage="flying";
  const b=g.balls.at(-1);
  // Fly behind the ball. A closed low switch stops it before the scoring zone.
  Object.assign(a.p,{x:-7.55,y:23.8,z:2});
@@ -53,7 +88,7 @@ const step=(g,n,sticks=[])=>{for(let j=0;j<n;j++)g.tick(.01,sticks)};
  console.log("PASS ball motion, low and high switches, zones, goals, bonus, cube limits and network snapshots");
 }
 {
- const g=new TeamMatch(true);g.begin();step(g,300);
+ const g=new TeamMatch(true);g.begin();g.startTimer();step(g,300);
  const a=g.pilots[0];a.stage="flying";
  function pass(id,sign,off=0){
    const t=teamGates[id],left={x:t.x+off,y:t.y-sign*.4,z:t.arch?2:t.z};
@@ -75,7 +110,18 @@ const step=(g,n,sticks=[])=>{for(let j=0;j<n;j++)g.tick(.01,sticks)};
  const b=conn(),l=conn(),m=conn();r.accept(b);r.accept(l);r.accept(m);
  r.request("seat",2);assert.equal(r.seat,0);
  assert.equal(r.startable,false);[b,l,m].forEach(c=>r.handle(c,["ready"]));
- assert.equal(r.startable,true);r.start();step(r.game,300);
+ assert.equal(r.startable,true);r.start();assert.equal(r.game.state,"preflight");
+ r.handle(b,["act","headless"]);r.handle(b,["act","speed"]);r.handle(l,["act","arm"]);
+ r.handle(l,["act","load",[0,2.5]]);r.handle(b,["act","take"]);
+ r.handle(b,["axes",[1,-1,-1,-1]]);step(r.game,20,r.inputs);
+ r.handle(b,["act","start-timer"]);r.handle(l,["start-timer"]);step(r.game,500);
+ const guest=new TeamRoom(false,"ABC123",()=>{},()=>{},()=>{});
+ guest.receive(["state",packMatch(r.game)]);assert.equal(guest.game.state,"preflight");
+ assert.ok(guest.game.pilots[1].headless&&guest.game.pilots[1].armed);
+ assert.equal(guest.game.pilots[1].speedLevel,3);assert.equal(guest.game.pilots[0].armed,false);
+ assert.equal(guest.game.balls.length,4);assert.equal(guest.startTimer(),false);
+ assert.equal(r.startTimer(),true);assert.equal(r.startTimer(),false);step(r.game,300);
+ assert.equal(r.game.state,"live");assert.equal(r.game.elapsed,0);
  r.handle(b,["act","load",[0,2.5]]);r.handle(l,["act","take"]);assert.equal(r.game.balls.length,4);
  r.handle(l,["act","load",[0,2.5]]);assert.equal(r.game.balls.length,5);
  r.handle(b,["axes",[0,0,0,2]]);assert.equal(r.inputs[1][3],1);
@@ -84,7 +130,7 @@ const step=(g,n,sticks=[])=>{for(let j=0;j<n;j++)g.tick(.01,sticks)};
  r.back();assert.deepEqual(r.roles,[1,0,1,1]);console.log("PASS four seats, ready check, permissions, disconnect and rematch")
 }
 {
- const g=new TeamMatch();g.assign(-1,3);g.begin();
+ const g=new TeamMatch();g.assign(-1,3);g.begin();g.startTimer();
  const [red,blue]=g.pilots;red.stage=blue.stage="flying";
  Object.assign(red.p,{x:tracks[0].x,y:24.5,z:2.4});
  Object.assign(blue.p,{x:tracks[3].x,y:24.5,z:2.4});
@@ -96,7 +142,7 @@ const step=(g,n,sticks=[])=>{for(let j=0;j<n;j++)g.tick(.01,sticks)};
  console.log("PASS independent two-second feeds, no drops outside green or after supply runs out")
 }
 {
- const g=new TeamMatch(false,()=>.72);g.assign(1,3,4);g.begin();
+ const g=new TeamMatch(false,()=>.72);g.assign(1,3,4);g.begin();g.startTimer();
  const red=g.pilots[0];red.stage="flying";
  for(const f of g.fixtures.filter(f=>f.kind==="low")){
    Object.assign(red.p,{x:f.base,y:f.y+1.42,z:2.32});
@@ -116,7 +162,7 @@ const step=(g,n,sticks=[])=>{for(let j=0;j<n;j++)g.tick(.01,sticks)};
  for(const priority of [0,1,2,3,4]){
    const clean=priority%2===0;
    const rolls=[.1,clean?.49:.5];
-   const g=new TeamMatch(true,()=>rolls.shift()??.81);g.assign(1,3,priority);g.begin();
+   const g=new TeamMatch(true,()=>rolls.shift()??.81);g.assign(1,3,priority);g.begin();g.startTimer();
    step(g,6300);assert.equal(g.score.path,0);
    assert.ok(priority?g.score.goals[priority-1]>0:g.score.goals.every(n=>n>0));
    step(g,3000);assert.equal(g.score.path,clean?10:0);
@@ -124,7 +170,7 @@ const step=(g,n,sticks=[])=>{for(let j=0;j<n;j++)g.tick(.01,sticks)};
    const guest=new TeamMatch(true);assert.ok(restoreMatch(guest,packMatch(g)));
    assert.equal(guest.robot,1);assert.equal(guest.job,"Parked");assert.deepEqual(guest.score,g.score)
  }
- const g=new TeamMatch(true,()=>.099);g.assign(1,3);g.begin();step(g,2100);
+ const g=new TeamMatch(true,()=>.099);g.assign(1,3);g.begin();g.startTimer();step(g,2100);
  assert.equal(g.pilots[1].stage,"flipped");step(g,7200);assert.equal(g.pilots[1].crashes,1);
  assert.equal(g.score.landing,0);assert.equal(g.job,"Down");
  console.log("PASS four AI goals, Auto, route coin toss, cube, 10% cutoff, one fall per match")
@@ -132,7 +178,7 @@ const step=(g,n,sticks=[])=>{for(let j=0;j<n;j++)g.tick(.01,sticks)};
 {
  for(const roll of [.49,.5]){
    let choices=0;
-   const g=new TeamMatch(false,()=>{choices++;return roll}),a=g.pilots[0];g.begin();a.stage="flying";
+   const g=new TeamMatch(false,()=>{choices++;return roll}),a=g.pilots[0];g.begin();g.startTimer();a.stage="flying";
    const hit=(vx,vy)=>{Object.assign(a.p,{x:-.3,y:11.75,z:2.2,vx,vy});step(g,1,[[0,0,0,1]])};
    hit(3.7,1.6);assert.equal(a.stage,"flying");assert.equal(choices,0);
    a.contacts.length=0;hit(0,3.7);assert.equal(a.stage,"falling");
@@ -149,18 +195,19 @@ const step=(g,n,sticks=[])=>{for(let j=0;j<n;j++)g.tick(.01,sticks)};
 }
 {
  const g=new TeamMatch(false,()=>.62),a=g.pilots[0],f=g.fixtures[0];
- g.begin();a.stage="flying";Object.assign(a.p,{x:f.x,y:f.y-.58,z:.45,vy:3.6});
+ g.begin();g.startTimer();a.stage="flying";Object.assign(a.p,{x:f.x,y:f.y-.58,z:.45,vy:3.6});
  step(g,2,[[0,0,0,1]]);assert.equal(a.stage,"falling");step(g,85);
  assert.equal(a.stage,"ready");assert.equal(a.crashes,1);
  console.log("PASS low-altitude switch strike")
 }
 {
  const r=new TeamRoom(true,"",()=>{},()=>{},()=>{}),c={open:true,send(){}};
- r.accept(c);r.handle(c,["seat",2]);r.handle(c,["ready"]);r.start();step(r.game,301);
+ r.accept(c);r.handle(c,["seat",2]);r.handle(c,["ready"]);r.start();r.startTimer();step(r.game,301);
  assert.equal(r.game.robot,1);assert.equal(r.game.loaders,2);assert.ok(r.game.pilots[1].active);
  r.handle(c,["act","priority",1]);assert.equal(r.game.priority,0);
  r.request("act","priority",3);assert.equal(r.game.priority,3);
  r.back();r.fill=false;r.handle(c,["ready"]);r.start();step(r.game,350);
+ assert.equal(r.game.state,"preflight");assert.equal(r.game.elapsed,0);r.startTimer();step(r.game,350);
  assert.equal(r.game.robot,-1);assert.equal(r.game.loaders,0);assert.ok(!r.game.pilots[1].active);
  console.log("PASS mixed room seats, permissions and rematch without AI")
 }

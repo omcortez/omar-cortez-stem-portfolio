@@ -84,12 +84,16 @@
     <div class="stick" data-stick="0" role="group" aria-label="Left joystick, yaw and throttle"><em>Yaw / Throttle</em><div></div></div>
     <div class="stick" data-stick="2" role="group" aria-label="Right joystick, roll and pitch"><em>Roll / Pitch</em><div></div></div>
   </div>
-  <div id="bottom">
+  <div id="bottom" role="group" aria-label="Flight controls and timer">
+    <div id="prepTitle" hidden><small><i data-icon="clock"></i>Preflight</small><span id="prepHint"></span></div>
     <button id="swap" data-do="swap"></button><button class="primary" id="lift" data-do="lift"></button>
     <button id="change" data-do="speed" title="Cycle speed (M)"></button>
-    <button id="compass" data-do="headless" title="Toggle headless mode (H)"></button>
+    <button id="compass" data-do="headless" aria-pressed="false" title="Headless holds the takeoff direction while you turn (H)">Headless <span class="modeFlag">Off</span></button>
+    <button id="quick" data-do="arm" aria-pressed="false" title="Arm the motors, then raise throttle after the countdown (Q)" hidden>Quick Start <span class="modeFlag">Off</span></button>
+    <button class="primary" id="startTimer" data-do="start-timer" hidden><i data-icon="play"></i>Start timer<kbd>Enter</kbd></button>
+    <div id="waitForHost" role="status" hidden>Waiting for the host to start</div>
   </div>
-  <div id="count" hidden></div>
+  <div id="count" role="status" hidden></div>
  </div>
  <div id="toast" role="status"></div>
 </main>

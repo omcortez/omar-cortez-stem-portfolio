@@ -8,6 +8,12 @@ const btn=(action,label,cls="")=>'<button class="'+cls+'" data-do="'+action+'">'
 const row=(a,b)=>'<div class="split"><span>'+a+'</span><b>'+b+'</b></div>';
 const shortTime=n=>Math.floor(n/60)+":"+String(Math.floor(n%60)).padStart(2,"0");
 const roleColor=i=>i%2?"#83c2ff":"#ff8a98";
+// Teamwork has no payload. Bind these physical buttons only on this page.
+xboxActions[4]="headless";xboxActions[5]="start-timer";
+for(const mapping of eduActions){
+ if(mapping[1]==="cam")mapping[1]="headless";
+ if(mapping[1]==="drop")mapping[1]="start-timer"
+}
 function toast(msg){
  clearTimeout(toastTimer);txt("toast",msg);$("toast").classList.add("active");
  toastTimer=setTimeout(()=>$("toast").classList.remove("active"),2350)
@@ -37,18 +43,22 @@ function controlsPage(){
  const rows=touch?
    row("Climb / descend","Left stick ↕")+row("Turn","Left stick ↔")+
    row("Forward / backward","Right stick ↕")+row("Fly sideways","Right stick ↔")+
-   row("Take off / land","Center button")+row("Speed","Tap S1, S2 or S3")+
-   '<p>Drag both sticks at once. Release to center. For Quick Start, pull both sticks down and inward, then raise the left stick.</p>':
+   row("Take off / land","Center button")+row("Speed","Tap the speed button")+
+   '<p>Drag both sticks at once. Release to center. Tap Quick Start in preflight or pull both sticks down and inward. Raise the left stick once the timer starts.</p>':
    commands.slice(0,10).map(c=>row(c[0],c[i])).join("");
  showSheet("controls","Flight controls",'<select aria-label="Input device" id="device">'+names.map((n,j)=>'<option value="'+j+'" '+(j===device?"selected":"")+'>'+n+'</option>').join("")+'</select>'+
  (device===2?btn("edu",edu.port?"Disconnect controller":"Connect CoDrone EDU")+ '<p id="usbStatus"></p>':device===1?'<p>Press A to wake your gamepad. Left stick controls yaw and altitude. Right stick controls roll and pitch.</p>':"")+
- rows+row("Headless steering",touch?"Tap Standard":"H")+row("Expand map",touch?"Tap the map":"N")+row("Pick AI goal · Auto",touch?"Tap 1–4 or Auto":"1–4 · 0")+row("Manual loader · choose track",touch?"Tap 1–4":"1–4")+(!room?row("Switch human pilots",touch?"To red / To blue":"X")+row("Pause",touch?"Pause button":"Esc"):'<p>Online rounds continue while this panel is open.</p>'));
+ row("Start timer",room&&!room.host?"Host only":["Enter","RB","R1","Tap Start timer"][device])+
+ row("Headless steering",["H","LB","P","Tap Headless"][device])+rows+
+ row("Expand map",touch?"Tap the map":"N")+row("Pick AI goal · Auto",touch?"Tap 1–4 or Auto":"1–4 · 0")+row("Manual loader · choose track",touch?"Tap 1–4":"1–4")+(!room?row("Switch human pilots",touch?"To red / To blue":"X")+row("Pause",touch?"Pause button":"Esc"):'<p>Online rounds continue while this panel is open.</p>'));
  $("device").onchange=e=>{selectDevice(+e.target.value);controlsPage()};liveInput()
 }
 function liveInput(){if($("usbStatus"))txt("usbStatus",usbText)}
 function rules(){
  showSheet("rules","How to play",
  '<p>Work toward one score in 90 seconds. In practice the clock counts up and the flight path stays open.</p>'+
+ '<h3>Preflight</h3><p>Take as long as you need. Set speed with M and toggle Headless with H to keep forward aligned with the takeoff direction. Quick Start (Q) spins the motors on the ground. Select Start timer or press Enter when ready. In rooms, only the host starts the timer.</p>'+
+ '<p>Timed matches count down from three. Practice starts immediately when you start its timer. With Quick Start on, raise the left stick or hold W to launch once the clock runs.</p>'+
  '<h3>Pilots</h3><p>Tap Take off. On Touch, the left stick controls height and turning. The right stick moves you forward, backward and sideways. Tap the speed button to cycle speeds and the map to enlarge it.</p>'+
  '<p>On a keyboard, press T to lift off. Use the arrows to fly, W and S to climb or descend, and A and D to turn. Press M to change speed and N for the map.</p>'+
  '<p>Fly behind a gold ball at 1–2 ft to blow it down its track. Use a slow pass. Sideways downwash risks losing the ball. Hover over a low paddle to tip it up on tracks 1 and 3. Sweep away blue pillars on 2. Hover just above the two bags by the keyholes to release the blocks on 4.</p>'+
@@ -97,7 +107,6 @@ function pickCrew(mode){
 function localStart(timed,priority=0){
  game=new TeamMatch(timed);game.assign(lineup===2?1:-1,lineup?3:0,priority);
  game.begin();seat=0;sim=game.pilots[0];setField(true);
- if(!timed&&device!==3)toast(lineup===2?"1–4 assigns a goal to blue · 0 for Auto":"4 starting points from preloaded balls · N for map")
 }
 function offline(note=""){
  if(room)room.shutdown();room=null;seat=0;game=new TeamMatch();sim=game.pilots[0];
@@ -126,11 +135,11 @@ function roomChanged(){
  if(inField)setField(false);
  $("intro").hidden=true;$("roomPanel").hidden=false;
  txt("digits",room.code);txt("roomTitle",room.host?"Host · Share your room code":"Connected · Room code");
- txt("lobbyHint",room.host?"Choose a seat. Keep this tab open during the match.":"Choose a seat and mark ready. The host starts the match.");
+ txt("lobbyHint",room.host?"Open preflight once everyone is ready. Start the timer after pilots set their controls.":"Choose a seat and mark ready. Set up your controls in preflight before the host starts the timer.");
  $("fill").checked=room.fill;$("fill").disabled=!room.host;
  $("seats").innerHTML=roleNames.map((n,i)=>'<button class="'+(seat===i?"on":"")+'" data-do="seat-'+i+'" '+(room.roles[i]?"disabled":"")+'><span style="color:'+roleColor(i)+'">'+n+'</span><em>'+(seat===i?"You":room.roles[i]===2?"Ready":room.roles[i]?"Taken":room.fill?"Open · AI backup":"Open")+'</em></button>').join("");
  $("ready").disabled=room.host&&!room.startable;
- txt("ready",room.host?room.startable?"Start 90 s match":!room.clients.size?"Waiting for a classmate":!room.roles.slice(0,2).some(Boolean)?"Choose a pilot seat":"Waiting for ready":room.roles[seat]===2?"Ready ✓   ·   Undo":"Mark ready");
+ txt("ready",room.host?room.startable?"Open preflight":!room.clients.size?"Waiting for a classmate":!room.roles.slice(0,2).some(Boolean)?"Choose a pilot seat":"Waiting for ready":room.roles[seat]===2?"Ready ✓   ·   Undo":"Mark ready");
 }
 function dispatch(cmd,val){
  if(room){room.request("act",cmd,val);return}
@@ -182,6 +191,13 @@ function act(a){
  if(a==="pause")return room?toast("Online matches run for 90 seconds without pausing."):menu("pause");
  if(a==="reset"&&!room)return showSheet("reset","Restart round?","<p>Reset the score, balls, switches and both drones.</p>",btn("close","Cancel")+btn("retry","Restart","primary"));
  if(dialog.open)return;
+ if(a==="start-timer"){
+   if(room?room.startTimer():game.startTimer()){
+     lastFrame=performance.now();remainder=0;changed=true;
+     $("mapButton").classList.remove("big");hud()
+   }
+   return
+ }
  if(a==="map"){ $("mapButton").classList.toggle("big");return }
  if(a.startsWith("goal-")&&seat<2&&game.robot>=0){
    if(game.timed&&game.endgame||game.pilots[game.robot].down)return;
@@ -189,17 +205,20 @@ function act(a){
  }
  if(a.startsWith("load-"))return loadBall(+a.slice(-1));
  if(a==="swap"&&!room&&game.robot<0){
-   clearKeys();seat=1-seat;sim=game.pilots[seat];changed=true;hud();toast(roleNames[seat]+" · Pilot station");return
+   clearKeys();seat=1-seat;sim=game.pilots[seat];changed=true;hud();
+   if(game.state!=="preflight")toast(roleNames[seat]+" · Pilot station");
+   return
  }
- if(seat>=2||game.state!=="live")return;
+ if(seat>=2)return;
  if(a==="lift")a=sim.stage==="locked"?"power":sim.active?"land":"take";
  if(a==="powerSlow")a=sim.stage==="locked"?"power":"speed";
- if(pilotActs.includes(a))dispatch(a)
+ if(game.preparing&&!setupActs.includes(a))return;
+ if(pilotActs.includes(a)){dispatch(a);changed=true}
 }
 function crewHud(){
  const id=game.robot,bot=game.pilots[id],k=game.track+1;
  const closing=game.timed&&game.endgame;
- const jobs={Launching:game.state==="countdown"?"Ready for takeoff":"Taking off",Loading:"Loading track "+k,Rolling:"Rolling on track "+k,
+ const jobs={Launching:game.preparing?"Ready for takeoff":"Taking off",Loading:"Loading track "+k,Rolling:"Rolling on track "+k,
    Clearing:"Clearing track "+k,Covering:"Moving to switch "+k,Holding:"Holding switch "+k+" · Push",Helping:"Pushing "+k+" · Hold switch",
    Racing:"Flight path · "+(bot?.path||0)+"/5",Parking:"Landing on a cube",Parked:bot?.p.z>1?"Landed on cube":"Landed",Down:"Flipped · Out of play",Waiting:"Waiting for a switch"};
  txt("crewName",bot?(id?"Blue":"Red")+" AI"+(closing||bot.down?"":" · Goal priority"):"AI loaders");
@@ -213,21 +232,60 @@ function crewHud(){
    $(el).classList.toggle("live",active)
  }
 }
+function modeButton(id,on){
+ const button=$(id);
+ button.setAttribute("aria-pressed",String(on));
+ const label=on?"On":"Off";
+ if(button.lastElementChild.textContent!==label)button.lastElementChild.textContent=label
+}
+function flightControls(load,live,prep){
+ const host=!room||room.host,swap=!room&&game.robot<0;
+ const bottom=$("bottom");
+ bottom.classList.toggle("preflight",prep);
+ bottom.classList.toggle("twoPilots",swap);
+ bottom.hidden=load&&!prep;
+ $("prepTitle").hidden=!prep;
+ $("startTimer").hidden=!prep||!host;
+ $("waitForHost").hidden=!prep||host;
+ $("lift").hidden=load||prep;
+ $("quick").hidden=load||!prep;
+ $("change").hidden=$("compass").hidden=load;
+ if(prep){
+   txt("prepHint",!load&&sim.armed?(device===0?"Hold W at launch":"Left stick up at launch"):game.timed?"3 s countdown":"Untimed practice")
+ }
+ if(load)return;
+ $("lift").disabled=!live||sim.down;
+ $("change").disabled=$("compass").disabled=sim.down||game.done;
+ html("swap","To "+(seat?"red":"blue")+" <kbd>X</kbd>");
+ const fly=sim.active,lock=sim.stage==="locked";
+ html("lift",sim.down?(sim.stage==="falling"?"Falling":"Flipped"):I(lock?"power":fly?"land":"take")+(lock?"Power":fly?"Land":"Take off")+" <kbd>"+(lock?"P":fly?"L":"T")+"</kbd>");
+ html("change",prep?"Speed "+sim.speedLevel+'<span class="modeFlag">'+sim.percent+'%</span>':I("speed")+"S"+sim.speedLevel+" <kbd>M</kbd>");
+ $("change").setAttribute("aria-label","Speed "+sim.speedLevel+", "+sim.percent+" percent. Cycle speed");
+ modeButton("compass",sim.headless);
+ modeButton("quick",sim.armed)
+}
 function hud(){
  const b=game.score,p=sim.p,load=seat>=2;
+ const prep=game.state==="preflight",live=game.state==="live";
  txt("role",roleNames[seat]);$("role").style.color=roleColor(seat);
  txt("viewName",(load?"Observer":"Pilot")+" station"+(room?" · "+room.code:""));
  txt("alt",Math.max(0,p.z-halfHeight).toFixed(1)+" ft");txt("speed",hypot(p.vx,p.vy).toFixed(1)+" ft/s");txt("hits",sim.hits+" hits");
- txt("total",b.total+" pts");txt("timeLabel",game.timed?"Time left":"Practice");
+ txt("total",b.total+" pts");txt("timeLabel",prep?"Preflight":game.timed?"Time left":"Practice");
  txt("clock",shortTime(game.timed?Math.ceil(90-game.elapsed):game.elapsed));
  $("clock").style.color=game.timed&&game.endgame?"#ffbc67":"";
  html("goals",b.goals.map(n=>'<b class="'+(n?"filled":"")+'">'+n+'</b>').join(""));
  const ready=!sim.active&&!sim.armed;
  let name="Ball control",task="Fly behind the ball",detail="Aim down the track at 1–2 ft. Hover over switches to open them.";
- if(load){
+ if(prep){
+   name=load?"Loader station":"Pilot station";
+   task=load?"Choose a spot":sim.armed?"Motors ready":"Set your controls";
+   detail=load?"Use the slider to line up your first ball. Load when the clock starts.":sim.armed?"Raise throttle once the clock starts.":"Headless keeps forward aligned with your takeoff direction."
+ }else if(load){
    name="Ball placement";task="Load tracks 1–4";detail="Move the slider to an open spot. Each pair shares one supply."
  }else if(sim.down){
    name="Hard impact";task=sim.stage==="falling"?"Falling":"Drone flipped";detail=game.timed?"Your flight ends on a flip. The round continues.":"Restart the round for a new flight."
+ }else if(sim.armed){
+   name="Quick Start";task=live?(device===0?"Hold W to lift":"Left stick ↑"):"Motors ready";detail=live?"Raise throttle to climb off the mat.":"Wait for the countdown to finish."
  }else if(ready&&(!sim.started&&!(game.timed&&game.endgame)||sim.crashes&&sim.clock-sim.recoveredAt<6)){
    name="Pilot station";task=device===3?"Tap Take off":sim.crashes?"Relaunch with T":"Take off with T";
    detail=device===3?"Left stick for height and turns. Right stick to move.":game.robot>=0?"Use arrows to fly and W/S for height. 1–4 assigns your teammate a goal.":"Use arrows to fly. W and S change altitude."+(room?"":" X switches pilots.")
@@ -239,25 +297,18 @@ function hud(){
    name="Track "+(game.track+1)+" · Teamwork";task=game.job==="Holding"?"You push the ball":"Hold the switch";detail=game.job==="Holding"?"The switch is open. Fly slowly behind the ball.":"Your teammate will roll the ball. Stay over the paddle."
  }else if(sim.path>0){
    name="Flight path";task=pathHints[sim.path];detail="Finish under blue. Land on a cube."
- }else if(sim.armed){name="Quick start";task="Raise throttle";detail=device===3?"Push the left stick up.":"Hold W to climb."}
+ }
  else if(game.timed&&!game.endgame){name="Alliance · +"+b.bonus+" bonus";detail="Use downwash to push balls. Flight path opens at 0:30."}
  txt("briefName",name);txt("task",task);txt("detail",detail);
+ $("brief").classList.toggle("armedHint",!load&&live&&sim.armed);
  if(!$("partner").hidden)crewHud();
  $("crash").hidden=load||!sim.down&&!(ready&&sim.clock-sim.recoveredAt<5);
  if(!$("crash").hidden)txt("crash",sim.stage==="falling"?"Hard hit · Falling":sim.down?"Flipped · Out for this round":device===3?"Upright · Tap Take off":"Upright · Press T to fly again");
  txt("supply","Load 1–2 · "+game.supply[0]+"    |    3–4 · "+game.supply[1]);
  $("count").hidden=game.state!=="countdown";txt("count",Math.ceil(game.countdown));
- const live=game.state==="live";
- if(!live||sim.down)for(const center of centerSticks)center();
+ if(game.done||sim.down)for(const center of centerSticks)center();
  for(const el of $("loads").children)el.disabled=!live||!game.supply[Number(el.dataset.do.slice(-1))>>1];
- for(const id of ["lift","change","compass"])$(id).disabled=!live||sim.down;
- if(!load){
-   html("swap","To "+(seat?"red":"blue")+" <kbd>X</kbd>");
-   const fly=sim.active,lock=sim.stage==="locked";
-   html("lift",sim.down?(sim.stage==="falling"?"Falling":"Flipped"):I(lock?"power":fly?"land":"take")+(lock?"Power":fly?"Land":"Take off")+" <kbd>"+(lock?"P":fly?"L":"T")+"</kbd>");
-   html("change",I("speed")+"S"+sim.speedLevel+" <kbd>M</kbd>");
-   txt("compass",sim.headless?"Headless":"Standard");$("compass").classList.toggle("on",sim.headless)
- }
+ flightControls(load,live,prep);
  if(game.timed&&game.endgame&&!announced){announced=true;toast("Final 30 seconds · Flight path open")}
  view.placement=+slider.value/100;
  view.free=tracks.map((_,i)=>game.freeSpot(i,view.placement));
@@ -275,7 +326,7 @@ function frame(now){
    if(room)room.update(now,Math.min(elapsed,.1),sticks);
    if(!localPause&&(!room||room.host)&&!game.done){
      const before=game.state,input=room?room.inputs:seat===0?[sticks,zeroAxes]:[zeroAxes,sticks];
-     remainder+=Math.min(elapsed,game.timed?94:.15);
+     remainder+=Math.min(elapsed,game.timed&&game.state!=="preflight"?94:.15);
      while(remainder>=.01&&!game.done){game.tick(.01,input);remainder-=.01}
      if(before!==game.state){changed=true;room?.publish();if(game.done)endScreen()}
    }
@@ -293,6 +344,9 @@ document.addEventListener("click",e=>{
 document.addEventListener("keydown",e=>{
  if(e.ctrlKey||e.altKey||e.metaKey||!inField||dialog.open)return;
  const k=e.code;
+ if((k==="Enter"||k==="NumpadEnter")&&game.state==="preflight"&&!e.target.closest("button,input,select,a")){
+   e.preventDefault();if(!e.repeat)act("start-timer");return
+ }
  if(e.target===slider&&k.startsWith("Arrow"))return;
  if(stickKeys.includes(k)){e.preventDefault();keys.add(k);return}
  if(seat<2&&game.robot>=0&&/^Digit[0-4]$/.test(k)){
@@ -317,7 +371,7 @@ $("loads").innerHTML=tracks.map((_,i)=>btn("load-"+i,String(i+1))).join("");
 Array.from($("loads").children).forEach((b,i)=>b.title="Place a ball on track "+(i+1));
 slider.oninput=()=>$("distance").querySelector("output").value=(slider.value/100).toFixed(2)+" ft";
 slider.addEventListener("pointerup",()=>slider.blur());
-bindTouchSticks(()=>device===3&&inField&&seat<2&&game.state==="live"&&!sim.down&&!dialog.open&&!document.hidden);
+bindTouchSticks(()=>device===3&&inField&&seat<2&&(game.state==="live"||game.preparing)&&!sim.down&&!dialog.open&&!document.hidden);
 selectDevice(device);
 if(roomCodeOK(location.hash.slice(1))){$("code").value=location.hash.slice(1);$("code").focus()}
 requestAnimationFrame(frame);
