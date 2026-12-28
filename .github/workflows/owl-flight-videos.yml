@@ -9,27 +9,45 @@ on:
       - 'dist/video-planner/**'
   workflow_dispatch:
     inputs:
-      episode:
-        description: Choose a reviewed template, custom script, or narrator previews
+      mode:
+        description: Preview narration first, then render using the approved audio
         type: choice
-        options: [custom, all, 01-first-flight, 02-distance, 03-yaw, 04-fast-track-25, 05-adc-promo, voice-preview]
+        options: [preview, render]
+        default: preview
+      episode:
+        description: Choose a lesson, custom script, promo or voice audition
+        type: choice
+        options: [custom, 01-first-flight, 02-distance, 03-yaw, 04-fast-track-25, 05-adc-promo, voice-preview]
         default: custom
       script_json:
-        description: For custom, paste the one-line JSON from Video Planner
+        description: For custom, paste exactly the same approved JSON in both runs
         type: string
         required: false
-      script_approved:
-        description: I have reviewed and approved the exact script and flight code
+      voice:
+        description: Gemini expressive voices (free-tier key) or offline Kokoro
+        type: choice
+        options: [gemini_zephyr, gemini_puck, gemini_kore, af_heart, am_michael, am_fenrir]
+        default: gemini_zephyr
+      free_tier_confirmed:
+        description: My Gemini API key belongs to a free-tier project with no paid billing
         type: boolean
         default: false
-      voice:
-        description: Neural narrator (American English)
-        type: choice
-        options: [am_michael, am_fenrir, af_heart]
-        default: af_heart
+      script_approved:
+        description: I reviewed the exact script and any flight code (required for render)
+        type: boolean
+        default: false
+      audio_approved:
+        description: I listened to and approve the exact narration preview (required for render)
+        type: boolean
+        default: false
+      audio_preview_run_id:
+        description: Render only, numeric run ID of the approved preview
+        type: string
+        required: false
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
   group: flight-video-studio
@@ -40,20 +58,31 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
-      - name: Require final script approval
-        if: github.event_name == 'workflow_dispatch' && inputs.episode != 'voice-preview'
+      - name: Check review and free-tier settings
+        if: github.event_name == 'workflow_dispatch'
         env:
-          APPROVED: ${{ inputs.script_approved }}
+          MODE: ${{ inputs.mode }}
           EPISODE: ${{ inputs.episode }}
+          VOICE: ${{ inputs.voice }}
+          FREE: ${{ inputs.free_tier_confirmed }}
+          SCRIPT_OK: ${{ inputs.script_approved }}
+          AUDIO_OK: ${{ inputs.audio_approved }}
+          PREVIEW_ID: ${{ inputs.audio_preview_run_id }}
           OWL_CUSTOM_EPISODE: ${{ inputs.script_json }}
         run: |
-          if [ "$APPROVED" != "true" ]; then
-            echo "::error::Review the exact narration and flight code, then check script_approved."
+          if [ "$EPISODE" = "custom" ] && [ -z "$OWL_CUSTOM_EPISODE" ]; then
+            echo "::error::Paste the exact script JSON from Video Planner."
             exit 1
           fi
-          if [ "$EPISODE" = "custom" ] && [ -z "$OWL_CUSTOM_EPISODE" ]; then
-            echo "::error::Paste the approved one-line script JSON from Video Planner."
+          if [ "$MODE" = "preview" ] && [[ "$VOICE" == gemini_* ]] && [ "$FREE" != "true" ]; then
+            echo "::error::Confirm your Google AI Studio key belongs to a free-tier project without paid billing."
             exit 1
+          fi
+          if [ "$MODE" = "render" ]; then
+            if [ "$EPISODE" = "voice-preview" ] || [ "$SCRIPT_OK" != "true" ] || [ "$AUDIO_OK" != "true" ] || ! [[ "$PREVIEW_ID" =~ ^[0-9]+$ ]]; then
+              echo "::error::Listen to the exact episode preview, approve both script and audio, then enter the numeric preview run ID."
+              exit 1
+            fi
           fi
       - uses: actions/checkout@v6
       - uses: actions/setup-python@v6
@@ -61,30 +90,16 @@ jobs:
           python-version: '3.12'
           cache: pip
           cache-dependency-path: youtube-studio/requirements.txt
-      - name: Select approved render target
-        id: target
-        env:
-          EVENT: ${{ github.event_name }}
-          REQUESTED: ${{ inputs.episode }}
-          NARRATOR: ${{ inputs.voice }}
-        run: |
-          if [ "$EVENT" = workflow_dispatch ]; then
-            echo "render=true" >> "$GITHUB_OUTPUT"
-            echo "episode=$REQUESTED" >> "$GITHUB_OUTPUT"
-            echo "voice=$NARRATOR" >> "$GITHUB_OUTPUT"
-          else
-            echo "render=false" >> "$GITHUB_OUTPUT"
-            echo "episode=all" >> "$GITHUB_OUTPUT"
-          fi
       - name: Install video tools
         run: |
           sudo apt-get update
           sudo apt-get install -y ffmpeg espeak-ng fonts-dejavu-core
           python -m pip install -r youtube-studio/requirements.txt
-      - name: Test narration input types
-        run: python youtube-studio/test_narration.py
+      - name: Test narration and action-first opening
+        run: |
+          python youtube-studio/test_narration.py
+          python youtube-studio/test_voice_review.py
       - name: Validate script and layout
-        if: github.event_name == 'push' || inputs.episode != 'voice-preview'
         env:
           EPISODE: ${{ inputs.episode || 'all' }}
           OWL_CUSTOM_EPISODE: ${{ inputs.script_json }}
@@ -93,31 +108,54 @@ jobs:
           node youtube-studio/test_fast_track.js
           python youtube-studio/render.py --episode "$EPISODE" --validate-only
           python youtube-studio/render.py --episode 05-adc-promo --validate-only
-      - name: Install recording browser
-        if: steps.target.outputs.render == 'true' && steps.target.outputs.episode != 'voice-preview'
-        run: python -m playwright install --with-deps chromium
-      - name: Cache neural narrator assets
-        if: steps.target.outputs.render == 'true'
+      - name: Cache offline Kokoro model
+        if: github.event_name == 'workflow_dispatch' && inputs.mode == 'preview' && !startsWith(inputs.voice, 'gemini_')
         uses: actions/cache@v5
         with:
           path: youtube-studio/.voice-models
           key: kokoro-full-v1.0-voices-v1.1-release-beb0d184
-      - name: Prepare neural voice models
-        if: steps.target.outputs.render == 'true'
-        run: python youtube-studio/narration.py
-      - name: Record and produce approved videos
-        if: steps.target.outputs.render == 'true'
+      - name: Generate narration for review only
+        if: github.event_name == 'workflow_dispatch' && inputs.mode == 'preview'
         env:
-          EPISODE: ${{ steps.target.outputs.episode }}
-          NARRATOR: ${{ steps.target.outputs.voice }}
+          EPISODE: ${{ inputs.episode }}
+          NARRATOR: ${{ inputs.voice }}
           OWL_CUSTOM_EPISODE: ${{ inputs.script_json }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_FREE_TIER_CONFIRMED: ${{ inputs.free_tier_confirmed }}
           ONNX_PROVIDER: CPUExecutionProvider
-        run: python youtube-studio/render.py --episode "$EPISODE" --approved --voice "$NARRATOR" --site dist/flight-lab --output youtube-studio/output
+        run: python youtube-studio/render.py --episode "$EPISODE" --voice "$NARRATOR" --preview-audio --output youtube-studio/preview
+      - name: Upload narration preview
+        if: github.event_name == 'workflow_dispatch' && inputs.mode == 'preview'
+        uses: actions/upload-artifact@v6
+        with:
+          name: owl-flight-lab-narration-preview
+          path: youtube-studio/preview/
+          if-no-files-found: error
+          retention-days: 14
+      - name: Download exact approved narration from preview
+        if: github.event_name == 'workflow_dispatch' && inputs.mode == 'render'
+        uses: actions/download-artifact@v7
+        with:
+          name: owl-flight-lab-narration-preview
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          run-id: ${{ inputs.audio_preview_run_id }}
+          path: youtube-studio/reviewed-audio/
+      - name: Install recording browser
+        if: github.event_name == 'workflow_dispatch' && inputs.mode == 'render'
+        run: python -m playwright install --with-deps chromium
+      - name: Record and produce approved video
+        if: github.event_name == 'workflow_dispatch' && inputs.mode == 'render'
+        env:
+          EPISODE: ${{ inputs.episode }}
+          NARRATOR: ${{ inputs.voice }}
+          OWL_CUSTOM_EPISODE: ${{ inputs.script_json }}
+        run: python youtube-studio/render.py --episode "$EPISODE" --approved --audio-approved --approved-audio-dir youtube-studio/reviewed-audio --voice "$NARRATOR" --site dist/flight-lab --output youtube-studio/output
       - name: Save upload-ready video package
-        if: always() && steps.target.outputs.render == 'true'
+        if: github.event_name == 'workflow_dispatch' && inputs.mode == 'render'
         uses: actions/upload-artifact@v6
         with:
           name: owl-flight-lab-youtube
           path: youtube-studio/output/
-          if-no-files-found: warn
+          if-no-files-found: error
           retention-days: 14

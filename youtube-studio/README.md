@@ -2,7 +2,7 @@
 
 Turn the real bundled simulator into upload-ready YouTube Shorts. It records a fresh
 browser session and runs the actual Python program. It does not connect to a real
-aircraft, YouTube, a paid AI service or anyone's student account.
+aircraft, YouTube, or anyone's student account. Gemini narration is optional and must use a free-tier project.
 
 ## Lesson library
 
@@ -22,10 +22,7 @@ Each completed episode includes:
 - approved-script.json — the exact episode script used to produce the video.
 
 The generator refuses to package a flight that errors, collides, or fails to finish
-landed. Watch each finished clip before publishing. Narration is generated offline
-by the Kokoro-82M neural speech model (Apache-2.0), using full-precision release assets
-verified by SHA256. No paid API or music is used. The first run downloads the model
-and voices. There is no fallback to the old robotic speech engine.
+landed. Watch each finished clip before publishing. Narration uses the selected expressive free-tier Gemini voice or the offline Kokoro-82M voice. The offline model assets are verified by SHA256. No paid fallback or music is used.
 
 ## Plan and approve a video
 
@@ -36,19 +33,12 @@ Open the [Owl Flight Lab Video Planner](https://omcortez.github.io/omar-cortez-s
 3. Review the storyboard, exact spoken words and full flight commands in the editor. The duration is an estimate, not a rendered audio preview.
 4. Save the draft or download its JSON if you want to review it later. Drafts are local to your browser, not synced to other devices.
 5. Check the approval box. Editing the draft clears approval. Copy the approved script JSON.
-6. Open the GitHub renderer from the planner. Select **Run workflow** on the main branch, choose **custom**, paste the copied JSON into **script_json**, choose a narrator, check **script_approved**, then run.
-7. When the run succeeds, download **owl-flight-lab-youtube** under Artifacts. Review each finished MP4, captions, cover and upload text before uploading manually.
+6. In Video Studio select **preview**, your episode or **custom** with the exact JSON, and the desired voice.
+7. Listen to the narration artifact, then render using the same script, voice, preview run ID and both approval boxes.
+8. Download **owl-flight-lab-youtube**, review the MP4 and captions, and upload manually.
 
-For an existing built-in episode, choose its ID (or **all**) after reviewing the
-corresponding scripts in episodes.json, then check **script_approved**.
-For narration-only samples, choose **voice-preview**; no video or approval is needed.
-The available voices are **am_michael** (male), **am_fenrir** (male), or **af_heart** (female).
-
-A push to main validates the scripts and layout but does not render new videos.
-Every production run requires a manual approval. No YouTube API credentials or paid
-narration API are needed. GitHub hosted runner availability and applicable usage
-limits depend on your account. The repository and action logs are public; don't
-include private student information in scripts.
+Pushes only validate the scripts and layout. Review the public repository and
+workflow artifact privacy implications before including personal information.
 
 ## Create your dedicated channel
 
@@ -77,14 +67,16 @@ python3 -m venv .venv
 source .venv/bin/activate
 pip install -r youtube-studio/requirements.txt
 python -m playwright install --with-deps chromium
-python youtube-studio/render.py --episode all --approved --voice am_michael --site dist/flight-lab
+python youtube-studio/render.py --episode 01-first-flight --voice af_heart --preview-audio --output youtube-studio/preview
+# Listen to preview/01-first-flight/preview.wav before the next command.
+python youtube-studio/render.py --episode 01-first-flight --voice af_heart --approved --audio-approved --approved-audio-dir youtube-studio/preview --site dist/flight-lab
 ```
 
-To hear voice previews locally, run `python youtube-studio/render.py --episode voice-preview`.
+To hear voice previews locally, run `python youtube-studio/render.py --episode voice-preview --voice af_heart --preview-audio --output youtube-studio/preview`.
 
 Use a new output location for repeated runs (e.g.
 `--output youtube-studio/output-round2`). Set an episode ID
-instead of all to generate one video. The browser records a locally served copy
+to generate one video. The browser records a locally served copy
 of the committed site, so student accounts and external URLs are not needed.
 
 ## Add new topics
@@ -94,7 +86,9 @@ For local runs, download the approved JSON and use:
 
 ```bash
 python youtube-studio/render.py --episode custom --script-file my-topic-approved.json --validate-only
-python youtube-studio/render.py --episode custom --script-file my-topic-approved.json --approved
+python youtube-studio/render.py --episode custom --script-file my-topic-approved.json --voice af_heart --preview-audio --output youtube-studio/preview
+# Listen to the preview first.
+python youtube-studio/render.py --episode custom --script-file my-topic-approved.json --voice af_heart --approved --audio-approved --approved-audio-dir youtube-studio/preview
 ```
 
 Custom scripts use the four programming-practice fields or the fixed Fast Track 25-point route, up to 35 lines of
@@ -117,3 +111,33 @@ Fast Track tasks or alternate score goals.
 To add permanent starter templates, append a reviewed lesson to episodes.json
 with a unique ID, a supported map hash, the commands and all narration fields.
 Keep the planner templates in sync if adding new built-in episodes.
+
+
+## Expressive narration and action-first videos
+
+The default narrator is Gemini 3.8 Flash TTS using Zephyr (bright). Puck (upbeat)
+and Kore (firm) are also available. Use a Google AI Studio free-tier project
+without paid billing. In the repository, open **Settings → Secrets and variables
+→ Actions → New repository secret**, name it `GEMINI_API_KEY`, and paste the key
+there. Never enter a key in the script, planner, workflow input, or source code.
+Google's free-tier limits and eligibility apply. Preview stops on a quota error;
+it does not retry, enable billing, or switch to a paid service. Offline Kokoro
+voices remain available without a key.
+
+1. In Video Studio choose mode **preview**, one episode (or custom + exact
+   script JSON), and your voice. Confirm free-tier status for Gemini. Run.
+2. Download `owl-flight-lab-narration-preview` and listen to `preview.wav` inside
+   the selected episode folder. For a generic audition select `voice-preview`.
+   For the final video, preview the exact episode, not the generic audition.
+3. Copy the numeric run ID from the Actions run URL. Run the studio again in
+   **render** mode using the same episode, voice and JSON. Supply the preview run
+   ID and check the script and audio approval boxes.
+4. Download the finished video artifact. The renderer verifies the script,
+   voice, delivery directions and each speech file's checksum. It reuses the
+   exact reviewed WAV files, so no second speech request is made. Preview
+   artifacts remain available for 14 days.
+
+The first 3.2 seconds of each video display a genuine live flight recording from
+its own simulator capture, before revealing the instructional layout. The audio
+continues through the visual cut. Subsequent explanatory stills and flight clips
+retain the existing lesson order. The cover remains a separate still image.

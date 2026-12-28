@@ -18,7 +18,7 @@ from urllib.parse import urlencode
 
 from PIL import Image, ImageDraw, ImageFont
 from playwright.sync_api import sync_playwright
-from narration import Narrator, VOICES, DEFAULT_VOICE, PREVIEW
+from voice_review import VOICES, DEFAULT_VOICE, PREVIEW_TEXT, ReviewedNarrator, create_bundle
 from episode_validation import parse_custom, validate_episode
 
 HERE = Path(__file__).resolve().parent
@@ -26,6 +26,8 @@ PUBLIC_SITE = "https://omcortez.github.io/omar-cortez-stem-portfolio/flight-lab/
 W, H, FPS = 1080, 1920, 30
 VIEWPORT = {"width": 1280, "height": 720}
 PANEL = (48, 382, 984, 670)
+OPEN_PANEL = (24, 380, 1032, 1160)
+OPEN_SECONDS = 3.2
 BG, CARD, TEAL, WHITE, MUTED = "#0a1420", "#142639", "#42f2da", "#f0f7fe", "#b6cdde"
 FONT_DIR = Path("/usr/share/fonts/truetype/dejavu")
 
@@ -183,7 +185,7 @@ def capture(url, episode, temp):
                 context.close()
             raw = Path(video.path())
             length = duration(raw)
-            start = max(0, length - elapsed - 1.5)
+            start = max(0, length - elapsed)
             clip = temp / "flight.mp4"
             # Even dimensions are required by yuv420p.
             crop = [int(box[k]) // 2 * 2 for k in ("width", "height", "x", "y")]
@@ -337,6 +339,53 @@ def scenes_for(episode, temp, clip):
     ]
 
 
+def opening_frame(title, path):
+    """Action-first hook: title, enlarged genuine footage and a small brand line."""
+    image=Image.new("RGB",(W,H),BG)
+    draw=ImageDraw.Draw(image)
+    draw.text((48,55),"OWL FLIGHT LAB",font=font(38,True),fill=TEAL)
+    size=76
+    while len(lines(draw,title,font(size,True),984))* (size+8)>236 and size>44:
+        size-=2
+    wrapped(draw,(48,134),title,font(size,True),984,WHITE,size+8)
+    x,y,w,h=OPEN_PANEL
+    draw.rectangle((x,y,x+w,y+h),fill="#050d15")
+    draw.text((48,1605),"REAL SIMULATOR FOOTAGE",font=font(32,True),fill=TEAL)
+    draw.text((48,1704),"Practice at Owl Flight Lab",font=font(48,True),fill=WHITE)
+    image.save(path)
+
+
+def action_opening(background, opening_bg, audio, output, seconds, clip):
+    """Play genuine flight from frame zero, then reveal the instructional still.
+    The audio is continuous; only the visual composition changes at OPEN_SECONDS.
+    """
+    if not clip or duration(clip)<1.0:
+        raise ValueError("A real moving flight recording is required for the opening.")
+    x,y,w,h=OPEN_PANEL
+    show=min(OPEN_SECONDS,seconds)
+    # Skip a fraction of a second of recording lead-in without skipping the takeoff.
+    offset=min(.65,max(0,duration(clip)-show))
+    # With portrait output, fit the entire live simulator stage without cropping the flight path.
+    filters=(f"[2:v]scale={w}:{h}:force_original_aspect_ratio=decrease:force_divisible_by=2,"
+             f"pad={w}:{h}:(ow-iw)/2:(oh-ih)/2:color=0x050d15,setsar=1,fps={FPS},"
+             f"tpad=stop_mode=clone:stop_duration={show:.3f}[footage];"
+             f"[1:v][footage]overlay={x}:{y}[action];"
+             f"[0:v][action]overlay=0:0:enable='lt(t,{show:.3f})'[v]")
+    ffmpeg("-loop","1","-framerate",str(FPS),"-i",background,
+           "-loop","1","-framerate",str(FPS),"-i",opening_bg,
+           "-ss",f"{offset:.3f}","-i",clip,"-i",audio,
+           "-filter_complex",filters,"-map","[v]","-map","3:a","-af","apad",
+           "-t",f"{seconds:.3f}","-r",str(FPS),"-c:v","libx264","-threads","2",
+           "-preset","fast","-crf","21","-pix_fmt","yuv420p","-c:a","aac",
+           "-ar","48000","-ac","2","-b:a","128k",output)
+
+
+def narration_scenes(episode):
+    items=scenes_for(episode,Path("."),[None,None] if episode["hash"]=="#skills-auto" else None)
+    return [(narration,"hook" if i==0 else "closing" if i==len(items)-1 else "explain")
+            for i,(_,narration,shot,footage,options) in enumerate(items)]
+
+
 def segment(background, audio, output, seconds, clip=None):
     inputs = ["-loop", "1", "-framerate", str(FPS), "-i", background]
     if clip:
@@ -376,7 +425,12 @@ def compose(episode, clip, temp, output, narrator):
             ffmpeg("-f","lavfi","-i","anullsrc=r=48000:cl=mono","-t","0.5",voice)
             audio_seconds = 0
         seconds = max(audio_seconds + 0.6, duration(footage) if footage else 3.0)
-        segment(bg, voice, part, seconds, footage)
+        if index==0:
+            opening=temp/"action-open.png"
+            opening_frame(episode["hook"],opening)
+            action_opening(bg,opening,voice,part,seconds,clip[0] if isinstance(clip,list) else clip)
+        else:
+            segment(bg, voice, part, seconds, footage)
         parts.append(part)
         # Break long narration into readable timed phrases with proportional timing.
         words = narration.split()
@@ -390,6 +444,8 @@ def compose(episode, clip, temp, output, narrator):
     playlist.write_text("".join("file '" + f.name + "'\n" for f in parts), encoding="utf-8")
     output.mkdir(parents=True, exist_ok=True)
     ffmpeg("-f", "concat", "-safe", "0", "-i", playlist, "-c", "copy", "-movflags", "+faststart", output / "short.mp4")
+    narrator.finish()
+    (output / "narration-approval.json").write_text(json.dumps({"voice":narrator.voice,"preview_signature":narrator.signature},indent=2))
     (output / "captions.srt").write_text("\n".join(subtitles), encoding="utf-8")
     shutil.copyfile(temp / "scene-0.png", output / "cover.png")
     if episode["hash"] == "#skills-auto":
@@ -422,6 +478,9 @@ def main():
     parser.add_argument("--approved", action="store_true", help="Confirm the exact script has been reviewed.")
     parser.add_argument("--validate-only", action="store_true", help="Check the selected script and frame layout without rendering.")
     parser.add_argument("--voice", choices=VOICES, default=DEFAULT_VOICE)
+    parser.add_argument("--preview-audio", action="store_true", help="Generate reviewable narration only.")
+    parser.add_argument("--approved-audio-dir", type=Path, help="Directory of the reviewed preview artifact.")
+    parser.add_argument("--audio-approved", action="store_true", help="Confirm the exact generated narration was reviewed.")
     parser.add_argument("--site", type=Path, default=HERE.parent / "dist" / "flight-lab")
     parser.add_argument("--output", type=Path, default=HERE / "output")
     args = parser.parse_args()
@@ -430,13 +489,12 @@ def main():
         promo.run(args)
         return
     if args.episode == "voice-preview":
-        destination = args.output.resolve() / "voice-preview"
-        destination.mkdir(parents=True, exist_ok=True)
-        narrator = Narrator(args.voice)
-        for voice in VOICES:
-            print("Rendering narration preview:", voice, flush=True)
-            narrator.speak(PREVIEW, destination / (voice + ".wav"), voice=voice)
-        (destination / "preview-script.txt").write_text(PREVIEW + "\n", encoding="utf-8")
+        if args.validate_only:
+            return
+        if not args.preview_audio:
+            parser.error("Choose preview mode to audition a voice.")
+        create_bundle({"id":"voice-preview","title":"Narrator audition"},[(PREVIEW_TEXT,"hook")],
+                      args.voice,args.output.resolve()/"voice-preview")
         return
     try:
         if args.episode == "custom":
@@ -456,12 +514,18 @@ def main():
         parser.error(str(exc))
     if args.validate_only:
         return
-    if not args.approved:
-        parser.error("Review the script first, then check script_approved in GitHub or use --approved locally.")
+    if len(selected)!=1:
+        parser.error("Select one episode for narration review or video rendering.")
+    if args.preview_audio:
+        episode=selected[0]
+        create_bundle(episode,narration_scenes(episode),args.voice,args.output.resolve()/episode["id"])
+        return
+    if not (args.approved and args.audio_approved and args.approved_audio_dir):
+        parser.error("Approve both the script and the narration preview. Provide the exact reviewed audio bundle.")
     site = args.site.resolve()
     if not (site / "index.html").exists() or not (site / "lab-worker.js").exists():
         parser.error("Point --site at the built flight-lab folder with index.html and lab-worker.js")
-    narrator = Narrator(args.voice)
+    narrator = ReviewedNarrator(selected[0],narration_scenes(selected[0]),args.voice,args.approved_audio_dir / selected[0]["id"])
     server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(QuietHandler, directory=str(site)))
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()

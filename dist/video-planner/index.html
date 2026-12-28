@@ -12,7 +12,7 @@
 <body>
 <header><div><div class="brand"><span class="brand-mark" aria-hidden="true">O</span>Owl Flight Lab <span style="color:var(--muted);font-weight:400">/ Video Planner</span></div><nav class="nav"><a href="../flight-lab/" target="_blank" rel="noopener">Flight Lab</a><a href="https://github.com/omcortez/omar-cortez-stem-portfolio/actions/workflows/owl-flight-videos.yml" target="_blank" rel="noopener">GitHub renderer</a></nav></div></header>
 <main>
-<div class="heading"><div><h1>Plan your next video</h1><p class="lead">Create or import a Short, review the narration and flight code, then approve the exact script before rendering.</p></div><span id="stateBadge" class="pill" role="status">Draft · not approved</span></div>
+<div class="heading"><div><h1>Plan your next video</h1><p class="lead">Create a Short, review the script, listen to the exact narration, then approve the video render.</p></div><span id="stateBadge" class="pill" role="status">Draft · not approved</span></div>
 <div class="layout">
 <div>
 <section class="card">
@@ -62,9 +62,9 @@
 <div id="copyFallback" class="hidden"><label class="mini-heading" for="payload">Copy this JSON manually</label><textarea class="control" id="payload" rows="4" readonly></textarea></div>
 <p id="copyStatus" class="status" role="status"></p>
 <hr class="divider">
-<h3>Generate in GitHub</h3><ol class="review-list"><li>Open the renderer and select <b>Run workflow</b>.</li><li>Choose <b>custom</b> and paste the JSON into <b>script_json</b>.</li><li>Select a narrator and check <b>script_approved</b>.</li><li>Run, then download the finished video package.</li></ol>
+<h3>Preview, approve, render</h3><ol class="review-list"><li>Open the renderer and select <b>Run workflow</b>. Choose <b>preview</b>, <b>custom</b>, and paste your approved JSON.</li><li>Choose an expressive Gemini voice (Zephyr, Puck or Kore), or an offline Kokoro voice. For Gemini, add a free-tier Google AI Studio API key as a GitHub Actions secret named <b>GEMINI_API_KEY</b> and confirm no paid billing.</li><li>Download the narration preview artifact, listen to <b>preview.wav</b>, and note its numeric run ID from the Actions URL.</li><li>Run again in <b>render</b> mode. Use the same JSON and voice, enter the preview run ID, and check both approval boxes.</li><li>Download your finished action-first video package. The render reuses the approved audio without a new speech request.</li></ol>
 <a class="button full" href="https://github.com/omcortez/omar-cortez-stem-portfolio/actions/workflows/owl-flight-videos.yml" target="_blank" rel="noopener">Open GitHub renderer</a>
-<p class="notice">Drafts are stored locally in this browser. GitHub is a separate signed-in step; the planner does not upload or publish anything. The repository and its workflow logs are public, so keep scripts free of personal data.</p>
+<p class="notice">Drafts stay in this browser. The planner never receives API keys. Store only a free-tier key in GitHub Actions Secrets. The repository and workflow artifacts are public, so keep scripts free of personal data. Nothing publishes automatically.</p>
 </div>
 </section>
 </aside>
@@ -109,7 +109,7 @@ function refresh(save=false){
  $("previewPractice").textContent=e.practice?"Practice: "+e.practice:"";$("reviewIntro").textContent=e.intro||"No opening yet.";$("reviewMain").textContent=e.narration||"No explanation yet.";$("reviewOutro").textContent=e.outro||"No closing yet.";
  const ready=!errors.length;const approved=ready&&approvedSnapshot===JSON.stringify(e)&&$("approve").checked;
  $("approve").disabled=!ready;$("copyApproved").disabled=!approved;$("exportApproved").disabled=!approved;
- $("stateBadge").textContent=approved?"Approved · ready to render":"Draft · not approved";$("stateBadge").classList.toggle("approved",approved);
+ $("stateBadge").textContent=approved?"Script approved · preview next":"Draft · not approved";$("stateBadge").classList.toggle("approved",approved);
  report("validateStatus",errors.length?errors.join(" "):approved?"Approved. Copy the exact script below.":"Draft complete. Review the script before approving.",!!errors.length);
  if(save)persist()
 }
