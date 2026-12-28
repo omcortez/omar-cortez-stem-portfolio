@@ -64,7 +64,6 @@ jobs:
       - name: Select approved render target
         id: target
         env:
-          APPROVED_FAST_TRACK_PUSH: ${{ github.event_name == 'push' && github.event.head_commit.message == 'Produce approved Fast Track 25-point lesson' }}
           EVENT: ${{ github.event_name }}
           REQUESTED: ${{ inputs.episode }}
           NARRATOR: ${{ inputs.voice }}
@@ -73,17 +72,6 @@ jobs:
             echo "render=true" >> "$GITHUB_OUTPUT"
             echo "episode=$REQUESTED" >> "$GITHUB_OUTPUT"
             echo "voice=$NARRATOR" >> "$GITHUB_OUTPUT"
-          elif [ "$APPROVED_FAST_TRACK_PUSH" = true ]; then
-            python - <<'PYAPPROVAL'
-          import hashlib, json
-          from pathlib import Path
-          episode = next(e for e in json.loads(Path("youtube-studio/episodes.json").read_text()) if e["id"] == "04-fast-track-25")
-          digest = hashlib.sha256(json.dumps(episode, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode()).hexdigest()
-          assert digest == "424c7593f4c260e2b026693bde63977f72c18099cc8e8dc31414aa45d0f91f3e", "The approved script changed; review it before rendering."
-          PYAPPROVAL
-            echo "render=true" >> "$GITHUB_OUTPUT"
-            echo "episode=04-fast-track-25" >> "$GITHUB_OUTPUT"
-            echo "voice=am_michael" >> "$GITHUB_OUTPUT"
           else
             echo "render=false" >> "$GITHUB_OUTPUT"
             echo "episode=all" >> "$GITHUB_OUTPUT"
