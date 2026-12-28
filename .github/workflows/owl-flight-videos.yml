@@ -65,6 +65,7 @@ jobs:
         id: target
         env:
           EVENT: ${{ github.event_name }}
+          PUSH_MESSAGE: ${{ github.event.head_commit.message }}
           REQUESTED: ${{ inputs.episode }}
           NARRATOR: ${{ inputs.voice }}
         run: |
@@ -72,6 +73,10 @@ jobs:
             echo "render=true" >> "$GITHUB_OUTPUT"
             echo "episode=$REQUESTED" >> "$GITHUB_OUTPUT"
             echo "voice=$NARRATOR" >> "$GITHUB_OUTPUT"
+          elif [ "$PUSH_MESSAGE" = "Render approved ADC promo once (AF Heart)" ]; then
+            echo "render=true" >> "$GITHUB_OUTPUT"
+            echo "episode=05-adc-promo" >> "$GITHUB_OUTPUT"
+            echo "voice=af_heart" >> "$GITHUB_OUTPUT"
           else
             echo "render=false" >> "$GITHUB_OUTPUT"
             echo "episode=all" >> "$GITHUB_OUTPUT"
@@ -117,7 +122,7 @@ jobs:
         if: always() && steps.target.outputs.render == 'true'
         uses: actions/upload-artifact@v6
         with:
-          name: owl-flight-lab-youtube
+          name: owl-flight-lab-adc-promo-af-heart
           path: youtube-studio/output/
           if-no-files-found: warn
           retention-days: 14
