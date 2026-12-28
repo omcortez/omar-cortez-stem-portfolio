@@ -4,11 +4,12 @@ Turn the real bundled simulator into upload-ready YouTube Shorts. It records a f
 browser session and runs the actual Python program. It does not connect to a real
 aircraft, YouTube, a paid AI service or anyone's student account.
 
-## First batch
+## Lesson library
 
 - Take off, hover and land
 - Move 1 meter forward and backward
 - Turn right and left 90 degrees
+- Fast Track autonomous: two red/blue arch runs, 25 points total
 
 Each completed episode includes:
 
@@ -30,7 +31,7 @@ and voices. There is no fallback to the old robotic speech engine.
 
 Open the [Owl Flight Lab Video Planner](https://omcortez.github.io/omar-cortez-stem-portfolio/video-planner/).
 
-1. Start a new draft, choose one of the three existing templates, or import episode JSON from ChatGPT. Use the built-in **Copy ChatGPT prompt** button to request a compatible script.
+1. Start a new draft, choose one of the four existing templates, or import episode JSON from ChatGPT. Use the built-in **Copy ChatGPT prompt** button to request a compatible script.
 2. Edit the title, headline, narration, Python commands, practice task and YouTube description. Select a practice field.
 3. Review the storyboard, exact spoken words and full flight commands in the editor. The duration is an estimate, not a rendered audio preview.
 4. Save the draft or download its JSON if you want to review it later. Drafts are local to your browser, not synced to other devices.
@@ -96,7 +97,7 @@ python youtube-studio/render.py --episode custom --script-file my-topic-approved
 python youtube-studio/render.py --episode custom --script-file my-topic-approved.json --approved
 ```
 
-Custom scripts use the four programming-practice fields, up to 35 lines of
+Custom scripts use the four programming-practice fields or the fixed Fast Track 25-point route, up to 35 lines of
 Python flight commands, and up to 140 spoken words. Include takeoff and landing;
 the renderer adds the standard import, drone setup, pairing and close. Use
 supported simulator methods, variables, conditional statements and bounded
@@ -105,6 +106,13 @@ main.py. Imports, while loops and arbitrary Python are intentionally excluded.
 A flight that errors, collides, or fails to finish landed is rejected.
 Check hardware claims against the CoDrone EDU documentation. The planner's
 storyboard is not a simulator run; GitHub checks the exact layout and flight.
+
+The **Fast Track 25-point route** uses the timed solo autonomous field, a legal
+north-facing start (2.50 ft east, 0.40 ft north), and two runs of the same code.
+It validates 15 then 25 cumulative points, both arches twice, one scoring takeoff,
+zero collisions, and a completed landing after each run. The output adds
+starting-position.png and scorecard.png. This profile is not designed for arbitrary
+Fast Track tasks or alternate score goals.
 
 To add permanent starter templates, append a reviewed lesson to episodes.json
 with a unique ID, a supported map hash, the commands and all narration fields.

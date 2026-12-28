@@ -82,7 +82,7 @@ def source(episode):
         *episode["commands"], "drone.close()"]) + "\n"
 
 
-def frame(episode, scene, path, screenshot=None):
+def frame(episode, scene, path, screenshot=None, *, label_override=None, prompt_override=None, lesson_override=None):
     image = Image.new("RGB", (W, H), BG)
     draw = ImageDraw.Draw(image)
     draw.rounded_rectangle((48, 64, 100, 116), 12, fill=TEAL)
@@ -101,10 +101,11 @@ def frame(episode, scene, path, screenshot=None):
     draw = ImageDraw.Draw(image)
     draw.rounded_rectangle((66, 395, 350, 441), 11, fill=BG)
     draw.text((81, 401), "SIMULATOR FOOTAGE", font=font(22, True), fill=TEAL)
-    lesson_font = next((font(n, True) for n in range(37, 29, -1) if draw.textlength(episode["lesson"], font=font(n, True)) <= 984), None)
+    lesson_text = lesson_override or episode["lesson"]
+    lesson_font = next((font(n, True) for n in range(37, 29, -1) if draw.textlength(lesson_text, font=font(n, True)) <= 984), None)
     if lesson_font is None:
         raise ValueError("Lesson takeaway is too wide for the Short.")
-    draw.text((48, 1083), episode["lesson"], font=lesson_font, fill=WHITE)
+    draw.text((48, 1083), lesson_text, font=lesson_font, fill=WHITE)
     draw.rounded_rectangle((48, 1152, 1032, 1574), 22, fill=CARD, outline="#274457", width=2)
     code_lines = source(episode).splitlines()
     excerpt = len(code_lines) > 10 or any(draw.textlength(line, font=font(34, mono=True)) > 900 for line in code_lines)
@@ -117,8 +118,8 @@ def frame(episode, scene, path, screenshot=None):
             line = line[:max(1, int(900 / draw.textlength("M", font=f)) - 1)] + "…"
         color = TEAL if line.lstrip().startswith("drone.") and line not in ("drone.pair()", "drone.close()") else WHITE
         draw.text((78, 1220 + i*33), line, font=f, fill=color)
-    label = {"intro": "YOUR MISSION", "demo": "WATCH THE FLIGHT", "outro": "YOUR TURN"}[scene]
-    prompt = {"intro": episode["intro"], "demo": episode["lesson"], "outro": episode["practice"]}[scene]
+    label = label_override or {"intro": "YOUR MISSION", "demo": "WATCH THE FLIGHT", "outro": "YOUR TURN"}[scene]
+    prompt = prompt_override or {"intro": episode["intro"], "demo": episode["lesson"], "outro": episode["practice"]}[scene]
     draw.text((48, 1602), label, font=font(31, True), fill=TEAL)
     bottom = wrapped(draw, (48, 1650), prompt, font(42, True), 984, WHITE, 52)
     if bottom > 1810:
@@ -194,6 +195,148 @@ def capture(url, episode, temp):
             browser.close()
 
 
+# This lesson uses one official-format timed match, not two new matches.
+# The slightly inset right-side position preserves the approved 4 s / 2 s
+# program and keeps all four prop guards within the legal starting strip.
+FAST_START = {"east_ft": 2.50, "north_ft": 0.40, "heading_deg": 0}
+
+def capture_fast_track(url, episode, temp):
+    snapshots, spans = [], []
+    with sync_playwright() as p:
+        browser = p.chromium.launch(headless=True, args=["--disable-dev-shm-usage"])
+        try:
+            context = browser.new_context(viewport=VIEWPORT, device_scale_factor=1,
+                record_video_dir=str(temp / "raw"), record_video_size=VIEWPORT,
+                reduced_motion="reduce")
+            try:
+                page = context.new_page()
+                video = page.video
+                page.goto(url + episode["hash"], wait_until="load", timeout=60000)
+                page.wait_for_function("typeof replaceSource === 'function' && programMode && sim.autonomous && sim.limit === 180")
+                page.locator("#runCode").wait_for(state="visible")
+                page.locator("#audioToggle").click()
+                expected_code = source(episode)
+                def place(shot):
+                    page.locator("#placeDrone").click()
+                    page.locator("#placeX").fill(str(FAST_START["east_ft"]))
+                    page.locator("#placeY").fill(str(FAST_START["north_ft"]))
+                    page.locator('[data-do="face-0"]').click()
+                    if not page.evaluate("legalStrip(placementPoint()) && clearPlacement(placementPoint())"):
+                        raise RuntimeError("The requested start is not a clear legal position.")
+                    if shot:
+                        page.locator("#dialog").screenshot(path=str(shot), animations="disabled")
+                    page.locator("#confirmSpot").click()
+                    placed = page.evaluate("({east:sim.p.x-SX,north:sim.p.y-SY,heading:degree(sim.p.yaw),legal:legalStrip(sim.p)})")
+                    if not placed["legal"] or abs(placed["east"]-FAST_START["east_ft"]) > .001 or abs(placed["north"]-FAST_START["north_ft"]) > .001 or placed["heading"] != 0:
+                        raise RuntimeError(f"Unexpected launch position: {placed}")
+                    return placed
+
+                place(temp / "setup.png")
+                page.evaluate("(code) => replaceSource(code)", expected_code)
+                page.evaluate("chooseView(3)")  # Wide follow camera for the full route.
+                page.wait_for_timeout(300)
+                stage = page.locator("#stage")
+                box = stage.bounding_box()
+                if not box or box["width"] < 250 or box["height"] < 200:
+                    raise RuntimeError("Simulator viewport is not usable")
+                for attempt, expected in enumerate((15,25), 1):
+                    if attempt == 2:
+                        place(temp / "reset.png")
+                        if page.evaluate("sim.score") != 15:
+                            raise RuntimeError("Reset did not preserve the first run's points.")
+                    if page.evaluate("sourceText()") != expected_code:
+                        raise RuntimeError("Simulator code changed before a run.")
+                    page.locator("#runCode").click()
+                    page.wait_for_function("""() => {
+                        const s=document.querySelector('#runStatus');
+                        return s.textContent.startsWith('Running') || s.classList.contains('problem');
+                    }""", timeout=90000)
+                    run_start = time.monotonic() - .20
+                    if page.locator("#runStatus").evaluate("(e) => e.classList.contains('problem')"):
+                        raise RuntimeError(page.locator("#runLog").inner_text())
+                    page.wait_for_function("""() => {
+                        const s=document.querySelector('#runStatus');
+                        return /^(Finished|Lesson complete|Time expired|Stopped)/.test(s.textContent) || s.classList.contains('problem');
+                    }""", timeout=90000)
+                    status = page.locator("#runStatus").inner_text()
+                    log = page.locator("#runLog").inner_text()
+                    state = page.evaluate("""() => ({
+                        score:sim.score, counts:{...sim.counts}, lifted:sim.lifted, hits:sim.hits,
+                        stage:sim.stage, launches:sim.launches, landings:sim.landings,
+                        eligible:sim.eligible, resets:sim.resets, landing:sim.landing,
+                        clock:sim.time
+                    })""")
+                    expected_counts = {"red":attempt,"blue":attempt}
+                    valid_counts = all(n == expected_counts.get(k,0) for k,n in state["counts"].items())
+                    if (not status.startswith("Finished") or state["score"] != expected or not valid_counts
+                            or not state["eligible"] or not state["lifted"] or state["hits"] != 0
+                            or state["stage"] != "ready" or not state["launches"] or not state["landings"]
+                            or state["landing"] != 0):
+                        raise RuntimeError(f"Run {attempt} failed validation: {state}; {status}; {log}")
+                    page.wait_for_timeout(950)
+                    spans.append((run_start, time.monotonic()))
+                    snapshots.append({"run":attempt,"status":status,"flight":state,"console":log})
+                    stage.screenshot(path=str(temp / f"run{attempt}.png"), animations="disabled")
+                    print(f"Run {attempt}: {state['score']} points, {state['hits']} hits", flush=True)
+                page.locator("#endAuto").click()
+                page.locator('[data-do="acceptAuto"]').click()
+                page.wait_for_function("sim.done && sim.score === 25")
+                page.locator("#dialog").screenshot(path=str(temp / "scorecard.png"), animations="disabled")
+                capture_end = time.monotonic()
+            finally:
+                context.close()
+            raw=Path(video.path())
+            length=duration(raw)
+            crop=[int(box[k])//2*2 for k in ("width","height","x","y")]
+            clips=[]
+            for n,(start,end) in enumerate(spans,1):
+                clip=temp/f"flight{n}.mp4"
+                offset=max(0,length-(capture_end-start))
+                seconds=min(length-offset,end-start)
+                if seconds < 6:
+                    raise RuntimeError("Flight recording is unexpectedly short.")
+                ffmpeg("-ss",f"{offset:.3f}","-i",raw,"-an","-t",f"{seconds:.3f}",
+                       "-vf","crop="+":".join(map(str,crop)),"-c:v","libx264","-pix_fmt","yuv420p","-preset","fast",clip)
+                clips.append(clip)
+            return clips, {"start":FAST_START,"runs":snapshots,"score":25,"hits":0,"mode":"one timed autonomous match"}
+        finally:
+            browser.close()
+
+
+def fast_track_narration(episode):
+    # The approved episode's cue points synchronize the exact narration to the
+    # map, each run, and the final scorecard. Other reviewed scripts may use
+    # different wording; group complete sentences without changing any words.
+    text=episode["narration"]
+    a=text.find("Take off,")
+    b=text.find("Reset your drone",a+1)
+    if 0<a<b:
+        return [episode["intro"]+" "+text[:a].strip(),text[a:b].strip(),text[b:].strip(),episode["outro"]]
+    sentences=re.split(r"(?<=[.!?])\s+",text)
+    if len(sentences)<3:
+        return [episode["intro"],text,"",episode["outro"]]
+    a=max(1,len(sentences)//3);b=max(a+1,2*len(sentences)//3)
+    return [episode["intro"]+" "+" ".join(sentences[:a])," ".join(sentences[a:b])," ".join(sentences[b:]),episode["outro"]]
+
+
+def scenes_for(episode, temp, clip):
+    if episode["hash"] != "#skills-auto":
+        return [("intro",episode["intro"],temp/"before.png",None,{}),
+                ("demo",episode["narration"],temp/"before.png",clip,{}),
+                ("outro",episode["outro"],temp/"after.png",None,{})]
+    n=fast_track_narration(episode)
+    return [
+        ("intro",n[0],temp/"setup.png",None,dict(label_override="START ON THE RIGHT",
+            prompt_override="2.50 ft east, 0.40 ft north. Face north (000°).",lesson_override="Set your starting position")),
+        ("demo",n[1],temp/"run1.png",clip[0],dict(label_override="RUN 1 · TAKEOFF + BOTH ARCHES",
+            prompt_override="5 + 5 + 5 = 15 points",lesson_override="First run: 15 points")),
+        ("demo",n[2],temp/"run2.png",clip[1],dict(label_override="RUN 2 · RESET AND REPEAT",
+            prompt_override="Both arches again: +10 points",lesson_override="Same code. Same starting position.")),
+        ("outro",n[3],temp/"scorecard.png",None,dict(label_override="25 POINTS · ZERO COLLISIONS",
+            prompt_override=episode["practice"],lesson_override="15 + 10 = 25 points")),
+    ]
+
+
 def segment(background, audio, output, seconds, clip=None):
     inputs = ["-loop", "1", "-framerate", str(FPS), "-i", background]
     if clip:
@@ -223,17 +366,17 @@ def compose(episode, clip, temp, output, narrator):
     parts = []
     subtitles = []
     t = 0.0
-    for scene, narration, shot in [
-        ("intro", episode["intro"], temp / "before.png"),
-        ("demo", episode["narration"], temp / "before.png"),
-        ("outro", episode["outro"], temp / "after.png")
-    ]:
-        bg, voice, part = (temp / f"{scene}.{ext}" for ext in ("png", "wav", "mp4"))
-        frame(episode, scene, bg, shot)
-        narrator.speak(narration, voice)
-        audio_seconds = duration(voice)
-        seconds = max(audio_seconds + 0.6, duration(clip) if scene == "demo" else 3.0)
-        segment(bg, voice, part, seconds, clip if scene == "demo" else None)
+    for index, (scene, narration, shot, footage, frame_options) in enumerate(scenes_for(episode,temp,clip)):
+        bg, voice, part = (temp / f"scene-{index}.{ext}" for ext in ("png", "wav", "mp4"))
+        frame(episode, scene, bg, shot, **frame_options)
+        if narration:
+            narrator.speak(narration, voice)
+            audio_seconds = duration(voice)
+        else:
+            ffmpeg("-f","lavfi","-i","anullsrc=r=48000:cl=mono","-t","0.5",voice)
+            audio_seconds = 0
+        seconds = max(audio_seconds + 0.6, duration(footage) if footage else 3.0)
+        segment(bg, voice, part, seconds, footage)
         parts.append(part)
         # Break long narration into readable timed phrases with proportional timing.
         words = narration.split()
@@ -248,7 +391,10 @@ def compose(episode, clip, temp, output, narrator):
     output.mkdir(parents=True, exist_ok=True)
     ffmpeg("-f", "concat", "-safe", "0", "-i", playlist, "-c", "copy", "-movflags", "+faststart", output / "short.mp4")
     (output / "captions.srt").write_text("\n".join(subtitles), encoding="utf-8")
-    shutil.copyfile(temp / "intro.png", output / "cover.png")
+    shutil.copyfile(temp / "scene-0.png", output / "cover.png")
+    if episode["hash"] == "#skills-auto":
+        shutil.copyfile(temp / "setup.png", output / "starting-position.png")
+        shutil.copyfile(temp / "scorecard.png", output / "scorecard.png")
     (output / "main.py").write_text(source(episode), encoding="utf-8")
     (output / "approved-script.json").write_text(json.dumps(episode, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     track = urlencode({"utm_source":"youtube", "utm_medium":"video", "utm_campaign":"python-shorts",
@@ -299,8 +445,8 @@ def main():
             raise ValueError("Unknown episode id")
         with tempfile.TemporaryDirectory(prefix="owl-script-check-") as tmp:
             for e in selected:
-                for scene in ("intro", "demo", "outro"):
-                    frame(e, scene, Path(tmp) / (scene + ".png"))
+                for index,(scene, _, _, _, opts) in enumerate(scenes_for(e, Path(tmp), [None,None] if e["hash"] == "#skills-auto" else None)):
+                    frame(e, scene, Path(tmp) / f"scene-{index}.png", **opts)
                 print("Script and layout validated:", e["id"], flush=True)
     except (ValueError, OSError, TypeError) as exc:
         parser.error(str(exc))
@@ -323,7 +469,8 @@ def main():
             print("Recording", episode["id"], flush=True)
             with tempfile.TemporaryDirectory(prefix="owl-video-") as tmp:
                 temp = Path(tmp)
-                clip, validation = capture(f"http://127.0.0.1:{server.server_port}/", episode, temp)
+                capture_fn = capture_fast_track if episode["hash"] == "#skills-auto" else capture
+                clip, validation = capture_fn(f"http://127.0.0.1:{server.server_port}/", episode, temp)
                 # No upload-ready output is created for a failed capture.
                 staged = temp / "completed"
                 compose(episode, clip, temp, staged, narrator)

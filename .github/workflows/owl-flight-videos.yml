@@ -12,7 +12,7 @@ on:
       episode:
         description: Choose a reviewed template, custom script, or narrator previews
         type: choice
-        options: [custom, all, 01-first-flight, 02-distance, 03-yaw, voice-preview]
+        options: [custom, all, 01-first-flight, 02-distance, 03-yaw, 04-fast-track-25, voice-preview]
         default: custom
       script_json:
         description: For custom, paste the one-line JSON from Video Planner
@@ -61,6 +61,33 @@ jobs:
           python-version: '3.12'
           cache: pip
           cache-dependency-path: youtube-studio/requirements.txt
+      - name: Select approved render target
+        id: target
+        env:
+          APPROVED_FAST_TRACK_PUSH: ${{ github.event_name == 'push' && github.event.head_commit.message == 'Produce approved Fast Track 25-point lesson' }}
+          EVENT: ${{ github.event_name }}
+          REQUESTED: ${{ inputs.episode }}
+          NARRATOR: ${{ inputs.voice }}
+        run: |
+          if [ "$EVENT" = workflow_dispatch ]; then
+            echo "render=true" >> "$GITHUB_OUTPUT"
+            echo "episode=$REQUESTED" >> "$GITHUB_OUTPUT"
+            echo "voice=$NARRATOR" >> "$GITHUB_OUTPUT"
+          elif [ "$APPROVED_FAST_TRACK_PUSH" = true ]; then
+            python - <<'PYAPPROVAL'
+          import hashlib, json
+          from pathlib import Path
+          episode = next(e for e in json.loads(Path("youtube-studio/episodes.json").read_text()) if e["id"] == "04-fast-track-25")
+          digest = hashlib.sha256(json.dumps(episode, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode()).hexdigest()
+          assert digest == "424c7593f4c260e2b026693bde63977f72c18099cc8e8dc31414aa45d0f91f3e", "The approved script changed; review it before rendering."
+          PYAPPROVAL
+            echo "render=true" >> "$GITHUB_OUTPUT"
+            echo "episode=04-fast-track-25" >> "$GITHUB_OUTPUT"
+            echo "voice=am_michael" >> "$GITHUB_OUTPUT"
+          else
+            echo "render=false" >> "$GITHUB_OUTPUT"
+            echo "episode=all" >> "$GITHUB_OUTPUT"
+          fi
       - name: Install video tools
         run: |
           sudo apt-get update
@@ -75,29 +102,30 @@ jobs:
           OWL_CUSTOM_EPISODE: ${{ inputs.script_json }}
         run: |
           python youtube-studio/test_episode_validation.py
+          node youtube-studio/test_fast_track.js
           python youtube-studio/render.py --episode "$EPISODE" --validate-only
       - name: Install recording browser
-        if: github.event_name == 'workflow_dispatch' && inputs.episode != 'voice-preview'
+        if: steps.target.outputs.render == 'true' && steps.target.outputs.episode != 'voice-preview'
         run: python -m playwright install --with-deps chromium
       - name: Cache neural narrator assets
-        if: github.event_name == 'workflow_dispatch'
+        if: steps.target.outputs.render == 'true'
         uses: actions/cache@v5
         with:
           path: youtube-studio/.voice-models
           key: kokoro-full-v1.0-voices-v1.1-release-beb0d184
       - name: Prepare neural voice models
-        if: github.event_name == 'workflow_dispatch'
+        if: steps.target.outputs.render == 'true'
         run: python youtube-studio/narration.py
       - name: Record and produce approved videos
-        if: github.event_name == 'workflow_dispatch'
+        if: steps.target.outputs.render == 'true'
         env:
-          EPISODE: ${{ inputs.episode }}
-          NARRATOR: ${{ inputs.voice }}
+          EPISODE: ${{ steps.target.outputs.episode }}
+          NARRATOR: ${{ steps.target.outputs.voice }}
           OWL_CUSTOM_EPISODE: ${{ inputs.script_json }}
           ONNX_PROVIDER: CPUExecutionProvider
         run: python youtube-studio/render.py --episode "$EPISODE" --approved --voice "$NARRATOR" --site dist/flight-lab --output youtube-studio/output
       - name: Save upload-ready video package
-        if: always() && github.event_name == 'workflow_dispatch'
+        if: always() && steps.target.outputs.render == 'true'
         uses: actions/upload-artifact@v6
         with:
           name: owl-flight-lab-youtube

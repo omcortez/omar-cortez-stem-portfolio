@@ -10,7 +10,7 @@ FIELDS = {
     "narration": 1150, "practice": 100, "outro": 260, "description": 1000,
 }
 REQUIRED = {"id", "hash", "commands", *FIELDS}
-MAPS = {"#program-1", "#program-2", "#program-3", "#program-4"}
+MAPS = {"#program-1", "#program-2", "#program-3", "#program-4", "#skills-auto"}
 CALLS = {"print", "range", "abs", "round", "min", "max", "int", "float", "len"}
 DRONE_METHODS = {
     "takeoff", "land", "hover", "move", "speed_change", "headless_change",
@@ -81,7 +81,7 @@ def validate_episode(episode):
     if not isinstance(episode["id"], str) or not re.fullmatch(r"[a-z0-9][a-z0-9-]{0,62}", episode["id"]):
         raise ValueError("Episode ID must contain only lowercase letters, numbers, and hyphens (maximum 63).")
     if episode["hash"] not in MAPS:
-        raise ValueError("Choose one of the four supported programming practice fields.")
+        raise ValueError("Choose a supported programming field or Fast Track 25-point route.")
     result = {"id": episode["id"], "hash": episode["hash"], "commands": validate_commands(episode["commands"])}
     for field, limit in FIELDS.items():
         value = episode[field]

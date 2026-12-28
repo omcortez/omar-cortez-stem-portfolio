@@ -53,5 +53,26 @@
     "practice": "Compare 45-degree and 90-degree turns.",
     "outro": "Repeat the sequence with forty-five degree turns. Check the heading indicator in Owl Flight Lab.",
     "description": "Understand the difference between a yaw rotation and lateral movement. Practice relative heading changes while observing the simulator's compass."
+  },
+  {
+    "id": "04-fast-track-25",
+    "title": "Fast Track Autonomous Skills: Score 25 Points with Simple Python",
+    "hook": "Score 25 autonomous points",
+    "lesson": "Fast Track: 15 points + 10 points",
+    "hash": "#skills-auto",
+    "commands": [
+      "drone.takeoff()",
+      "drone.set_pitch(50)",
+      "drone.move(4)",
+      "drone.set_pitch(0)",
+      "drone.set_roll(50)",
+      "drone.move(2)",
+      "drone.land()"
+    ],
+    "intro": "Want to score twenty-five autonomous points with a few lines of Python?",
+    "narration": "Every drone team should practice this sequence. A positive autonomous score is one of the requirements for the All-Around Champion award. Start on the right side of the starting strip, facing north. This positioning helps avoid obstacles in the center of the field. Take off, set your pitch to fifty, and move forward for four seconds. Reset your pitch to zero, set your roll to fifty, move right for two seconds, and land. Takeoff and both arches earn fifteen points. Reset your drone to the same starting position and repeat. Both arches earn another ten points, bringing your total to twenty-five.",
+    "practice": "Develop your own route. Log the code, tests and improvements.",
+    "outro": "Document your code, testing, and improvements in your competition logbook. Practice this challenge for free at Owl Flight Lab!",
+    "description": "Practice the Fast Track Solo Autonomous Flight Mission in Owl Flight Lab. Start entirely inside the right third of the starting strip, 2.50 ft east and 0.40 ft north of its southwest corner, facing north (000°). The simulator demonstration earns 15 then 10 points, for 25 in one match, with takeoff counting once. Develop and test your own student-authored competition routine; real drone timing can differ. Document code, trials and improvements in your competition logbook. Official scoring: https://games.recf.org/adc/2.0 (section 4.2)."
   }
 ]
