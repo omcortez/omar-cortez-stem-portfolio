@@ -11,7 +11,7 @@ from unittest.mock import patch
 
 from PIL import Image
 from voice_review import (GeminiNarrator, request_body, decode_audio, create_bundle,
-                           ReviewedNarrator, GEMINI_VOICES, VOICES, DEFAULT_VOICE)
+                           ReviewedNarrator, GEMINI_VOICES, VOICES, DEFAULT_VOICE, create_continuous_bundle, validate_wav)
 from render import action_opening, opening_frame, ffmpeg, duration
 
 
@@ -67,6 +67,23 @@ class VoiceReviewTest(unittest.TestCase):
                 (bundle/"speech-00.wav").write_bytes(b"changed")
                 with self.assertRaisesRegex(ValueError,"integrity"):
                     ReviewedNarrator(script,speeches,"gemini_zephyr",bundle)
+
+    def test_continuous_review_reuses_all_audio_samples(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            script={"id":"teacher","title":"Teacher promo"}
+            lines=[("Hello teacher.","hook"),("Practice at home.","explain"),("Visit today.","closing")]
+            bundle=root/"bundle"
+            create_continuous_bundle(script,lines,"gemini_puck",bundle,engine=Fake())
+            r=ReviewedNarrator(script,lines,"gemini_puck",bundle)
+            self.assertTrue(r.continuous)
+            clips=[]
+            for i,(text,_) in enumerate(lines):
+                path=root/f"slice-{i}.wav";r.speak(text,path);clips.append(validate_wav(path))
+            r.finish()
+            self.assertEqual(b"".join(clips),validate_wav(bundle/"preview.wav"))
+            with self.assertRaisesRegex(ValueError,"Preview does not match"):
+                ReviewedNarrator(script,lines,"gemini_zephyr",bundle)
 
     def test_action_first_every_frame_then_explanation(self):
         with tempfile.TemporaryDirectory() as tmp:

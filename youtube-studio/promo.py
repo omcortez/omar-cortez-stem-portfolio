@@ -2,6 +2,7 @@
 import functools
 import http.server
 import json
+import math
 import shutil
 import tempfile
 import threading
@@ -13,7 +14,7 @@ from playwright.sync_api import sync_playwright
 from render import (HERE, PUBLIC_SITE, W, H, PANEL, BG, CARD, TEAL, WHITE, MUTED,
                     VIEWPORT, QuietHandler, font, wrapped, lines, source, opening_frame, action_opening,
                     duration, ffmpeg, timestamp, segment)
-from voice_review import create_bundle, ReviewedNarrator
+from voice_review import create_bundle, create_continuous_bundle, GEMINI_VOICES, ReviewedNarrator
 
 SCRIPTS = {"05-adc-promo": HERE / "promo.json", "06-teacher-promo": HERE / "teacher-promo.json"}
 ID = "05-adc-promo"
@@ -217,12 +218,13 @@ def compose(data,temp,dest,narrator,checks):
             ffmpeg("-i",still,"-i",temp/"team.mp4","-filter_complex",
                    "[0:v]fps=30,scale=1280:720,setsar=1[a];[1:v]fps=30,scale=1280:720,setsar=1[b];[a][b]concat=n=2:v=1:a=0[v]",
                    "-map","[v]","-c:v","libx264","-pix_fmt","yuv420p",footage)
+        scene_seconds=math.ceil(seconds*30)/30 if narrator.continuous else max(2.0,seconds+.22)
         if i==0:
             opening=temp/"action-open.png"
             opening_frame(scene["headline"],opening)
-            action_opening(bg,opening,voice,part,max(2.0,seconds+.22),temp/"pilot.mp4")
+            action_opening(bg,opening,voice,part,scene_seconds,temp/"pilot.mp4")
         else:
-            segment(bg,voice,part,max(2.0,seconds+.22),footage)
+            segment(bg,voice,part,scene_seconds,footage)
         parts.append(part)
         words=scene["speech"].split()
         clusters=[words[j:j+7] for j in range(0,len(words),7)]
@@ -233,7 +235,15 @@ def compose(data,temp,dest,narrator,checks):
         print(f"Rendered promo scene {i+1}: {duration(part):.1f}s",flush=True)
     playlist=temp/"parts.txt"
     playlist.write_text("".join("file '"+p.name+"'\n" for p in parts))
-    ffmpeg("-f","concat","-safe","0","-i",playlist,"-c","copy","-movflags","+faststart",dest/"short.mp4")
+    if narrator.continuous:
+        montage=temp/"montage.mp4"
+        ffmpeg("-f","concat","-safe","0","-i",playlist,"-c","copy",montage)
+        # Use the original, approved whole WAV, not the individual timing slices.
+        ffmpeg("-i",montage,"-i",narrator.continuous_path,"-map","0:v","-map","1:a",
+               "-c:v","copy","-c:a","aac","-ar","48000","-ac","2","-b:a","128k",
+               "-movflags","+faststart",dest/"short.mp4")
+    else:
+        ffmpeg("-f","concat","-safe","0","-i",playlist,"-c","copy","-movflags","+faststart",dest/"short.mp4")
     narrator.finish()
     (dest/"narration-approval.json").write_text(json.dumps({"voice":narrator.voice,"preview_signature":narrator.signature},indent=2))
     (dest/"captions.srt").write_text("\n".join(captions))
@@ -259,7 +269,8 @@ def run(args):
     speeches=[(s["speech"],"hook" if i==0 else "closing" if i==len(data["scenes"])-1 else "explain")
               for i,s in enumerate(data["scenes"])]
     if args.preview_audio:
-        create_bundle(data,speeches,args.voice,args.output.resolve()/episode_id)
+        creator=create_continuous_bundle if episode_id=="06-teacher-promo" and args.voice in GEMINI_VOICES else create_bundle
+        creator(data,speeches,args.voice,args.output.resolve()/episode_id)
         return
     if not (args.approved and args.audio_approved and args.approved_audio_dir):
         raise ValueError("Approve the exact script and narration preview before rendering.")
