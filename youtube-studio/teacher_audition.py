@@ -6,13 +6,14 @@ import shutil
 import time
 from pathlib import Path
 
-from voice_review import create_bundle, GEMINI_VOICES
+from voice_review import create_bundle, GEMINI_VOICES, check_gemini_auth
 HERE=Path(__file__).resolve().parent
 data=json.loads((HERE/"teacher-promo.json").read_text())
 text=" ".join(x["speech"] for x in data["scenes"][:2])
 script={"id":"teacher-voice-audition","title":"Teacher promo voice audition","script":text}
 dest=HERE/"teacher-auditions"
 dest.mkdir(exist_ok=False)
+check_gemini_auth()
 results={}
 for i,voice in enumerate(GEMINI_VOICES):
     try:

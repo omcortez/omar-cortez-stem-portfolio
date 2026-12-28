@@ -5,6 +5,7 @@ import base64
 import hashlib
 import json
 import os
+import re
 import shutil
 import subprocess
 import tempfile
@@ -68,6 +69,34 @@ def decode_audio(result):
     return data
 
 
+def safe_http_reason(exc):
+    """Only return uppercase machine identifiers; never disclose provider body or credentials."""
+    try:
+        payload=json.loads(exc.read(16384))
+        if isinstance(payload,list):
+            payload=payload[0]
+        err=payload.get("error",{})
+        values=[err.get("status","")]+[d.get("reason","") for d in err.get("details",[]) if isinstance(d,dict)]
+        return "/".join(x for x in values if isinstance(x,str) and re.fullmatch(r"[A-Z_]{2,80}",x))
+    except (ValueError, TypeError, AttributeError, IndexError):
+        return ""
+
+
+def check_gemini_auth(voice="gemini_zephyr"):
+    engine=GeminiNarrator(voice)
+    req=urllib.request.Request("https://generativelanguage.googleapis.com/v1beta/models?pageSize=1",
+                               headers={"x-goog-api-key":engine.key},method="GET")
+    try:
+        with urllib.request.urlopen(req,timeout=30) as response:
+            json.load(response)
+        print("Gemini model-list authentication succeeded (HTTP 200).",flush=True)
+    except urllib.error.HTTPError as exc:
+        reason=safe_http_reason(exc)
+        raise RuntimeError(f"Gemini model-list authentication failed (HTTP {exc.code}; {reason or 'no machine reason'}). No speech request was made.") from None
+    except urllib.error.URLError:
+        raise RuntimeError("Gemini model-list request failed to connect.") from None
+
+
 class GeminiNarrator:
     def __init__(self, voice):
         self.voice=voice
@@ -87,7 +116,8 @@ class GeminiNarrator:
             # Never dump request headers, key, URL query parameters or provider body.
             if exc.code==429:
                 raise RuntimeError("Gemini free-tier quota reached. Wait for the quota to reset; no paid fallback or retry was attempted.") from None
-            raise RuntimeError(f"Gemini speech request failed (HTTP {exc.code}). Check free-tier key, model access, and project settings.") from None
+            reason=safe_http_reason(exc)
+            raise RuntimeError(f"Gemini speech request failed (HTTP {exc.code}; {reason or 'no machine reason'}). Check free-tier key, model access, and project settings.") from None
         except urllib.error.URLError:
             raise RuntimeError("Gemini speech request failed to connect; no fallback was attempted.") from None
         tmp=path.with_suffix(".raw.wav")
