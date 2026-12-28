@@ -20,16 +20,22 @@ Each completed episode includes:
 - flight-validation.json — the simulator console and final flight state.
 
 The generator refuses to package a flight that errors, collides, or fails to finish
-landed. Watch each finished clip before publishing. A computer-generated voice is used
-for the starter videos. No music or outside footage is included.
+landed. Watch each finished clip before publishing. Narration is generated offline
+by the Kokoro-82M neural speech model (Apache-2.0), using full-precision release assets
+verified by SHA256. No paid API or music is used. The first run downloads the model
+and voices. There is no fallback to the old robotic speech engine.
 
 ## Run on GitHub (recommended)
 
 1. Open the repository's Actions tab.
 2. Select **Owl Flight Lab | Video Studio**. Select **Run workflow**.
-3. Choose the default branch and an episode, or **all** for the first batch. Start the run.
+3. Choose the default branch and an episode, or **all** for the first batch. Choose the narrator (default: am_michael). Start the run.
 4. When the run completes, open it and download **owl-flight-lab-youtube** under Artifacts.
 5. Unzip the package and review the MP4, captions and upload text for each finished episode.
+
+To compare the three narrators before producing videos, select the **voice-preview**
+episode. It generates a WAV sample of the same script for each voice. Choose
+**am_michael** (male), **am_fenrir** (male), or **af_heart** (female) on your final run.
 
 This workflow starts only when you request it. It never uploads to YouTube, uses no
 YouTube API credentials, and does not change the live simulator. GitHub hosted runner
@@ -62,8 +68,10 @@ python3 -m venv .venv
 source .venv/bin/activate
 pip install -r youtube-studio/requirements.txt
 python -m playwright install --with-deps chromium
-python youtube-studio/render.py --episode all --site dist/flight-lab
+python youtube-studio/render.py --episode all --voice am_michael --site dist/flight-lab
 ```
+
+To hear voice previews locally, run `python youtube-studio/render.py --episode voice-preview`.
 
 Use a new output location for repeated runs (e.g.
 `--output youtube-studio/output-round2`). Set an episode ID

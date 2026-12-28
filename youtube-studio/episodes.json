@@ -1,41 +1,57 @@
 [
   {
     "id": "01-first-flight",
-    "title": "Your first CoDrone EDU Python flight",
-    "hook": "Take off. Hover. Land.",
-    "lesson": "The three commands every flight starts with.",
+    "title": "CoDrone EDU Python: control takeoff, hover and landing",
+    "hook": "Build a stable flight",
+    "lesson": "Establish a repeatable flight sequence.",
     "hash": "#program-4",
-    "commands": ["drone.takeoff()", "drone.hover(3)", "drone.land()"],
-    "intro": "New to CoDrone Python? Start with three flight commands.",
-    "narration": "Takeoff lifts the drone. Hover keeps it in place for three seconds. Land returns it to the ground. Run the program in Owl Flight Lab and watch the altitude change.",
-    "practice": "Change hover from 3 to 5 seconds.",
-    "outro": "Your turn. Change three seconds to five, then run it again.",
-    "description": "Learn takeoff, hover and land with a real recording of Owl Flight Lab's virtual CoDrone EDU. Try changing the hover time from 3 to 5 seconds."
+    "commands": [
+      "drone.takeoff()",
+      "drone.hover(3)",
+      "drone.land()"
+    ],
+    "intro": "Start with a repeatable autonomous flight sequence.",
+    "narration": "This program isolates vertical control from horizontal movement. Take off, hold altitude for three seconds, and land. The hover duration is a parameter, so changing it directly affects flight timing. Watch the simulated altitude readout throughout the sequence.",
+    "practice": "Compare a 3-second and 5-second hover.",
+    "outro": "Change the hover duration to five seconds and compare the two flight times. Practice in Owl Flight Lab.",
+    "description": "Build a repeatable baseline flight before writing more complex autonomous routines. Observe altitude and flight duration, then adjust the hover parameter to compare the results."
   },
   {
     "id": "02-distance",
-    "title": "Move your CoDrone EDU exactly 1 meter",
-    "hook": "Distance, not guesswork",
-    "lesson": "Specify distance, units, and speed.",
+    "title": "CoDrone EDU Python: control flight distance and speed",
+    "hook": "Program precise movement",
+    "lesson": "Control distance, units, and speed.",
     "hash": "#program-4",
-    "commands": ["drone.takeoff()", "drone.move_forward(1, \"m\", 0.5)", "drone.hover(1)", "drone.move_backward(1, \"m\", 0.5)", "drone.land()"],
-    "intro": "Want to control a drone using distance instead of joystick power?",
-    "narration": "Move forward one meter at half a meter per second. Hover for a second. Move backward the same distance, then land. The distance, unit and speed are separate arguments.",
-    "practice": "Try 0.5 m instead of 1 m.",
-    "outro": "Try half a meter in each direction and compare the two flights.",
-    "description": "Practice distance-based commands and learn what each parameter means. The flight is a simulation, not a guarantee of exact placement on physical hardware."
+    "commands": [
+      "drone.takeoff()",
+      "drone.move_forward(1, \"m\", 0.5)",
+      "drone.hover(1)",
+      "drone.move_backward(1, \"m\", 0.5)",
+      "drone.land()"
+    ],
+    "intro": "Program a flight path using displacement instead of joystick timing.",
+    "narration": "The move forward method accepts three parameters: distance, units, and target speed. Here, the drone travels one meter at zero point five meters per second. The backward command reverses the displacement without changing heading. Watch how closely the drone returns to its starting position.",
+    "practice": "Compare 0.5 m and 1 m flight paths.",
+    "outro": "Reduce the distance to half a meter and compare the flight paths. Test both in Owl Flight Lab.",
+    "description": "Use distance-based movement to plan autonomous routes. Learn the three method parameters, inspect displacement, and experiment with the target distance. Physical hardware may behave differently."
   },
   {
     "id": "03-yaw",
-    "title": "CoDrone EDU Python: learn yaw in 90 degrees",
-    "hook": "Turn without strafing",
-    "lesson": "Yaw changes which way the drone faces.",
+    "title": "CoDrone EDU Python: yaw vs. lateral movement",
+    "hook": "Control drone heading",
+    "lesson": "Yaw rotates the heading, not position.",
     "hash": "#program-4",
-    "commands": ["drone.takeoff()", "drone.turn_right(90)", "drone.hover(1)", "drone.turn_left(90)", "drone.land()"],
-    "intro": "What happens when you yaw instead of rolling sideways?",
-    "narration": "Turn right ninety degrees without moving to the right. Notice the heading indicator. Then turn left ninety degrees to face the original direction, and land.",
-    "practice": "Try 45-degree turns.",
-    "outro": "Change both ninety degree turns to forty-five degrees and watch the heading.",
-    "description": "Learn right and left yaw turns in Python using Owl Flight Lab. Compare 90-degree and 45-degree turns while watching the heading."
+    "commands": [
+      "drone.takeoff()",
+      "drone.turn_right(90)",
+      "drone.hover(1)",
+      "drone.turn_left(90)",
+      "drone.land()"
+    ],
+    "intro": "Yaw changes heading. Roll moves the drone laterally.",
+    "narration": "A ninety degree right turn changes the heading without commanding lateral movement. Holding position between turns makes the change visible. The left turn returns the drone to its original heading. This distinction matters when planning an autonomous route, because forward movement follows the aircraft's orientation.",
+    "practice": "Compare 45-degree and 90-degree turns.",
+    "outro": "Repeat the sequence with forty-five degree turns. Check the heading indicator in Owl Flight Lab.",
+    "description": "Understand the difference between a yaw rotation and lateral movement. Practice relative heading changes while observing the simulator's compass."
   }
 ]

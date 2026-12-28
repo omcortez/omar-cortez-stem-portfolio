@@ -4,10 +4,15 @@ on:
   workflow_dispatch:
     inputs:
       episode:
-        description: Choose a video or render the first three
+        description: Choose a video, all three, or preview the three narrators
         type: choice
-        options: [all, 01-first-flight, 02-distance, 03-yaw]
+        options: [all, 01-first-flight, 02-distance, 03-yaw, voice-preview]
         default: all
+      voice:
+        description: Neural narrator (American English)
+        type: choice
+        options: [am_michael, am_fenrir, af_heart]
+        default: am_michael
 
 permissions:
   contents: read
@@ -32,11 +37,22 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y ffmpeg espeak-ng fonts-dejavu-core
           python -m pip install -r youtube-studio/requirements.txt
-          python -m playwright install --with-deps chromium
+      - name: Install recording browser
+        if: inputs.episode != 'voice-preview'
+        run: python -m playwright install --with-deps chromium
+      - name: Cache neural narrator assets
+        uses: actions/cache@v5
+        with:
+          path: youtube-studio/.voice-models
+          key: kokoro-full-v1.0-voices-v1.1-release-beb0d184
+      - name: Prepare neural voice models
+        run: python youtube-studio/narration.py
       - name: Record and produce videos
         env:
           EPISODE: ${{ inputs.episode }}
-        run: python youtube-studio/render.py --episode "$EPISODE" --site dist/flight-lab --output youtube-studio/output
+          NARRATOR: ${{ inputs.voice }}
+          ONNX_PROVIDER: CPUExecutionProvider
+        run: python youtube-studio/render.py --episode "$EPISODE" --voice "$NARRATOR" --site dist/flight-lab --output youtube-studio/output
       - name: Save upload-ready video package
         if: always()
         uses: actions/upload-artifact@v6

@@ -17,6 +17,7 @@ from urllib.parse import urlencode
 
 from PIL import Image, ImageDraw, ImageFont
 from playwright.sync_api import sync_playwright
+from narration import Narrator, VOICES, DEFAULT_VOICE, PREVIEW
 
 HERE = Path(__file__).resolve().parent
 PUBLIC_SITE = "https://omcortez.github.io/omar-cortez-stem-portfolio/flight-lab/"
@@ -185,18 +186,6 @@ def capture(url, episode, temp):
             browser.close()
 
 
-def speech(text, path):
-    if shutil.which("espeak-ng"):
-        command("espeak-ng", "-v", "en-us", "-s", "150", "-w", path, text)
-    elif shutil.which("espeak"):
-        command("espeak", "-v", "en-us", "-s", "150", "-w", path, text)
-    else:
-        textfile = path.with_suffix(".txt")
-        textfile.write_text(text, encoding="utf-8")
-        # The path is a generated temporary path; the narration never enters a shell.
-        ffmpeg("-f", "lavfi", "-i", f"flite=textfile={textfile}:voice=slt", path)
-
-
 def segment(background, audio, output, seconds, clip=None):
     inputs = ["-loop", "1", "-framerate", str(FPS), "-i", background]
     if clip:
@@ -222,7 +211,7 @@ def timestamp(seconds):
     return f"{ms//3600000:02}:{ms//60000%60:02}:{ms//1000%60:02},{ms%1000:03}"
 
 
-def compose(episode, clip, temp, output):
+def compose(episode, clip, temp, output, narrator):
     parts = []
     subtitles = []
     t = 0.0
@@ -233,7 +222,7 @@ def compose(episode, clip, temp, output):
     ]:
         bg, voice, part = (temp / f"{scene}.{ext}" for ext in ("png", "wav", "mp4"))
         frame(episode, scene, bg, shot)
-        speech(narration, voice)
+        narrator.speak(narration, voice)
         audio_seconds = duration(voice)
         seconds = max(audio_seconds + 0.6, duration(clip) if scene == "demo" else 3.0)
         segment(bg, voice, part, seconds, clip if scene == "demo" else None)
@@ -260,7 +249,7 @@ def compose(episode, clip, temp, output):
         "\nOpen Owl Flight Lab: " + link + "\nWebsite link on our channel profile.\n\n"
         "Independent educational simulator. Not an official Robolink product. Sensor readings and flight "
         "behavior are simulated. Check current documentation and safety procedures before using physical drones.\n"
-        "Narration is computer-generated.\n")
+        "Narration uses a computer-generated neural voice.\n")
     (output / "upload.txt").write_text("TITLE\n" + episode["title"] + "\n\nDESCRIPTION\n" + description +
         "\nTAGS\nCoDrone EDU, Owl Flight Lab, drone programming, Python, robotics education\n\n"
         "Review before manually uploading. Choose the correct YouTube audience setting for this specific video. "
@@ -274,9 +263,19 @@ def compose(episode, clip, temp, output):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--episode", default="all")
+    parser.add_argument("--voice", choices=VOICES, default=DEFAULT_VOICE)
     parser.add_argument("--site", type=Path, default=HERE.parent / "dist" / "flight-lab")
     parser.add_argument("--output", type=Path, default=HERE / "output")
     args = parser.parse_args()
+    if args.episode == "voice-preview":
+        destination = args.output.resolve() / "voice-preview"
+        destination.mkdir(parents=True, exist_ok=True)
+        narrator = Narrator(args.voice)
+        for voice in VOICES:
+            print("Rendering narration preview:", voice, flush=True)
+            narrator.speak(PREVIEW, destination / (voice + ".wav"), voice=voice)
+        (destination / "preview-script.txt").write_text(PREVIEW + "\n", encoding="utf-8")
+        return
     site = args.site.resolve()
     if not (site / "index.html").exists() or not (site / "lab-worker.js").exists():
         parser.error("Point --site at the built flight-lab folder with index.html and lab-worker.js")
@@ -284,6 +283,7 @@ def main():
     selected = [e for e in episodes if args.episode in ("all", e["id"])]
     if not selected:
         parser.error("Unknown episode id")
+    narrator = Narrator(args.voice)
     server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(QuietHandler, directory=str(site)))
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()
@@ -298,7 +298,7 @@ def main():
                 clip, validation = capture(f"http://127.0.0.1:{server.server_port}/", episode, temp)
                 # No upload-ready output is created for a failed capture.
                 staged = temp / "completed"
-                compose(episode, clip, temp, staged)
+                compose(episode, clip, temp, staged, narrator)
                 (staged / "flight-validation.json").write_text(json.dumps(validation, indent=2), encoding="utf-8")
                 destination.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copytree(staged, destination)
