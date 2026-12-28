@@ -27,7 +27,7 @@ on:
         description: Gemini expressive voices (free-tier key) or offline Kokoro
         type: choice
         options: [gemini_zephyr, gemini_puck, gemini_kore, af_heart, am_michael, am_fenrir]
-        default: gemini_zephyr
+        default: gemini_puck
       free_tier_confirmed:
         description: My Gemini API key belongs to a free-tier project with no paid billing
         type: boolean
@@ -109,6 +109,23 @@ jobs:
           python youtube-studio/render.py --episode "$EPISODE" --validate-only
           python youtube-studio/render.py --episode 05-adc-promo --validate-only
           python youtube-studio/render.py --episode 06-teacher-promo --validate-only
+      - name: Prepare both confirmed Puck narration previews once
+        if: github.event_name == 'push' && github.event.head_commit.message == 'Preview refreshed student and 25 point Puck narration'
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_FREE_TIER_CONFIRMED: 'true'
+        run: |
+          python youtube-studio/render.py --episode 05-adc-promo --voice gemini_puck --preview-audio --output youtube-studio/preview
+          sleep 15
+          python youtube-studio/render.py --episode 04-fast-track-25 --voice gemini_puck --preview-audio --output youtube-studio/preview
+      - name: Upload both narration previews
+        if: github.event_name == 'push' && github.event.head_commit.message == 'Preview refreshed student and 25 point Puck narration'
+        uses: actions/upload-artifact@v6
+        with:
+          name: owl-flight-lab-narration-preview
+          path: youtube-studio/preview/
+          if-no-files-found: error
+          retention-days: 14
       - name: Cache offline Kokoro model
         if: github.event_name == 'workflow_dispatch' && inputs.mode == 'preview' && !startsWith(inputs.voice, 'gemini_')
         uses: actions/cache@v5

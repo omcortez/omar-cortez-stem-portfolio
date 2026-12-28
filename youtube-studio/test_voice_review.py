@@ -12,7 +12,7 @@ from unittest.mock import patch
 from PIL import Image
 from voice_review import (GeminiNarrator, request_body, decode_audio, create_bundle,
                            ReviewedNarrator, GEMINI_VOICES, VOICES, DEFAULT_VOICE, create_continuous_bundle, validate_wav)
-from render import action_opening, opening_frame, ffmpeg, duration
+from render import action_opening, opening_frame, ffmpeg, duration, continuous_visual_durations
 
 
 def write_audio(path):
@@ -35,7 +35,7 @@ class VoiceReviewTest(unittest.TestCase):
         content=body["input"][0]["content"][0]
         self.assertEqual(content["text"],"Practice today!")
         self.assertIn("curiosity",content["annotations"][0]["style"])
-        self.assertEqual(DEFAULT_VOICE,"gemini_zephyr")
+        self.assertEqual(DEFAULT_VOICE,"gemini_puck")
 
     def test_free_tier_confirmation_required(self):
         with patch.dict(os.environ, {"GEMINI_API_KEY":"test-key","GEMINI_FREE_TIER_CONFIRMED":"false"}):
@@ -84,6 +84,18 @@ class VoiceReviewTest(unittest.TestCase):
             self.assertEqual(b"".join(clips),validate_wav(bundle/"preview.wav"))
             with self.assertRaisesRegex(ValueError,"Preview does not match"):
                 ReviewedNarrator(script,lines,"gemini_zephyr",bundle)
+
+    def test_continuous_visual_timing_preserves_full_second_run(self):
+        from types import SimpleNamespace
+        # Simulate a 7-second narration for a 9-second run, with 6s of closing audio.
+        scenes=[("intro","a",None,None,{}),("demo","b",None,"run1",{}),
+                ("demo","c",None,"run2",{}),("outro","d",None,None,{})]
+        narrator=SimpleNamespace(boundaries=[0,24000*15,24000*30,24000*37,24000*43])
+        with patch("render.duration",return_value=9.0):
+            planned=continuous_visual_durations(scenes,narrator)
+        self.assertGreaterEqual(planned[2],9)
+        self.assertGreaterEqual(planned[3],2.2)
+        self.assertAlmostEqual(sum(planned),43,places=1)
 
     def test_action_first_every_frame_then_explanation(self):
         with tempfile.TemporaryDirectory() as tmp:

@@ -21,7 +21,7 @@ ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/interactions"
 GEMINI_VOICES = {"gemini_zephyr": "Zephyr", "gemini_puck": "Puck", "gemini_kore": "Kore"}
 LOCAL_VOICES = ("af_heart", "am_michael", "am_fenrir")
 VOICES = tuple(GEMINI_VOICES) + LOCAL_VOICES
-DEFAULT_VOICE = "gemini_zephyr"
+DEFAULT_VOICE = "gemini_puck"
 BASE_STYLE = ("Natural American English, confident and friendly STEM educator on YouTube. "
               "Speak conversationally, with natural sentence-level variation, clear emphasis, "
               "expressive pitch and a lively but unhurried pace. No announcer exaggeration. "

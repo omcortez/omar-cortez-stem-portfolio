@@ -115,7 +115,7 @@ Keep the planner templates in sync if adding new built-in episodes.
 
 ## Expressive narration and action-first videos
 
-The default narrator is Gemini 3.8 Flash TTS using Zephyr (bright). Puck (upbeat)
+The default narrator is Gemini 3.8 Flash TTS using Puck (upbeat). Zephyr (bright)
 and Kore (firm) are also available. Use a Google AI Studio free-tier project
 without paid billing. In the repository, open **Settings → Secrets and variables
 → Actions → New repository secret**, name it `GEMINI_API_KEY`, and paste the key

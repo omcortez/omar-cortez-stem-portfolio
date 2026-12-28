@@ -6,6 +6,7 @@ import argparse
 import functools
 import http.server
 import json
+import math
 import os
 import re
 import shutil
@@ -18,7 +19,7 @@ from urllib.parse import urlencode
 
 from PIL import Image, ImageDraw, ImageFont
 from playwright.sync_api import sync_playwright
-from voice_review import VOICES, DEFAULT_VOICE, PREVIEW_TEXT, ReviewedNarrator, create_bundle
+from voice_review import VOICES, DEFAULT_VOICE, PREVIEW_TEXT, ReviewedNarrator, create_bundle, create_continuous_bundle, GEMINI_VOICES
 from episode_validation import parse_custom, validate_episode
 
 HERE = Path(__file__).resolve().parent
@@ -411,11 +412,38 @@ def timestamp(seconds):
     return f"{ms//3600000:02}:{ms//60000%60:02}:{ms//1000%60:02},{ms%1000:03}"
 
 
+def continuous_visual_durations(scenes, narrator):
+    """Fit complete real flight clips by borrowing a little visual time from later stills.
+    The approved continuous speech track is not retimed or edited.
+    """
+    planned=[(b-a)/24000 for a,b in zip(narrator.boundaries,narrator.boundaries[1:])]
+    minimum=[duration(scene[3]) if scene[3] else 2.2 for scene in scenes]
+    for i,scene in enumerate(scenes):
+        if not scene[3] or planned[i]>=minimum[i]:
+            continue
+        gap=minimum[i]-planned[i]
+        # Keep landing and score visible. Borrow from non-flight scenes only.
+        for j in list(range(i+1,len(scenes)))+list(range(i-1,-1,-1)):
+            if scenes[j][3]:
+                continue
+            available=max(0,planned[j]-minimum[j])
+            borrow=min(available,gap)
+            planned[j]-=borrow;planned[i]+=borrow;gap-=borrow
+            if gap<.001:
+                break
+        if gap>0:
+            planned[i]+=gap
+    return [math.ceil(sec*FPS)/FPS for sec in planned]
+
+
 def compose(episode, clip, temp, output, narrator):
     parts = []
     subtitles = []
     t = 0.0
-    for index, (scene, narration, shot, footage, frame_options) in enumerate(scenes_for(episode,temp,clip)):
+    scenes=scenes_for(episode,temp,clip)
+    continuous=narrator.continuous
+    visual_durations=continuous_visual_durations(scenes,narrator) if continuous else None
+    for index, (scene, narration, shot, footage, frame_options) in enumerate(scenes):
         bg, voice, part = (temp / f"scene-{index}.{ext}" for ext in ("png", "wav", "mp4"))
         frame(episode, scene, bg, shot, **frame_options)
         if narration:
@@ -424,7 +452,7 @@ def compose(episode, clip, temp, output, narrator):
         else:
             ffmpeg("-f","lavfi","-i","anullsrc=r=48000:cl=mono","-t","0.5",voice)
             audio_seconds = 0
-        seconds = max(audio_seconds + 0.6, duration(footage) if footage else 3.0)
+        seconds = visual_durations[index] if continuous else max(audio_seconds + 0.6, duration(footage) if footage else 3.0)
         if index==0:
             opening=temp/"action-open.png"
             opening_frame(episode["hook"],opening)
@@ -435,15 +463,23 @@ def compose(episode, clip, temp, output, narrator):
         # Break long narration into readable timed phrases with proportional timing.
         words = narration.split()
         blocks = [words[i:i+7] for i in range(0, len(words), 7)]
-        for index, block in enumerate(blocks):
-            a = t + audio_seconds * index / len(blocks)
-            b = t + audio_seconds * (index+1) / len(blocks)
+        speech_t=narrator.boundaries[index]/24000 if continuous else t
+        for block_index, block in enumerate(blocks):
+            a = speech_t + audio_seconds * block_index / len(blocks)
+            b = speech_t + audio_seconds * (block_index+1) / len(blocks)
             subtitles.append(f"{len(subtitles)+1}\n{timestamp(a)} --> {timestamp(b)}\n{' '.join(block)}\n")
         t += duration(part)
     playlist = temp / "parts.txt"
     playlist.write_text("".join("file '" + f.name + "'\n" for f in parts), encoding="utf-8")
     output.mkdir(parents=True, exist_ok=True)
-    ffmpeg("-f", "concat", "-safe", "0", "-i", playlist, "-c", "copy", "-movflags", "+faststart", output / "short.mp4")
+    if continuous:
+        montage=temp/"montage.mp4"
+        ffmpeg("-f","concat","-safe","0","-i",playlist,"-c","copy",montage)
+        ffmpeg("-i",montage,"-i",narrator.continuous_path,"-map","0:v","-map","1:a",
+               "-c:v","copy","-c:a","aac","-ar","48000","-ac","2","-b:a","128k",
+               "-movflags","+faststart",output/"short.mp4")
+    else:
+        ffmpeg("-f", "concat", "-safe", "0", "-i", playlist, "-c", "copy", "-movflags", "+faststart", output / "short.mp4")
     narrator.finish()
     (output / "narration-approval.json").write_text(json.dumps({"voice":narrator.voice,"preview_signature":narrator.signature},indent=2))
     (output / "captions.srt").write_text("\n".join(subtitles), encoding="utf-8")
@@ -518,7 +554,8 @@ def main():
         parser.error("Select one episode for narration review or video rendering.")
     if args.preview_audio:
         episode=selected[0]
-        create_bundle(episode,narration_scenes(episode),args.voice,args.output.resolve()/episode["id"])
+        creator=create_continuous_bundle if episode["id"]=="04-fast-track-25" and args.voice in GEMINI_VOICES else create_bundle
+        creator(episode,narration_scenes(episode),args.voice,args.output.resolve()/episode["id"])
         return
     if not (args.approved and args.audio_approved and args.approved_audio_dir):
         parser.error("Approve both the script and the narration preview. Provide the exact reviewed audio bundle.")

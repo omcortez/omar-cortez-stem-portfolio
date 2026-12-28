@@ -269,7 +269,7 @@ def run(args):
     speeches=[(s["speech"],"hook" if i==0 else "closing" if i==len(data["scenes"])-1 else "explain")
               for i,s in enumerate(data["scenes"])]
     if args.preview_audio:
-        creator=create_continuous_bundle if episode_id=="06-teacher-promo" and args.voice in GEMINI_VOICES else create_bundle
+        creator=create_continuous_bundle if args.voice in GEMINI_VOICES else create_bundle
         creator(data,speeches,args.voice,args.output.resolve()/episode_id)
         return
     if not (args.approved and args.audio_approved and args.approved_audio_dir):
