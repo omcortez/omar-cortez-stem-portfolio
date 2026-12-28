@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Owl Flight Lab | Video Planner</title>
+<style>
+:root{color-scheme:dark;--bg:#09131f;--surface:#112131;--inset:#0c1927;--line:#294156;--text:#edf4fa;--muted:#9bb2c6;--teal:#42f2da;--teal2:#9efff0;--warn:#ffc66c;font-family:system-ui,-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);line-height:1.55}button,input,textarea,select{font:inherit}button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--teal);outline-offset:3px}a{color:var(--teal);text-decoration:none}a:hover{text-decoration:underline}header{border-bottom:1px solid var(--line);background:#0c1927}header>div{max-width:1240px;margin:auto;padding:18px clamp(16px,4vw,36px);display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}.brand{display:flex;align-items:center;gap:12px;font-weight:700;letter-spacing:-.025em;font-size:18px}.brand-mark{display:grid;place-items:center;width:37px;height:37px;border-radius:11px;background:var(--teal);color:#09252b;font-size:20px;font-weight:900}.nav{display:flex;gap:15px;font-size:14px;flex-wrap:wrap}main{max-width:1240px;margin:auto;padding:32px clamp(16px,4vw,36px) 60px}.heading{display:flex;justify-content:space-between;align-items:end;gap:14px;flex-wrap:wrap;margin-bottom:24px}h1{font-size:clamp(29px,4vw,42px);letter-spacing:-.04em;line-height:1.1;margin:0 0 10px}h2{font-size:20px;letter-spacing:-.02em;margin:0}h3{font-size:16px;line-height:1.3;margin:0}.lead{color:var(--muted);margin:0;max-width:700px}.pill{border:1px solid var(--line);border-radius:999px;color:var(--muted);padding:7px 12px;font-size:13px}.pill.approved{border-color:#165d58;background:#123b36;color:var(--teal2)}.layout{display:grid;grid-template-columns:minmax(0,1.16fr) minmax(0,.84fr);gap:20px;align-items:start}.card{background:var(--surface);border:1px solid var(--line);border-radius:15px;padding:20px;min-width:0}.card+.card{margin-top:16px}.section-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:13px}.support{font-size:13px;color:var(--muted);margin:5px 0 12px}.field{margin:15px 0}.field label{display:block;font-weight:650;font-size:14px;margin-bottom:6px}.field small{display:block;color:var(--muted);font-size:12px;margin-top:5px}.row{display:flex;gap:10px;align-items:end;flex-wrap:wrap}.row>*{min-width:0}.row .field{flex:1}.row .grow{flex:1;min-width:150px}.row button{flex-shrink:0}.split{display:grid;grid-template-columns:1fr 1fr;gap:14px}.split .field{margin:10px 0}.control{display:block;width:100%;border:1px solid #39536a;background:var(--inset);color:var(--text);border-radius:9px;padding:12px;line-height:1.45;font-size:16px;min-height:45px}.control::placeholder{color:#7891a7}.control:focus{border-color:var(--teal)}textarea{resize:vertical}.code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:14px;white-space:pre;tab-size:4;min-height:160px}button,.button{border:1px solid #3a5369;background:#182e41;color:var(--text);border-radius:9px;padding:11px 15px;cursor:pointer;font-weight:650;font-size:14px;line-height:1.45;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;text-align:center;min-height:44px}button:hover,.button:hover{background:#21394d;text-decoration:none}.primary{background:var(--teal);border-color:var(--teal);color:#082121}.primary:hover{background:#9efff0}button:disabled{opacity:.43;cursor:not-allowed}details summary{cursor:pointer;font-weight:650;font-size:15px;color:var(--teal2)}details .control{font-family:ui-monospace,monospace;font-size:13px}.field.compact{margin:8px 0}.aside{position:sticky;top:15px}.preview{border:1px solid #31566c;border-radius:13px;background:#091420;padding:16px;margin:0 0 16px}.preview .accent{color:var(--teal);font-size:12px;font-weight:700;letter-spacing:.06em}.preview h3{font-size:25px;font-weight:750;margin:7px 0 10px;letter-spacing:-.03em;overflow-wrap:anywhere}.preview-stage{display:grid;place-items:center;min-height:102px;background:#0d2030;border:1px dashed #3c6279;border-radius:9px;text-align:center;color:#b3ccdc;padding:14px;font-size:14px}.preview-stage b{display:block;color:#d7e8f3}.preview pre{margin:10px 0 0;background:#132538;border-radius:8px;color:#c1fcee;font-size:11px;padding:10px;white-space:pre-wrap;overflow-wrap:anywhere;max-height:200px;overflow:auto}.preview p{font-size:13px;margin:9px 0 0;overflow-wrap:anywhere}.review-row{padding:12px 0;border-top:1px solid var(--line)}.review-row p{margin:7px 0 0;color:#c8dae8;font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere}.review-label{color:var(--teal);font-weight:700;font-size:12px}.metric{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);padding-bottom:14px;gap:10px}.metric b{color:var(--text);font-size:15px}.approval{margin-top:16px;border-top:1px solid var(--line);padding-top:16px}.check{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:#dce8f0;cursor:pointer}.check input{width:19px;height:19px;flex-shrink:0;accent-color:var(--teal);margin:3px 0}.full{width:100%;margin-top:10px}.status{font-size:13px;color:var(--muted);min-height:20px;margin-top:8px}.status.error{color:#ffaba9}.status.ok{color:var(--teal2)}.review-list{padding-left:20px;margin:7px 0 0;font-size:13px;color:var(--muted)}.notice{font-size:12px;color:var(--muted);margin-top:12px}.mini-heading{color:#cadce9;font-weight:700;font-size:13px;margin:8px 0}.divider{border:0;border-top:1px solid var(--line);margin:14px 0}.import-panel{padding:0;margin:0}.small{font-size:13px}.hidden{display:none!important}.draft-tools{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:end}.actions{display:flex;gap:10px;flex-wrap:wrap}.actions>*{flex:1}.feedback{padding:10px 12px;border-radius:8px;background:#0e2231;overflow-wrap:anywhere}.feedback:empty{display:none}@media(max-width:820px){.layout{grid-template-columns:1fr}.aside{position:static}.heading{align-items:start}.card{padding:17px}.split{grid-template-columns:1fr}.nav{gap:10px}.heading .pill{margin-top:4px}}@media(max-width:420px){.draft-tools{grid-template-columns:1fr}.draft-tools button{width:100%}.row .field{flex-basis:100%}.row button{width:100%}.actions>*{flex-basis:100%}}
+</style>
+</head>
+<body>
+<header><div><div class="brand"><span class="brand-mark" aria-hidden="true">O</span>Owl Flight Lab <span style="color:var(--muted);font-weight:400">/ Video Planner</span></div><nav class="nav"><a href="../flight-lab/" target="_blank" rel="noopener">Flight Lab</a><a href="https://github.com/omcortez/omar-cortez-stem-portfolio/actions/workflows/owl-flight-videos.yml" target="_blank" rel="noopener">GitHub renderer</a></nav></div></header>
+<main>
+<div class="heading"><div><h1>Plan your next video</h1><p class="lead">Create or import a Short, review the narration and flight code, then approve the exact script before rendering.</p></div><span id="stateBadge" class="pill" role="status">Draft · not approved</span></div>
+<div class="layout">
+<div>
+<section class="card">
+<div class="section-head"><h2>Draft library</h2><button id="newDraft" type="button">New draft</button></div>
+<div class="draft-tools"><div><label class="mini-heading" for="template">Start from a template</label><select class="control" id="template"><option value="">Select a lesson</option></select></div><button id="loadTemplate" type="button">Load</button></div>
+<div class="draft-tools" style="margin-top:10px"><div><label class="mini-heading" for="saved">Saved on this device</label><select class="control" id="saved"><option value="">Select a saved draft</option></select></div><button id="loadSaved" type="button">Open</button></div>
+<div class="actions" style="margin-top:11px"><button id="saveDraft" type="button">Save draft</button><button id="downloadDraft" type="button">Download JSON</button></div>
+<p class="status" id="draftStatus" role="status"></p>
+<hr class="divider">
+<details id="importDetails"><summary>Import a script from ChatGPT</summary><p class="support">Paste the episode JSON, then edit or approve it below. Do not include private student information.</p><textarea class="control" id="importText" rows="5" placeholder='{"id":"my-lesson","title":"...","commands":[...]}'> </textarea><div class="actions" style="margin-top:8px"><button id="importBtn" type="button">Import script</button><button id="copyPrompt" type="button">Copy ChatGPT prompt</button></div><p class="status" id="importStatus" role="status"></p></details>
+</section>
+<form id="editor" novalidate>
+<section class="card" style="margin-top:16px">
+<div class="section-head"><h2>Video details</h2></div>
+<div class="field"><label for="title">YouTube title</label><input class="control" id="title" maxlength="100" required></div>
+<div class="split"><div class="field"><label for="hook">On-screen headline</label><input class="control" id="hook" maxlength="55" required></div><div class="field"><label for="lesson">Key takeaway</label><input class="control" id="lesson" maxlength="60" required></div></div>
+<div class="field"><label for="hash">Practice field</label><select class="control" id="hash"><option value="#program-4">Pilot School</option><option value="#program-1">Flight Hangar</option><option value="#program-2">Sunset Ridge</option><option value="#program-3">Freight Yard</option></select></div>
+</section>
+<section class="card">
+<h2>Narration</h2><p class="support">Write the words the narrator should speak, in order. Aim for 60–110 words total.</p>
+<div class="field"><label for="intro">Opening hook</label><textarea class="control" id="intro" rows="2" maxlength="130" required></textarea><small>One short introduction. It also appears on-screen.</small></div>
+<div class="field"><label for="narration">Main explanation</label><textarea class="control" id="narration" rows="5" maxlength="1150" required></textarea><small>Describe what the code does, what to observe, and why it matters.</small></div>
+<div class="field"><label for="outro">Closing / call to action</label><textarea class="control" id="outro" rows="3" maxlength="260" required></textarea></div>
+</section>
+<section class="card">
+<h2>Flight demonstration</h2><p class="support">The renderer supplies the import, drone setup, pairing, and close commands. Paste only the flight commands. Short bounded loops are supported.</p>
+<div class="field"><label for="commands">Python commands</label><textarea class="control code" id="commands" rows="7" spellcheck="false" required></textarea><small>Start with takeoff and include landing. Up to 35 lines. Longer code appears as a labeled excerpt; the complete program is saved with the video.</small></div>
+<div class="field"><label for="practice">Student practice challenge</label><input class="control" id="practice" maxlength="100" required></div>
+<div class="field"><label for="description">YouTube description</label><textarea class="control" id="description" rows="4" maxlength="1000" required></textarea></div>
+<div class="field"><label for="id">Episode ID</label><input class="control" id="id" maxlength="63" pattern="[a-z0-9][a-z0-9-]*" required><small>Lowercase letters, numbers, and hyphens. Used to name the output folder.</small></div>
+</section>
+</form>
+</div>
+<aside class="aside">
+<section class="card" id="review">
+<div class="section-head"><h2>Review & approve</h2><span class="pill" id="wordCount">0 words</span></div>
+<div class="metric"><span>Estimated narration</span><b id="estimate">0 sec</b></div>
+<div class="preview"><div class="accent">OWL FLIGHT LAB / SHORT PREVIEW</div><h3 id="previewHook">Your video headline</h3><div class="preview-stage"><div><b>Simulator recording</b><span id="previewField">Pilot School</span><br>Actual footage appears after rendering.</div></div><p id="previewLesson"></p><pre id="previewCode"></pre><p id="previewPractice"></p></div>
+<div class="review-row"><div class="review-label">Opening</div><p id="reviewIntro"></p></div>
+<div class="review-row"><div class="review-label">Explanation</div><p id="reviewMain"></p></div>
+<div class="review-row"><div class="review-label">Closing</div><p id="reviewOutro"></p></div>
+<div class="approval">
+<label class="check"><input type="checkbox" id="approve"><span>I reviewed the exact narration, lesson details and Python flight commands and approve this script for rendering.</span></label>
+<p id="validateStatus" class="status" role="status"></p>
+<button id="copyApproved" class="primary full" type="button" disabled>Copy approved script JSON</button>
+<button id="exportApproved" class="full" type="button" disabled>Download approved script</button>
+<div id="copyFallback" class="hidden"><label class="mini-heading" for="payload">Copy this JSON manually</label><textarea class="control" id="payload" rows="4" readonly></textarea></div>
+<p id="copyStatus" class="status" role="status"></p>
+<hr class="divider">
+<h3>Generate in GitHub</h3><ol class="review-list"><li>Open the renderer and select <b>Run workflow</b>.</li><li>Choose <b>custom</b> and paste the JSON into <b>script_json</b>.</li><li>Select a narrator and check <b>script_approved</b>.</li><li>Run, then download the finished video package.</li></ol>
+<a class="button full" href="https://github.com/omcortez/omar-cortez-stem-portfolio/actions/workflows/owl-flight-videos.yml" target="_blank" rel="noopener">Open GitHub renderer</a>
+<p class="notice">Drafts are stored locally in this browser. GitHub is a separate signed-in step; the planner does not upload or publish anything. The repository and its workflow logs are public, so keep scripts free of personal data.</p>
+</div>
+</section>
+</aside>
+</div></main>
+<script>
+"use strict";
+const TEMPLATES = [{"id":"01-first-flight","title":"CoDrone EDU Python: control takeoff, hover and landing","hook":"Build a stable flight","lesson":"Establish a repeatable flight sequence.","hash":"#program-4","commands":["drone.takeoff()","drone.hover(3)","drone.land()"],"intro":"Start with a repeatable autonomous flight sequence.","narration":"This program isolates vertical control from horizontal movement. Take off, hold altitude for three seconds, and land. The hover duration is a parameter, so changing it directly affects flight timing. Watch the simulated altitude readout throughout the sequence.","practice":"Compare a 3-second and 5-second hover.","outro":"Change the hover duration to five seconds and compare the two flight times. Practice in Owl Flight Lab.","description":"Build a repeatable baseline flight before writing more complex autonomous routines. Observe altitude and flight duration, then adjust the hover parameter to compare the results."},{"id":"02-distance","title":"CoDrone EDU Python: control flight distance and speed","hook":"Program precise movement","lesson":"Control distance, units, and speed.","hash":"#program-4","commands":["drone.takeoff()","drone.move_forward(1, \"m\", 0.5)","drone.hover(1)","drone.move_backward(1, \"m\", 0.5)","drone.land()"],"intro":"Program a flight path using displacement instead of joystick timing.","narration":"The move forward method accepts three parameters: distance, units, and target speed. Here, the drone travels one meter at zero point five meters per second. The backward command reverses the displacement without changing heading. Watch how closely the drone returns to its starting position.","practice":"Compare 0.5 m and 1 m flight paths.","outro":"Reduce the distance to half a meter and compare the flight paths. Test both in Owl Flight Lab.","description":"Use distance-based movement to plan autonomous routes. Learn the three method parameters, inspect displacement, and experiment with the target distance. Physical hardware may behave differently."},{"id":"03-yaw","title":"CoDrone EDU Python: yaw vs. lateral movement","hook":"Control drone heading","lesson":"Yaw rotates the heading, not position.","hash":"#program-4","commands":["drone.takeoff()","drone.turn_right(90)","drone.hover(1)","drone.turn_left(90)","drone.land()"],"intro":"Yaw changes heading. Roll moves the drone laterally.","narration":"A ninety degree right turn changes the heading without commanding lateral movement. Holding position between turns makes the change visible. The left turn returns the drone to its original heading. This distinction matters when planning an autonomous route, because forward movement follows the aircraft's orientation.","practice":"Compare 45-degree and 90-degree turns.","outro":"Repeat the sequence with forty-five degree turns. Check the heading indicator in Owl Flight Lab.","description":"Understand the difference between a yaw rotation and lateral movement. Practice relative heading changes while observing the simulator's compass."}];
+const fields=["id","title","hook","lesson","hash","commands","intro","narration","practice","outro","description"];
+const limits={title:100,hook:55,lesson:60,intro:130,narration:1150,practice:100,outro:260,description:1000};
+const maps={"#program-1":"Flight Hangar","#program-2":"Sunset Ridge","#program-3":"Freight Yard","#program-4":"Pilot School"};
+const $=id=>document.getElementById(id);
+const STORE="owl.video.planner.v1";
+const blank=()=>({id:"new-flight-video",title:"",hook:"",lesson:"",hash:"#program-4",commands:["drone.takeoff()","drone.hover(2)","drone.land()"],intro:"",narration:"",practice:"",outro:"",description:""});
+let approvedSnapshot=null;
+let drafts={};
+function restore(){try{const x=JSON.parse(localStorage.getItem(STORE)||"{}");drafts=x.drafts||{};return x.current}catch{return null}}
+function data(){const e={};for(const f of fields){const v=$(f).value;e[f]=f==="commands"?v.split(/\r?\n/).filter((line,i,a)=>line.trim()||i>0&&i<a.length-1):v.trim().replace(/\s+/g," ")}return e}
+function persist(){try{localStorage.setItem(STORE,JSON.stringify({drafts,current:data()}));return true}catch{return false}}
+function report(id,message,error=false){const p=$(id);p.textContent=message;p.className="status "+(error?"error":"ok")}
+function fill(e){for(const f of fields){$(f).value=f==="commands"?(Array.isArray(e[f])?e[f].join("\n"):""):String(e[f]??"")}resetApproval();refresh(true)}
+function option(select,value,label){const o=document.createElement("option");o.value=value;o.textContent=label;select.append(o)}
+function refreshSaved(){const selected=$("saved").value;$("saved").replaceChildren();option($("saved"),"","Select a saved draft");for(const [id,e] of Object.entries(drafts)){option($("saved"),id,e.title||id)}if(Object.hasOwn(drafts,selected))$("saved").value=selected}
+function issues(e){
+ const x=[];
+ if(!/^[a-z0-9][a-z0-9-]{0,62}$/.test(e.id))x.push("Use a valid lowercase episode ID.");
+ if(!Object.hasOwn(maps,e.hash))x.push("Choose a supported practice field.");
+ for(const [f,n] of Object.entries(limits))if(!e[f]||e[f].length>n)x.push("Complete "+({hook:"headline",lesson:"takeaway",intro:"opening",narration:"explanation",outro:"closing"}[f]||f)+".");
+ if(e.commands.length<1||e.commands.length>35||e.commands.some(l=>l.length>100))x.push("Use 1–35 code lines, each at most 100 characters.");
+ if(!e.commands.some(l=>/\bdrone\.takeoff\s*\(/.test(l))||!e.commands.some(l=>/\bdrone\.land\s*\(/.test(l)))x.push("Include a takeoff and a landing command.");
+ if(e.commands.some(l=>/^\s*(from |import |while )/.test(l)))x.push("Use drone commands and bounded for loops without imports or while loops.");
+ if(words(e)>140)x.push("Keep spoken narration at 140 words or fewer.");
+ return x
+}
+function words(e){return [e.intro,e.narration,e.outro].join(" ").trim().split(/\s+/).filter(Boolean).length}
+function resetApproval(){approvedSnapshot=null;$("approve").checked=false;$("copyFallback").classList.add("hidden");$("copyStatus").textContent=""}
+function refresh(save=false){
+ const e=data(),errors=issues(e),w=words(e);
+ $("wordCount").textContent=w+" words";$("estimate").textContent="~"+Math.round(w/145*60)+" sec";
+ $("previewHook").textContent=e.hook||"Your video headline";$("previewField").textContent=maps[e.hash]||"Choose a practice field";$("previewLesson").textContent=e.lesson;
+ const full=["from codrone_edu.drone import *","","drone = Drone()","drone.pair()",...e.commands,"drone.close()"];
+ $("previewCode").textContent=full.length<=10?full.join("\n"):e.commands.slice(0,10).join("\n")+"\n… (full code in main.py)";
+ $("previewPractice").textContent=e.practice?"Practice: "+e.practice:"";$("reviewIntro").textContent=e.intro||"No opening yet.";$("reviewMain").textContent=e.narration||"No explanation yet.";$("reviewOutro").textContent=e.outro||"No closing yet.";
+ const ready=!errors.length;const approved=ready&&approvedSnapshot===JSON.stringify(e)&&$("approve").checked;
+ $("approve").disabled=!ready;$("copyApproved").disabled=!approved;$("exportApproved").disabled=!approved;
+ $("stateBadge").textContent=approved?"Approved · ready to render":"Draft · not approved";$("stateBadge").classList.toggle("approved",approved);
+ report("validateStatus",errors.length?errors.join(" "):approved?"Approved. Copy the exact script below.":"Draft complete. Review the script before approving.",!!errors.length);
+ if(save)persist()
+}
+function requireReplace(){return !data().title||confirm("Replace the current draft? Save it first if you want to keep it.")}
+function download(e,name){const blob=new Blob([JSON.stringify(e,null,2)+"\n"],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+async function copy(text,status,approved=false){try{await navigator.clipboard.writeText(text);report(status,approved?"Approved script copied. Paste it into GitHub.":"Prompt copied.")}catch{if(approved){$("copyFallback").classList.remove("hidden");$("payload").value=text;$("payload").focus();$("payload").select();report(status,"Clipboard unavailable. Copy the selected JSON manually.")}else{$("importText").value=text;$("importText").focus();$("importText").select();report(status,"Clipboard unavailable. Copy the selected prompt.")}}}
+for(const e of TEMPLATES)option($("template"),e.id,e.title);
+$("loadTemplate").onclick=()=>{const e=TEMPLATES.find(x=>x.id===$("template").value);if(e&&requireReplace())fill(e)};
+$("newDraft").onclick=()=>{if(requireReplace())fill(blank())};
+$("saveDraft").onclick=()=>{const e=data();if(!/^[a-z0-9][a-z0-9-]{0,62}$/.test(e.id)){report("draftStatus","Give this draft a valid episode ID first.",true);return}drafts[e.id]=e;if(!persist()){report("draftStatus","Local storage unavailable. Download the draft instead.",true);return}refreshSaved();$("saved").value=e.id;report("draftStatus","Draft saved on this device.")};
+$("loadSaved").onclick=()=>{const e=drafts[$("saved").value];if(e&&requireReplace())fill(e)};
+$("downloadDraft").onclick=()=>download(data(),(data().id||"draft")+".json");
+$("editor").addEventListener("input",()=>{resetApproval();refresh(true)});$("editor").addEventListener("change",()=>{resetApproval();refresh(true)});$("editor").addEventListener("submit",e=>e.preventDefault());
+$("approve").onchange=()=>{approvedSnapshot=$("approve").checked&&!issues(data()).length?JSON.stringify(data()):null;refresh()};
+$("copyApproved").onclick=()=>{if(approvedSnapshot===JSON.stringify(data()))copy(approvedSnapshot,"copyStatus",true)};
+$("exportApproved").onclick=()=>{if(approvedSnapshot===JSON.stringify(data()))download(data(),data().id+"-approved.json")};
+$("importBtn").onclick=()=>{try{const e=JSON.parse($("importText").value.trim());if(!e||typeof e!=="object"||Array.isArray(e)||Object.keys(e).length!==fields.length||!fields.every(f=>Object.hasOwn(e,f))||!Array.isArray(e.commands)||e.commands.some(x=>typeof x!=="string")||fields.some(f=>f!=="commands"&&typeof e[f]!=="string"))throw Error("Expected one Owl Flight Lab episode JSON object with all 11 fields.");if(!Object.hasOwn(maps,e.hash))throw Error("Select one of the supported practice fields (#program-1 to #program-4).");if(requireReplace()){fill(e);report("importStatus","Imported. Review and approve the draft.")}}catch(err){report("importStatus",err.message,true)}};
+const prompt="Write one Owl Flight Lab YouTube Short about [TOPIC] for middle/high school drone teams. Use a professional STEM instructor tone, a 60–110 word spoken script, and short CoDrone EDU Python commands with takeoff and landing. Return ONLY valid, compact JSON with exactly these fields: id (lowercase slug), title (max 100 chars), hook (max 55), lesson (max 60), hash (choose #program-4 Pilot School, #program-1 Hangar, #program-2 Ridge, or #program-3 Freight Yard), commands (array of Python source lines; simulator automatically adds imports, pairing and close; no imports, bounded for loops only), intro (max 130), narration (max 1150), practice (max 100), outro (max 260), description (max 1000). Do not invent unsupported CoDrone methods. Include no personal or student information.";
+$("copyPrompt").onclick=()=>copy(prompt,"importStatus");
+const prior=restore();refreshSaved();fill(prior&&fields.every(f=>Object.hasOwn(prior,f))?prior:TEMPLATES[0]);
+</script>
+</body>
+</html>

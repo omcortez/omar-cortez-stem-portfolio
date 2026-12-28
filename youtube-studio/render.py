@@ -6,6 +6,7 @@ import argparse
 import functools
 import http.server
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -18,6 +19,7 @@ from urllib.parse import urlencode
 from PIL import Image, ImageDraw, ImageFont
 from playwright.sync_api import sync_playwright
 from narration import Narrator, VOICES, DEFAULT_VOICE, PREVIEW
+from episode_validation import parse_custom, validate_episode
 
 HERE = Path(__file__).resolve().parent
 PUBLIC_SITE = "https://omcortez.github.io/omar-cortez-stem-portfolio/flight-lab/"
@@ -99,15 +101,21 @@ def frame(episode, scene, path, screenshot=None):
     draw = ImageDraw.Draw(image)
     draw.rounded_rectangle((66, 395, 350, 441), 11, fill=BG)
     draw.text((81, 401), "SIMULATOR FOOTAGE", font=font(22, True), fill=TEAL)
-    draw.text((48, 1083), episode["lesson"], font=font(37, True), fill=WHITE)
+    lesson_font = next((font(n, True) for n in range(37, 29, -1) if draw.textlength(episode["lesson"], font=font(n, True)) <= 984), None)
+    if lesson_font is None:
+        raise ValueError("Lesson takeaway is too wide for the Short.")
+    draw.text((48, 1083), episode["lesson"], font=lesson_font, fill=WHITE)
     draw.rounded_rectangle((48, 1152, 1032, 1574), 22, fill=CARD, outline="#274457", width=2)
-    draw.text((75, 1170), "main.py", font=font(32, True), fill=MUTED)
     code_lines = source(episode).splitlines()
-    f = font(34, mono=True)
+    excerpt = len(code_lines) > 10 or any(draw.textlength(line, font=font(34, mono=True)) > 900 for line in code_lines)
+    if excerpt:
+        code_lines = episode["commands"][:10]
+    f = font(29 if excerpt else 34, mono=True)
+    draw.text((75, 1170), "main.py · excerpt" if excerpt else "main.py", font=font(32, True), fill=MUTED)
     for i, line in enumerate(code_lines):
         if draw.textlength(line, font=f) > 900:
-            raise ValueError("Code line too wide for Short")
-        color = TEAL if line.startswith("drone.") and line not in ("drone.pair()", "drone.close()") else WHITE
+            line = line[:max(1, int(900 / draw.textlength("M", font=f)) - 1)] + "…"
+        color = TEAL if line.lstrip().startswith("drone.") and line not in ("drone.pair()", "drone.close()") else WHITE
         draw.text((78, 1220 + i*33), line, font=f, fill=color)
     label = {"intro": "YOUR MISSION", "demo": "WATCH THE FLIGHT", "outro": "YOUR TURN"}[scene]
     prompt = {"intro": episode["intro"], "demo": episode["lesson"], "outro": episode["practice"]}[scene]
@@ -242,6 +250,7 @@ def compose(episode, clip, temp, output, narrator):
     (output / "captions.srt").write_text("\n".join(subtitles), encoding="utf-8")
     shutil.copyfile(temp / "intro.png", output / "cover.png")
     (output / "main.py").write_text(source(episode), encoding="utf-8")
+    (output / "approved-script.json").write_text(json.dumps(episode, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     track = urlencode({"utm_source":"youtube", "utm_medium":"video", "utm_campaign":"python-shorts",
                        "utm_content":episode["id"]})
     link = PUBLIC_SITE + "?" + track + episode["hash"]
@@ -263,6 +272,9 @@ def compose(episode, clip, temp, output, narrator):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--episode", default="all")
+    parser.add_argument("--script-file", type=Path, help="Custom JSON script, or set OWL_CUSTOM_EPISODE.")
+    parser.add_argument("--approved", action="store_true", help="Confirm the exact script has been reviewed.")
+    parser.add_argument("--validate-only", action="store_true", help="Check the selected script and frame layout without rendering.")
     parser.add_argument("--voice", choices=VOICES, default=DEFAULT_VOICE)
     parser.add_argument("--site", type=Path, default=HERE.parent / "dist" / "flight-lab")
     parser.add_argument("--output", type=Path, default=HERE / "output")
@@ -276,13 +288,29 @@ def main():
             narrator.speak(PREVIEW, destination / (voice + ".wav"), voice=voice)
         (destination / "preview-script.txt").write_text(PREVIEW + "\n", encoding="utf-8")
         return
+    try:
+        if args.episode == "custom":
+            raw = args.script_file.read_text(encoding="utf-8") if args.script_file else os.environ.get("OWL_CUSTOM_EPISODE", "")
+            selected = [parse_custom(raw)]
+        else:
+            episodes = json.loads((HERE / "episodes.json").read_text(encoding="utf-8"))
+            selected = [validate_episode(e) for e in episodes if args.episode in ("all", e["id"])]
+        if not selected:
+            raise ValueError("Unknown episode id")
+        with tempfile.TemporaryDirectory(prefix="owl-script-check-") as tmp:
+            for e in selected:
+                for scene in ("intro", "demo", "outro"):
+                    frame(e, scene, Path(tmp) / (scene + ".png"))
+                print("Script and layout validated:", e["id"], flush=True)
+    except (ValueError, OSError, TypeError) as exc:
+        parser.error(str(exc))
+    if args.validate_only:
+        return
+    if not args.approved:
+        parser.error("Review the script first, then check script_approved in GitHub or use --approved locally.")
     site = args.site.resolve()
     if not (site / "index.html").exists() or not (site / "lab-worker.js").exists():
         parser.error("Point --site at the built flight-lab folder with index.html and lab-worker.js")
-    episodes = json.loads((HERE / "episodes.json").read_text(encoding="utf-8"))
-    selected = [e for e in episodes if args.episode in ("all", e["id"])]
-    if not selected:
-        parser.error("Unknown episode id")
     narrator = Narrator(args.voice)
     server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(QuietHandler, directory=str(site)))
     thread = threading.Thread(target=server.serve_forever, daemon=True)

@@ -18,6 +18,7 @@ Each completed episode includes:
 - main.py — the exact code played in the simulator.
 - upload.txt — title, description, practice link and tags.
 - flight-validation.json — the simulator console and final flight state.
+- approved-script.json — the exact episode script used to produce the video.
 
 The generator refuses to package a flight that errors, collides, or fails to finish
 landed. Watch each finished clip before publishing. Narration is generated offline
@@ -25,24 +26,28 @@ by the Kokoro-82M neural speech model (Apache-2.0), using full-precision release
 verified by SHA256. No paid API or music is used. The first run downloads the model
 and voices. There is no fallback to the old robotic speech engine.
 
-## Run on GitHub (recommended)
+## Plan and approve a video
 
-1. Open the repository's Actions tab.
-2. Select **Owl Flight Lab | Video Studio**. Select **Run workflow**.
-3. Choose the default branch and an episode, or **all** for the first batch. Choose the narrator (default: am_michael). Start the run.
-4. When the run completes, open it and download **owl-flight-lab-youtube** under Artifacts.
-5. Unzip the package and review the MP4, captions and upload text for each finished episode.
+Open the [Owl Flight Lab Video Planner](https://omcortez.github.io/omar-cortez-stem-portfolio/video-planner/).
 
-To compare the three narrators before producing videos, select the **voice-preview**
-episode. It generates a WAV sample of the same script for each voice. Choose
-**am_michael** (male), **am_fenrir** (male), or **af_heart** (female) on your final run.
+1. Start a new draft, choose one of the three existing templates, or import episode JSON from ChatGPT. Use the built-in **Copy ChatGPT prompt** button to request a compatible script.
+2. Edit the title, headline, narration, Python commands, practice task and YouTube description. Select a practice field.
+3. Review the storyboard, exact spoken words and full flight commands in the editor. The duration is an estimate, not a rendered audio preview.
+4. Save the draft or download its JSON if you want to review it later. Drafts are local to your browser, not synced to other devices.
+5. Check the approval box. Editing the draft clears approval. Copy the approved script JSON.
+6. Open the GitHub renderer from the planner. Select **Run workflow** on the main branch, choose **custom**, paste the copied JSON into **script_json**, choose a narrator, check **script_approved**, then run.
+7. When the run succeeds, download **owl-flight-lab-youtube** under Artifacts. Review each finished MP4, captions, cover and upload text before uploading manually.
 
-Run the production workflow whenever you request it. A push to main that changes
-the renderer, neural narrator, requirements, or workflow also automatically builds
-the first batch and voice samples to verify the production pipeline. It never uploads
-to YouTube, uses no
-YouTube API credentials, and does not change the live simulator. GitHub hosted runner
-availability and any applicable usage limits depend on your account.
+For an existing built-in episode, choose its ID (or **all**) after reviewing the
+corresponding scripts in episodes.json, then check **script_approved**.
+For narration-only samples, choose **voice-preview**; no video or approval is needed.
+The available voices are **am_michael** (male), **am_fenrir** (male), or **af_heart** (female).
+
+A push to main validates the scripts and layout but does not render new videos.
+Every production run requires a manual approval. No YouTube API credentials or paid
+narration API are needed. GitHub hosted runner availability and applicable usage
+limits depend on your account. The repository and action logs are public; don't
+include private student information in scripts.
 
 ## Create your dedicated channel
 
@@ -71,7 +76,7 @@ python3 -m venv .venv
 source .venv/bin/activate
 pip install -r youtube-studio/requirements.txt
 python -m playwright install --with-deps chromium
-python youtube-studio/render.py --episode all --voice am_michael --site dist/flight-lab
+python youtube-studio/render.py --episode all --approved --voice am_michael --site dist/flight-lab
 ```
 
 To hear voice previews locally, run `python youtube-studio/render.py --episode voice-preview`.
@@ -83,11 +88,24 @@ of the committed site, so student accounts and external URLs are not needed.
 
 ## Add new topics
 
-Append a reviewed lesson to episodes.json with a unique ID, simulator deep link,
-commands, hook, narration and practice challenge. Keep commands short enough to
-fit the on-screen panel, and update the workflow's episode choices if needed.
-Check that every command works in the current simulator and real-hardware claims
-match the CoDrone EDU documentation. The narration and covers are generated from
-reviewed episode scripts, not from hallucinated AI flight footage. A recurring
-render schedule should be added only after the first batch has been reviewed;
-otherwise it would regenerate duplicate videos.
+Generate a custom script from the planner without modifying the repository.
+For local runs, download the approved JSON and use:
+
+```bash
+python youtube-studio/render.py --episode custom --script-file my-topic-approved.json --validate-only
+python youtube-studio/render.py --episode custom --script-file my-topic-approved.json --approved
+```
+
+Custom scripts use the four programming-practice fields, up to 35 lines of
+Python flight commands, and up to 140 spoken words. Include takeoff and landing;
+the renderer adds the standard import, drone setup, pairing and close. Use
+supported simulator methods, variables, conditional statements and bounded
+for loops. Long code is shown as a labeled excerpt; all code is included in
+main.py. Imports, while loops and arbitrary Python are intentionally excluded.
+A flight that errors, collides, or fails to finish landed is rejected.
+Check hardware claims against the CoDrone EDU documentation. The planner's
+storyboard is not a simulator run; GitHub checks the exact layout and flight.
+
+To add permanent starter templates, append a reviewed lesson to episodes.json
+with a unique ID, a supported map hash, the commands and all narration fields.
+Keep the planner templates in sync if adding new built-in episodes.

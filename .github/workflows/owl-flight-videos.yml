@@ -4,17 +4,24 @@ on:
   push:
     branches: [main]
     paths:
-      - 'youtube-studio/narration.py'
-      - 'youtube-studio/requirements.txt'
-      - 'youtube-studio/render.py'
+      - 'youtube-studio/**'
       - '.github/workflows/owl-flight-videos.yml'
+      - 'dist/video-planner/**'
   workflow_dispatch:
     inputs:
       episode:
-        description: Choose a video, all three, or preview the three narrators
+        description: Choose a reviewed template, custom script, or narrator previews
         type: choice
-        options: [all, 01-first-flight, 02-distance, 03-yaw, voice-preview]
-        default: all
+        options: [custom, all, 01-first-flight, 02-distance, 03-yaw, voice-preview]
+        default: custom
+      script_json:
+        description: For custom, paste the one-line JSON from Video Planner
+        type: string
+        required: false
+      script_approved:
+        description: I have reviewed and approved the exact script and flight code
+        type: boolean
+        default: false
       voice:
         description: Neural narrator (American English)
         type: choice
@@ -30,9 +37,24 @@ concurrency:
 
 jobs:
   render:
-    runs-on: ubuntu-24.04 # Keep the runner compatible with pinned Playwright 1.52.0.
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
+      - name: Require final script approval
+        if: github.event_name == 'workflow_dispatch' && inputs.episode != 'voice-preview'
+        env:
+          APPROVED: ${{ inputs.script_approved }}
+          EPISODE: ${{ inputs.episode }}
+          OWL_CUSTOM_EPISODE: ${{ inputs.script_json }}
+        run: |
+          if [ "$APPROVED" != "true" ]; then
+            echo "::error::Review the exact narration and flight code, then check script_approved."
+            exit 1
+          fi
+          if [ "$EPISODE" = "custom" ] && [ -z "$OWL_CUSTOM_EPISODE" ]; then
+            echo "::error::Paste the approved one-line script JSON from Video Planner."
+            exit 1
+          fi
       - uses: actions/checkout@v6
       - uses: actions/setup-python@v6
         with:
@@ -44,31 +66,38 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y ffmpeg espeak-ng fonts-dejavu-core
           python -m pip install -r youtube-studio/requirements.txt
-      - name: Install recording browser
+      - name: Test narration input types
+        run: python youtube-studio/test_narration.py
+      - name: Validate script and layout
         if: github.event_name == 'push' || inputs.episode != 'voice-preview'
+        env:
+          EPISODE: ${{ inputs.episode || 'all' }}
+          OWL_CUSTOM_EPISODE: ${{ inputs.script_json }}
+        run: |
+          python youtube-studio/test_episode_validation.py
+          python youtube-studio/render.py --episode "$EPISODE" --validate-only
+      - name: Install recording browser
+        if: github.event_name == 'workflow_dispatch' && inputs.episode != 'voice-preview'
         run: python -m playwright install --with-deps chromium
       - name: Cache neural narrator assets
+        if: github.event_name == 'workflow_dispatch'
         uses: actions/cache@v5
         with:
           path: youtube-studio/.voice-models
           key: kokoro-full-v1.0-voices-v1.1-release-beb0d184
-      - name: Test narration input types
-        run: python youtube-studio/test_narration.py
       - name: Prepare neural voice models
+        if: github.event_name == 'workflow_dispatch'
         run: python youtube-studio/narration.py
-      - name: Generate narrator samples after engine changes
-        if: github.event_name == 'push'
+      - name: Record and produce approved videos
+        if: github.event_name == 'workflow_dispatch'
         env:
+          EPISODE: ${{ inputs.episode }}
+          NARRATOR: ${{ inputs.voice }}
+          OWL_CUSTOM_EPISODE: ${{ inputs.script_json }}
           ONNX_PROVIDER: CPUExecutionProvider
-        run: python youtube-studio/render.py --episode voice-preview --output youtube-studio/output
-      - name: Record and produce videos
-        env:
-          EPISODE: ${{ inputs.episode || 'all' }}
-          NARRATOR: ${{ inputs.voice || 'am_michael' }}
-          ONNX_PROVIDER: CPUExecutionProvider
-        run: python youtube-studio/render.py --episode "$EPISODE" --voice "$NARRATOR" --site dist/flight-lab --output youtube-studio/output
+        run: python youtube-studio/render.py --episode "$EPISODE" --approved --voice "$NARRATOR" --site dist/flight-lab --output youtube-studio/output
       - name: Save upload-ready video package
-        if: always()
+        if: always() && github.event_name == 'workflow_dispatch'
         uses: actions/upload-artifact@v6
         with:
           name: owl-flight-lab-youtube
