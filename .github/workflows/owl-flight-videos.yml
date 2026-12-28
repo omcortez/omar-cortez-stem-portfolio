@@ -65,7 +65,6 @@ jobs:
         id: target
         env:
           EVENT: ${{ github.event_name }}
-          APPROVED_AF_HEART_PUSH: ${{ github.event_name == 'push' && github.event.head_commit.message == 'Render approved Fast Track lesson with AF Heart' }}
           REQUESTED: ${{ inputs.episode }}
           NARRATOR: ${{ inputs.voice }}
         run: |
@@ -73,17 +72,6 @@ jobs:
             echo "render=true" >> "$GITHUB_OUTPUT"
             echo "episode=$REQUESTED" >> "$GITHUB_OUTPUT"
             echo "voice=$NARRATOR" >> "$GITHUB_OUTPUT"
-          elif [ "$APPROVED_AF_HEART_PUSH" = true ]; then
-            python - <<'PYAPPROVAL'
-          import hashlib, json
-          from pathlib import Path
-          episode = next(e for e in json.loads(Path("youtube-studio/episodes.json").read_text()) if e["id"] == "04-fast-track-25")
-          digest = hashlib.sha256(json.dumps(episode, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode()).hexdigest()
-          assert digest == "424c7593f4c260e2b026693bde63977f72c18099cc8e8dc31414aa45d0f91f3e", "The approved script changed; review it before rendering."
-          PYAPPROVAL
-            echo "render=true" >> "$GITHUB_OUTPUT"
-            echo "episode=04-fast-track-25" >> "$GITHUB_OUTPUT"
-            echo "voice=af_heart" >> "$GITHUB_OUTPUT"
           else
             echo "render=false" >> "$GITHUB_OUTPUT"
             echo "episode=all" >> "$GITHUB_OUTPUT"
@@ -128,7 +116,7 @@ jobs:
         if: always() && steps.target.outputs.render == 'true'
         uses: actions/upload-artifact@v6
         with:
-          name: owl-flight-lab-fast-track-af-heart
+          name: owl-flight-lab-youtube
           path: youtube-studio/output/
           if-no-files-found: warn
           retention-days: 14
