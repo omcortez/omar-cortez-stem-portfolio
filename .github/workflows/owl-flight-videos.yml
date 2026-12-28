@@ -134,29 +134,82 @@ jobs:
           if-no-files-found: error
           retention-days: 14
       - name: Download exact approved narration from preview
-        if: github.event_name == 'workflow_dispatch' && inputs.mode == 'render'
+        if: (github.event_name == 'workflow_dispatch' && inputs.mode == 'render') || (github.event_name == 'push' && github.event.head_commit.message == 'Render both approved Puck refresh videos')
         uses: actions/download-artifact@v7
         with:
           name: owl-flight-lab-narration-preview
           github-token: ${{ github.token }}
           repository: ${{ github.repository }}
-          run-id: ${{ inputs.audio_preview_run_id }}
+          run-id: ${{ inputs.audio_preview_run_id || '52406368790' }}
           path: youtube-studio/reviewed-audio/
       - name: Install recording browser
-        if: github.event_name == 'workflow_dispatch' && inputs.mode == 'render'
+        if: (github.event_name == 'workflow_dispatch' && inputs.mode == 'render') || (github.event_name == 'push' && github.event.head_commit.message == 'Render both approved Puck refresh videos')
         run: python -m playwright install --with-deps chromium
       - name: Record and produce approved video
-        if: github.event_name == 'workflow_dispatch' && inputs.mode == 'render'
+        if: (github.event_name == 'workflow_dispatch' && inputs.mode == 'render') || (github.event_name == 'push' && github.event.head_commit.message == 'Render both approved Puck refresh videos')
         env:
           EPISODE: ${{ inputs.episode }}
-          NARRATOR: ${{ inputs.voice }}
+          REFRESH_BOTH: ${{ github.event_name == 'push' && github.event.head_commit.message == 'Render both approved Puck refresh videos' }}
+          NARRATOR: ${{ inputs.voice || 'gemini_puck' }}
           OWL_CUSTOM_EPISODE: ${{ inputs.script_json }}
-        run: python youtube-studio/render.py --episode "$EPISODE" --approved --audio-approved --approved-audio-dir youtube-studio/reviewed-audio --voice "$NARRATOR" --site dist/flight-lab --output youtube-studio/output
+        run: |
+          if [ "$REFRESH_BOTH" = "true" ]; then
+            python youtube-studio/render.py --episode 05-adc-promo --approved --audio-approved --approved-audio-dir youtube-studio/reviewed-audio --voice gemini_puck --site dist/flight-lab --output youtube-studio/output
+            python youtube-studio/render.py --episode 04-fast-track-25 --approved --audio-approved --approved-audio-dir youtube-studio/reviewed-audio --voice gemini_puck --site dist/flight-lab --output youtube-studio/output
+          else
+            python youtube-studio/render.py --episode "$EPISODE" --approved --audio-approved --approved-audio-dir youtube-studio/reviewed-audio --voice "$NARRATOR" --site dist/flight-lab --output youtube-studio/output
+          fi
+      - name: Verify both action-first videos and exact approved audio
+        if: (github.event_name == 'push' && github.event.head_commit.message == 'Render both approved Puck refresh videos')
+        run: |
+          python - <<'PYVERIFY'
+          import json, subprocess
+          from pathlib import Path
+          from PIL import Image, ImageChops, ImageStat
+          for episode in ("05-adc-promo","04-fast-track-25"):
+              dest=Path("youtube-studio/output")/episode
+              video=dest/"short.mp4"
+              preview=Path("youtube-studio/reviewed-audio")/episode/"preview.wav"
+              def probe(path):
+                  return json.loads(subprocess.check_output(["ffprobe","-v","error","-show_streams","-show_format","-of","json",str(path)]))
+              result=probe(video)
+              original=probe(preview)
+              v=next(s for s in result["streams"] if s["codec_type"]=="video")
+              a=next(s for s in result["streams"] if s["codec_type"]=="audio")
+              assert (v["width"],v["height"])==(1080,1920)
+              expected=float(original["format"]["duration"])
+              actual=float(a["duration"])
+              assert abs(expected-actual)<.20,(expected,actual)
+              frames=[]
+              for i,t in enumerate((.05,.75,1.65,3.4)):
+                  f=dest/f"frame-check-{i}.png"
+                  subprocess.run(["ffmpeg","-hide_banner","-loglevel","error","-y","-ss",str(t),"-i",str(video),"-frames:v","1",str(f)],check=True)
+                  frames.append(Image.open(f).convert("RGB"))
+              panel=(24,380,1056,1540)
+              first_motion=sum(ImageStat.Stat(ImageChops.difference(frames[0].crop(panel),frames[1].crop(panel))).mean)/3
+              motion=sum(ImageStat.Stat(ImageChops.difference(frames[0].crop(panel),frames[2].crop(panel))).mean)/3
+              assert motion>.30 and first_motion>.10, f"{episode} did not show moving footage from the start"
+              sheet=Image.new("RGB",(1080,480))
+              for i,img in enumerate(frames):
+                  img.thumbnail((270,480));sheet.paste(img,(270*i,0))
+              sheet.save(dest/"opening-check.png")
+              for i in range(4):(dest/f"frame-check-{i}.png").unlink()
+              if episode=="04-fast-track-25":
+                  flight=json.loads((dest/"flight-validation.json").read_text())
+                  assert flight["score"]==25 and flight["hits"]==0
+                  assert [r["flight"]["score"] for r in flight["runs"]]==[15,25]
+                  assert all(r["flight"]["hits"]==0 for r in flight["runs"])
+              details={"episode":episode,"width":v["width"],"height":v["height"],"video_seconds":float(result["format"]["duration"]),
+                       "approved_audio_seconds":expected,"render_audio_seconds":actual,
+                       "first_0.7_seconds_motion":first_motion,"first_1.6_seconds_motion":motion}
+              (dest/"render-verification.json").write_text(json.dumps(details,indent=2))
+              print("Refreshed video verified:",json.dumps(details),flush=True)
+          PYVERIFY
       - name: Save upload-ready video package
-        if: github.event_name == 'workflow_dispatch' && inputs.mode == 'render'
+        if: (github.event_name == 'workflow_dispatch' && inputs.mode == 'render') || (github.event_name == 'push' && github.event.head_commit.message == 'Render both approved Puck refresh videos')
         uses: actions/upload-artifact@v6
         with:
-          name: owl-flight-lab-youtube
+          name: owl-flight-lab-puck-student-and-fast-track
           path: youtube-studio/output/
           if-no-files-found: error
           retention-days: 14

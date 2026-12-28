@@ -356,7 +356,7 @@ def opening_frame(title, path):
     image.save(path)
 
 
-def action_opening(background, opening_bg, audio, output, seconds, clip):
+def action_opening(background, opening_bg, audio, output, seconds, clip, *, lead_in=.65):
     """Play genuine flight from frame zero, then reveal the instructional still.
     The audio is continuous; only the visual composition changes at OPEN_SECONDS.
     """
@@ -365,7 +365,7 @@ def action_opening(background, opening_bg, audio, output, seconds, clip):
     x,y,w,h=OPEN_PANEL
     show=min(OPEN_SECONDS,seconds)
     # Skip a fraction of a second of recording lead-in without skipping the takeoff.
-    offset=min(.65,max(0,duration(clip)-show))
+    offset=min(lead_in,max(0,duration(clip)-show))
     # With portrait output, fit the entire live simulator stage without cropping the flight path.
     filters=(f"[2:v]scale={w}:{h}:force_original_aspect_ratio=decrease:force_divisible_by=2,"
              f"pad={w}:{h}:(ow-iw)/2:(oh-ih)/2:color=0x050d15,setsar=1,fps={FPS},"
@@ -456,7 +456,8 @@ def compose(episode, clip, temp, output, narrator):
         if index==0:
             opening=temp/"action-open.png"
             opening_frame(episode["hook"],opening)
-            action_opening(bg,opening,voice,part,seconds,clip[0] if isinstance(clip,list) else clip)
+            action_opening(bg,opening,voice,part,seconds,clip[0] if isinstance(clip,list) else clip,
+                           lead_in=2.0 if episode["hash"]=="#skills-auto" else .65)
         else:
             segment(bg, voice, part, seconds, footage)
         parts.append(part)
