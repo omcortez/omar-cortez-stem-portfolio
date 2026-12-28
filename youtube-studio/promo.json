@@ -1,0 +1,17 @@
+{
+  "id": "05-adc-promo",
+  "title": "No Drone? No Field? Keep Practicing!",
+  "voice": "af_heart",
+  "scenes": [
+    {"speech":"Missing the new Fast Track field elements at your school? Only getting an hour of drone practice each week? Want to continue working on your autonomous code at home?","headline":"Need more practice?","detail":"No field elements? Limited practice time? Keep coding at home.","shot":"field"},
+    {"speech":"Check out Owl Flight Lab, a free online drone simulator built for Aerial Drone Competition students.","headline":"Owl Flight Lab","detail":"Free online drone practice for ADC students.","shot":"skills"},
+    {"speech":"Practice the sixty-second piloting challenge,","headline":"60-second piloting","detail":"Train on the Fast Track field.","shot":"pilot","clip":"pilot"},
+    {"speech":"test your Python code in three-minute autonomous matches, or train without a time limit.","headline":"3-minute autonomous","detail":"Write real Python. Practice without a time limit, too.","shot":"code","clip":"auto"},
+    {"speech":"Track your scores, experiment with sensors, and test different flight strategies.","headline":"See your progress","detail":"Live sensor readings and scorecards for every test.","shot":"metrics"},
+    {"speech":"Practice teamwork with an AI teammate, or connect with your friends in online multiplayer.","headline":"Teamwork practice","detail":"AI crew • Online rooms for 2–4 players (beta)","shot":"teamwork","clip":"team"},
+    {"speech":"Fly using your keyboard, touchscreen, or supported controller.","headline":"Choose your controls","detail":"Keyboard • Touch • Supported controllers","shot":"controls"},
+    {"speech":"When you return to school, download your Python file or copy your compatible code into Python for Robolink.","headline":"Take your code with you","detail":"File → Save .py  |  Copy compatible Python","shot":"export"},
+    {"speech":"Test and fine-tune it on your physical drone.","headline":"Simulate. Then test.","detail":"Test your compatible code on your real CoDrone EDU.","shot":"code"},
+    {"speech":"No drone at home? No problem. Visit Owl Flight Lab and start preparing for your next competition!","headline":"No drone? No problem.","detail":"Start preparing for your next competition today.","shot":"field","cta":true}
+  ]
+}

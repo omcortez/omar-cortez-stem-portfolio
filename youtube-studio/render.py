@@ -425,6 +425,10 @@ def main():
     parser.add_argument("--site", type=Path, default=HERE.parent / "dist" / "flight-lab")
     parser.add_argument("--output", type=Path, default=HERE / "output")
     args = parser.parse_args()
+    if args.episode == "05-adc-promo":
+        import promo
+        promo.run(args)
+        return
     if args.episode == "voice-preview":
         destination = args.output.resolve() / "voice-preview"
         destination.mkdir(parents=True, exist_ok=True)

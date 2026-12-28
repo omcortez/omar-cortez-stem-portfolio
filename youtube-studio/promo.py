@@ -1,0 +1,261 @@
+"""Render the approved ADC promotional video with genuine simulator footage."""
+import functools
+import http.server
+import json
+import shutil
+import tempfile
+import threading
+import time
+from pathlib import Path
+
+from PIL import Image, ImageDraw
+from playwright.sync_api import sync_playwright
+from render import (HERE, PUBLIC_SITE, W, H, PANEL, BG, CARD, TEAL, WHITE, MUTED,
+                    VIEWPORT, QuietHandler, Narrator, font, wrapped, lines, source,
+                    duration, ffmpeg, timestamp, segment)
+
+SCRIPT = HERE / "promo.json"
+ID = "05-adc-promo"
+
+
+def frame(scene, out, shot=None):
+    im = Image.new("RGB", (W, H), BG)
+    d = ImageDraw.Draw(im)
+    d.rounded_rectangle((48, 48, 1032, 140), radius=25, fill=CARD)
+    d.text((78, 66), "OWL FLIGHT LAB", fill=TEAL, font=font(39, True))
+    d.text((790, 79), "ADC", fill=MUTED, font=font(28, True))
+    title = wrapped(d, (48, 185), scene["headline"], font(76, True), 984, WHITE, 85)
+    if title > PANEL[1]-12:
+        raise ValueError("Promotional title does not fit")
+    x,y,w,h = PANEL
+    d.rounded_rectangle((x-7,y-7,x+w+7,y+h+7),radius=24,fill="#284960")
+    d.rectangle((x,y,x+w,y+h),fill="#050d15")
+    if shot:
+        pic=Image.open(shot).convert("RGB")
+        pic.thumbnail((w,h),Image.Resampling.LANCZOS)
+        # Upscale small genuine UI captures to the available panel.
+        scale=min(w/pic.width,h/pic.height)
+        if scale>1.02:
+            pic=pic.resize((round(pic.width*scale),round(pic.height*scale)),Image.Resampling.LANCZOS)
+        im.paste(pic,(x+(w-pic.width)//2,y+(h-pic.height)//2))
+    d.rounded_rectangle((48,1125,1032,1450),radius=30,fill=CARD)
+    bottom=wrapped(d,(82,1170),scene["detail"],font(52,True),916,WHITE,65)
+    if bottom>1430:
+        raise ValueError("Promotional detail does not fit")
+    if scene.get("cta"):
+        d.rounded_rectangle((48,1500,1032,1670),radius=26,fill=TEAL)
+        d.text((540,1535),"PRACTICE FOR FREE",anchor="ma",font=font(51,True),fill=BG)
+        d.text((540,1600),"Website link in description",anchor="ma",font=font(31,True),fill=BG)
+    else:
+        d.text((48,1525),"PRACTICE ANYWHERE",font=font(39,True),fill=TEAL)
+    d.text((48,1715),"omcortez.github.io/",font=font(39,True),fill=WHITE)
+    d.text((48,1770),"omar-cortez-stem-portfolio/flight-lab/",font=font(34),fill=MUTED)
+    im.save(out)
+
+
+def validate():
+    data=json.loads(SCRIPT.read_text(encoding="utf-8"))
+    assert data["id"]==ID and data["scenes"] and all(s["speech"].strip() for s in data["scenes"])
+    with tempfile.TemporaryDirectory() as tmp:
+        for i,s in enumerate(data["scenes"]):
+            frame(s,Path(tmp)/f"{i}.png")
+    print("Approved ADC promo script and frame layout validated",flush=True)
+    return data
+
+
+def capture(url, temp):
+    checks={}
+    example=next(e for e in json.loads((HERE/"episodes.json").read_text()) if e["id"]=="04-fast-track-25")
+    code=source(example)
+    with sync_playwright() as p:
+        browser=p.chromium.launch(headless=True,args=["--disable-dev-shm-usage"])
+        def make():
+            ctx=browser.new_context(viewport=VIEWPORT,device_scale_factor=1,accept_downloads=True,
+                record_video_dir=str(temp/"raw"),record_video_size=VIEWPORT,reduced_motion="reduce")
+            return ctx,ctx.new_page()
+        def shot(page,name,locator=None):
+            target=page.locator(locator) if locator else page
+            target.screenshot(path=str(temp/(name+".png")),animations="disabled")
+        def clip(ctx,page,name,start,end,box=None):
+            video=page.video
+            captured=time.monotonic()
+            ctx.close()
+            raw=Path(video.path())
+            length=duration(raw)
+            offset=max(0,length-(captured-start))
+            span=min(length-offset,end-start)
+            if span<1:
+                raise RuntimeError("Missing genuine recorded footage: "+name)
+            args=[]
+            if box:
+                crop=[int(box[k])//2*2 for k in ("width","height","x","y")]
+                args=["-vf","crop="+":".join(map(str,crop))]
+            ffmpeg("-ss",f"{offset:.3f}","-i",raw,"-an","-t",f"{span:.3f}",*args,
+                   "-c:v","libx264","-preset","fast","-pix_fmt","yuv420p",temp/(name+".mp4"))
+        try:
+            ctx,page=make()
+            page.goto(url+"#skills-run",wait_until="load",timeout=60000)
+            page.wait_for_function("sim.skills && !programMode && sim.limit === 60")
+            page.evaluate("startChoices[1]={slot:2,startDegrees:0};goField(4,'timed');chooseView(3)")
+            page.wait_for_timeout(500)
+            shot(page,"field","#stage")
+            page.locator('[data-do="skills"]').first.click()
+            shot(page,"skills","#dialog")
+            page.locator('#dialog [data-do="close"]').first.click()
+            stage=page.locator("#stage")
+            box=stage.bounding_box()
+            start=time.monotonic()
+            if page.evaluate("sim.stage==='locked'"):
+                page.locator("#go").click()
+                page.wait_for_timeout(250)
+            page.locator("#go").click()
+            page.wait_for_timeout(1500)
+            page.keyboard.down("ArrowUp")
+            page.wait_for_timeout(1100)
+            page.keyboard.up("ArrowUp")
+            page.wait_for_timeout(1100)
+            end=time.monotonic()
+            shot(page,"pilot","#stage")
+            checks["piloting"]=page.evaluate("({limit:sim.limit,score:sim.score,hits:sim.hits,stage:sim.stage})")
+            page.locator('[data-do="controls"]').first.click()
+            shot(page,"controls","#dialog")
+            clip(ctx,page,"pilot",start,end,box)
+            print("Captured piloting and controls:",checks["piloting"],flush=True)
+
+            ctx,page=make()
+            page.goto(url+"#skills-auto",wait_until="load",timeout=60000)
+            page.wait_for_function("typeof replaceSource === 'function' && programMode && sim.autonomous && sim.limit === 180")
+            page.locator("#placeDrone").click()
+            page.locator("#placeX").fill("2.50")
+            page.locator("#placeY").fill("0.40")
+            page.locator('[data-do="face-0"]').click()
+            assert page.evaluate("legalStrip(placementPoint()) && clearPlacement(placementPoint())")
+            page.locator("#confirmSpot").click()
+            page.evaluate("(code) => replaceSource(code)",code)
+            page.evaluate("chooseView(3)")
+            page.wait_for_timeout(400)
+            shot(page,"code")
+            page.locator("#runCode").click()
+            page.wait_for_function("document.querySelector('#runStatus').textContent.startsWith('Running') || document.querySelector('#runStatus').classList.contains('problem')",timeout=90000)
+            start=time.monotonic()-.2
+            page.wait_for_function("document.querySelector('#runStatus').textContent.startsWith('Finished') || document.querySelector('#runStatus').classList.contains('problem')",timeout=90000)
+            page.wait_for_timeout(600)
+            end=time.monotonic()
+            checks["autonomous"]=page.evaluate("({limit:sim.limit,score:sim.score,hits:sim.hits,stage:sim.stage,eligible:sim.eligible})")
+            if checks["autonomous"]["score"]!=15 or checks["autonomous"]["hits"]!=0 or checks["autonomous"]["stage"]!="ready":
+                raise RuntimeError("Autonomous demonstration did not complete cleanly: "+str(checks["autonomous"]))
+            page.locator("#dataTab").click()
+            shot(page,"sensors","#dataPane")
+            page.locator("#autoCard").click()
+            shot(page,"scorecard","#dialog")
+            page.locator('#dialog [data-do="close"]').first.click()
+            page.locator("#codeTab").click()
+            shot(page,"export")
+            with page.expect_download(timeout=10000) as info:
+                page.locator("#programFiles").select_option("save")
+            info.value.save_as(temp/"demo.py")
+            checks["python_export"]=((temp/"demo.py").read_text().strip()==code.strip())
+            if not checks["python_export"]:
+                raise RuntimeError("Downloaded code did not match editor")
+            clip(ctx,page,"auto",start,end)
+            print("Captured autonomous, sensors, scorecard and verified Python download:",checks["autonomous"],flush=True)
+
+            ctx,page=make()
+            page.goto(url+"teamwork/",wait_until="load",timeout=60000)
+            page.locator('[data-do="crew-2"]').wait_for(state="visible")
+            shot(page,"teamwork")
+            checks["online_lobby"]=page.locator("#join").is_visible()
+            page.locator('[data-do="practice"]').click()
+            page.locator("#lift").wait_for(state="visible",timeout=20000)
+            start=time.monotonic()
+            page.locator("#lift").click()
+            page.wait_for_timeout(4500)
+            end=time.monotonic()
+            shot(page,"team-practice")
+            checks["teamwork_ai_practice"]=True
+            clip(ctx,page,"team",start,end)
+            print("Captured AI teamwork practice and multiplayer lobby",flush=True)
+        finally:
+            browser.close()
+    # Combine genuine sensors and scorecard into a single readable image.
+    panels=[Image.open(temp/(n+".png")).convert("RGB") for n in ("sensors","scorecard")]
+    combined=Image.new("RGB",(984,670),"#050d15")
+    for i,im in enumerate(panels):
+        im.thumbnail((480,650),Image.Resampling.LANCZOS)
+        combined.paste(im,(i*492+(492-im.width)//2,(670-im.height)//2))
+    combined.save(temp/"metrics.png")
+    return checks
+
+
+def compose(data,temp,dest,narrator,checks):
+    dest.mkdir()
+    parts=[]
+    captions=[]
+    t=0.
+    for i,scene in enumerate(data["scenes"]):
+        bg,voice,part=(temp/f"scene-{i}.{ext}" for ext in ("png","wav","mp4"))
+        frame(scene,bg,temp/(scene["shot"]+".png"))
+        narrator.speak(scene["speech"],voice)
+        seconds=duration(voice)
+        footage=temp/(scene["clip"]+".mp4") if scene.get("clip") else None
+        # Make the online room options visible at the start of the teamwork scene,
+        # then cut to the actual practice footage.
+        if scene.get("clip")=="team":
+            still=temp/"team-intro.mp4"
+            ffmpeg("-loop","1","-i",temp/"teamwork.png","-t","2.2","-r","30","-c:v","libx264","-pix_fmt","yuv420p",still)
+            footage=temp/"team-montage.mp4"
+            ffmpeg("-i",still,"-i",temp/"team.mp4","-filter_complex",
+                   "[0:v]fps=30,scale=1280:720,setsar=1[a];[1:v]fps=30,scale=1280:720,setsar=1[b];[a][b]concat=n=2:v=1:a=0[v]",
+                   "-map","[v]","-c:v","libx264","-pix_fmt","yuv420p",footage)
+        segment(bg,voice,part,max(2.0,seconds+.22),footage)
+        parts.append(part)
+        words=scene["speech"].split()
+        clusters=[words[j:j+7] for j in range(0,len(words),7)]
+        for j,cluster in enumerate(clusters):
+            a=t+seconds*j/len(clusters);b=t+seconds*(j+1)/len(clusters)
+            captions.append(f"{len(captions)+1}\n{timestamp(a)} --> {timestamp(b)}\n{' '.join(cluster)}\n")
+        t+=duration(part)
+        print(f"Rendered promo scene {i+1}: {duration(part):.1f}s",flush=True)
+    playlist=temp/"parts.txt"
+    playlist.write_text("".join("file '"+p.name+"'\n" for p in parts))
+    ffmpeg("-f","concat","-safe","0","-i",playlist,"-c","copy","-movflags","+faststart",dest/"short.mp4")
+    (dest/"captions.srt").write_text("\n".join(captions))
+    shutil.copyfile(temp/"scene-0.png",dest/"cover.png")
+    shutil.copyfile(temp/"demo.py",dest/"demo.py")
+    shutil.copyfile(SCRIPT,dest/"approved-script.json")
+    (dest/"capture-validation.json").write_text(json.dumps(checks,indent=2))
+    (dest/"upload.txt").write_text("TITLE\n"+data["title"]+"\n\nDESCRIPTION\n"
+        "Practice for the Aerial Drone Competition from home! Owl Flight Lab is a free independent educational simulator. "
+        "Train for piloting, autonomous and teamwork challenges, experiment with simulated sensors, and export your Python code. "
+        "Online rooms are in beta. Test compatible code on physical hardware before competing.\n\n"
+        "Try Owl Flight Lab: "+PUBLIC_SITE+"\nPython for Robolink: https://codrone.robolink.com/edu/python/\n\n"
+        "Narration: computer-generated neural voice. Not affiliated with Robolink or the REC Foundation.\n\n"
+        "TAGS\nAerial Drone Competition, ADC, CoDrone EDU, Fast Track, Python, Owl Flight Lab\n")
+    print(f"Finished {ID}: {duration(dest/'short.mp4'):.1f}s, voice={narrator.voice}",flush=True)
+
+
+def run(args):
+    data=validate()
+    if args.validate_only:
+        return
+    if not args.approved:
+        raise ValueError("Review the exact promo script before rendering.")
+    site=args.site.resolve()
+    dest=args.output.resolve()/ID
+    if dest.exists():
+        raise FileExistsError(dest)
+    if not (site/"teamwork"/"index.html").is_file():
+        raise FileNotFoundError("Teamwork site missing from build")
+    server=http.server.ThreadingHTTPServer(("127.0.0.1",0),functools.partial(QuietHandler,directory=str(site)))
+    threading.Thread(target=server.serve_forever,daemon=True).start()
+    try:
+        with tempfile.TemporaryDirectory(prefix="owl-promo-") as tmp:
+            temp=Path(tmp)
+            checks=capture(f"http://127.0.0.1:{server.server_port}/",temp)
+            staging=temp/"completed"
+            compose(data,temp,staging,Narrator(args.voice),checks)
+            dest.parent.mkdir(parents=True,exist_ok=True)
+            shutil.copytree(staging,dest)
+    finally:
+        server.shutdown()
+        server.server_close()

@@ -12,7 +12,7 @@ on:
       episode:
         description: Choose a reviewed template, custom script, or narrator previews
         type: choice
-        options: [custom, all, 01-first-flight, 02-distance, 03-yaw, 04-fast-track-25, voice-preview]
+        options: [custom, all, 01-first-flight, 02-distance, 03-yaw, 04-fast-track-25, 05-adc-promo, voice-preview]
         default: custom
       script_json:
         description: For custom, paste the one-line JSON from Video Planner
@@ -26,7 +26,7 @@ on:
         description: Neural narrator (American English)
         type: choice
         options: [am_michael, am_fenrir, af_heart]
-        default: am_michael
+        default: af_heart
 
 permissions:
   contents: read
@@ -65,6 +65,7 @@ jobs:
         id: target
         env:
           EVENT: ${{ github.event_name }}
+          PUSH_MESSAGE: ${{ github.event.head_commit.message }}
           REQUESTED: ${{ inputs.episode }}
           NARRATOR: ${{ inputs.voice }}
         run: |
@@ -72,6 +73,10 @@ jobs:
             echo "render=true" >> "$GITHUB_OUTPUT"
             echo "episode=$REQUESTED" >> "$GITHUB_OUTPUT"
             echo "voice=$NARRATOR" >> "$GITHUB_OUTPUT"
+          elif [ "$PUSH_MESSAGE" = "Render approved ADC promo once (AF Heart)" ]; then
+            echo "render=true" >> "$GITHUB_OUTPUT"
+            echo "episode=05-adc-promo" >> "$GITHUB_OUTPUT"
+            echo "voice=af_heart" >> "$GITHUB_OUTPUT"
           else
             echo "render=false" >> "$GITHUB_OUTPUT"
             echo "episode=all" >> "$GITHUB_OUTPUT"
@@ -92,6 +97,7 @@ jobs:
           python youtube-studio/test_episode_validation.py
           node youtube-studio/test_fast_track.js
           python youtube-studio/render.py --episode "$EPISODE" --validate-only
+          python youtube-studio/render.py --episode 05-adc-promo --validate-only
       - name: Install recording browser
         if: steps.target.outputs.render == 'true' && steps.target.outputs.episode != 'voice-preview'
         run: python -m playwright install --with-deps chromium
@@ -116,7 +122,7 @@ jobs:
         if: always() && steps.target.outputs.render == 'true'
         uses: actions/upload-artifact@v6
         with:
-          name: owl-flight-lab-youtube
+          name: owl-flight-lab-adc-promo-af-heart
           path: youtube-studio/output/
           if-no-files-found: warn
           retention-days: 14
