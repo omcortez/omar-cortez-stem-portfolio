@@ -37,7 +37,10 @@ To compare the three narrators before producing videos, select the **voice-previ
 episode. It generates a WAV sample of the same script for each voice. Choose
 **am_michael** (male), **am_fenrir** (male), or **af_heart** (female) on your final run.
 
-This workflow starts only when you request it. It never uploads to YouTube, uses no
+Run the production workflow whenever you request it. A push to main that changes
+the renderer, neural narrator, requirements, or workflow also automatically builds
+the first batch and voice samples to verify the production pipeline. It never uploads
+to YouTube, uses no
 YouTube API credentials, and does not change the live simulator. GitHub hosted runner
 availability and any applicable usage limits depend on your account.
 

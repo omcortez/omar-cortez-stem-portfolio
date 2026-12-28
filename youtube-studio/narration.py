@@ -67,6 +67,40 @@ def spoken_text(text: str) -> str:
     return text
 
 
+class SpeechSpeedSession:
+    """Adapt only the speed tensor to the loaded ONNX model's declared type.
+
+    Kokoro-ONNX 0.4.9 uses int32 for the input_ids export even when the model
+    declares a float speed tensor. This wrapper leaves tokens and voice style
+    untouched and fixes the mismatch at the runtime boundary.
+    """
+    def __init__(self, session):
+        import numpy as np
+        self._session = session
+        speed = next((x for x in session.get_inputs() if x.name == "speed"), None)
+        dtype = {
+            "tensor(float)": np.float32,
+            "tensor(double)": np.float64,
+            "tensor(int32)": np.int32,
+            "tensor(int64)": np.int64,
+        }
+        if speed is None or speed.type not in dtype:
+            raise RuntimeError(f"Unsupported neural model speed input: {speed}")
+        self._speed_dtype = dtype[speed.type]
+        print(f"Neural model speed input: {speed.type}", flush=True)
+
+    def __getattr__(self, name):
+        return getattr(self._session, name)
+
+    def run(self, output_names, input_feed, *args, **kwargs):
+        import numpy as np
+        if "speed" not in input_feed:
+            return self._session.run(output_names, input_feed, *args, **kwargs)
+        corrected = dict(input_feed)
+        corrected["speed"] = np.asarray(input_feed["speed"], dtype=self._speed_dtype)
+        return self._session.run(output_names, corrected, *args, **kwargs)
+
+
 class Narrator:
     def __init__(self, voice: str = DEFAULT_VOICE):
         if voice not in VOICES:
@@ -75,6 +109,7 @@ class Narrator:
         self.voice = voice
         model, voices = ensure_models()
         self.engine = Kokoro(str(model), str(voices))
+        self.engine.sess = SpeechSpeedSession(self.engine.sess)
 
     def speak(self, text: str, path: Path, voice: str | None = None):
         import numpy as np
@@ -82,7 +117,7 @@ class Narrator:
         name = voice or self.voice
         if name not in VOICES:
             raise ValueError(f"Unknown narration voice: {name}")
-        samples, rate = self.engine.create(spoken_text(text), voice=name, speed=1.02, lang="en-us")
+        samples, rate = self.engine.create(spoken_text(text), voice=name, speed=1.0, lang="en-us")
         samples = np.asarray(samples, dtype=np.float32)
         if samples.size < rate // 4 or not np.isfinite(samples).all():
             raise RuntimeError("Neural narration is empty or invalid.")

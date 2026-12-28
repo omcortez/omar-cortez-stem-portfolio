@@ -1,6 +1,13 @@
 name: Owl Flight Lab | Video Studio
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - 'youtube-studio/narration.py'
+      - 'youtube-studio/requirements.txt'
+      - 'youtube-studio/render.py'
+      - '.github/workflows/owl-flight-videos.yml'
   workflow_dispatch:
     inputs:
       episode:
@@ -38,19 +45,26 @@ jobs:
           sudo apt-get install -y ffmpeg espeak-ng fonts-dejavu-core
           python -m pip install -r youtube-studio/requirements.txt
       - name: Install recording browser
-        if: inputs.episode != 'voice-preview'
+        if: github.event_name == 'push' || inputs.episode != 'voice-preview'
         run: python -m playwright install --with-deps chromium
       - name: Cache neural narrator assets
         uses: actions/cache@v5
         with:
           path: youtube-studio/.voice-models
           key: kokoro-full-v1.0-voices-v1.1-release-beb0d184
+      - name: Test narration input types
+        run: python youtube-studio/test_narration.py
       - name: Prepare neural voice models
         run: python youtube-studio/narration.py
+      - name: Generate narrator samples after engine changes
+        if: github.event_name == 'push'
+        env:
+          ONNX_PROVIDER: CPUExecutionProvider
+        run: python youtube-studio/render.py --episode voice-preview --output youtube-studio/output
       - name: Record and produce videos
         env:
-          EPISODE: ${{ inputs.episode }}
-          NARRATOR: ${{ inputs.voice }}
+          EPISODE: ${{ inputs.episode || 'all' }}
+          NARRATOR: ${{ inputs.voice || 'am_michael' }}
           ONNX_PROVIDER: CPUExecutionProvider
         run: python youtube-studio/render.py --episode "$EPISODE" --voice "$NARRATOR" --site dist/flight-lab --output youtube-studio/output
       - name: Save upload-ready video package
