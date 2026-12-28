@@ -1,0 +1,17 @@
+{
+  "id": "06-teacher-promo",
+  "title": "Teaching Drones? Coaching ADC? Give Every Student More Flight Time",
+  "description": "Owl Flight Lab is a free, independent educational drone simulator for drone teachers, STEM and CTE instructors, and Aerial Drone Competition coaches. Teach flight fundamentals and Python, explore virtual sensors and competition fields, and give students more opportunities to practice at school or home.",
+  "scenes": [
+    {"speech":"Are you a drone teacher or an Aerial Drone Competition coach looking to give your students more flight time?","headline":"More student flight time","detail":"For drone teachers and ADC coaches.","shot":"field"},
+    {"speech":"Meet Owl Flight Lab, a free online drone simulator developed by a drone educator and competition coach.","headline":"Owl Flight Lab","detail":"Built by a drone educator and competition coach.","shot":"skills"},
+    {"speech":"Limited drones, classroom space, or competition field elements? Give every student an opportunity to practice directly from their browser.","headline":"Limited equipment?","detail":"Give more students access to virtual drone practice.","shot":"pilot","clip":"pilot"},
+    {"speech":"Introduce drone flight fundamentals, teach Python programming, explore sensors, and develop autonomous flight routines through guided lessons and virtual practice fields.","headline":"Teach flight fundamentals","detail":"Guided lessons, Python, sensors and autonomous practice.","shot":"lessons"},
+    {"speech":"Coaching an ADC team? Prepare your students for Fast Track piloting, autonomous skills, and Teamwork missions.","headline":"Competition preparation","detail":"Train for piloting, autonomous and Teamwork missions.","shot":"code","clip":"auto"},
+    {"speech":"Practice with AI teammates or collaborate through online multiplayer.","headline":"Teamwork practice","detail":"AI crew and online rooms (beta).","shot":"teamwork","clip":"team"},
+    {"speech":"Assign programming challenges for students to complete at home. When they return to class, students download their Python files or transfer their compatible code to Python for Robolink for testing on physical drones.","headline":"Continue coding at home","detail":"Save .py files or copy compatible code into Python for Robolink.","shot":"export"},
+    {"speech":"Spend less time waiting for equipment and more time teaching, experimenting, programming, and flying.","headline":"Less waiting. More flying.","detail":"More time for programming, testing and learning.","shot":"metrics"},
+    {"speech":"From beginner drone classes to competitive teams, Owl Flight Lab provides more opportunities to learn and practice.","headline":"From class to competition","detail":"Practice at your own pace or train for timed challenges.","shot":"skills"},
+    {"speech":"Built by an educator, for educators. Visit Owl Flight Lab today!","headline":"Built for educators","detail":"Free online practice. No physical drone required.","shot":"field","cta":true}
+  ]
+}

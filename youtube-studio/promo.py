@@ -15,7 +15,7 @@ from render import (HERE, PUBLIC_SITE, W, H, PANEL, BG, CARD, TEAL, WHITE, MUTED
                     duration, ffmpeg, timestamp, segment)
 from voice_review import create_bundle, ReviewedNarrator
 
-SCRIPT = HERE / "promo.json"
+SCRIPTS = {"05-adc-promo": HERE / "promo.json", "06-teacher-promo": HERE / "teacher-promo.json"}
 ID = "05-adc-promo"
 
 
@@ -54,17 +54,17 @@ def frame(scene, out, shot=None):
     im.save(out)
 
 
-def validate():
-    data=json.loads(SCRIPT.read_text(encoding="utf-8"))
-    assert data["id"]==ID and data["scenes"] and all(s["speech"].strip() for s in data["scenes"])
+def validate(episode_id=ID):
+    data=json.loads(SCRIPTS[episode_id].read_text(encoding="utf-8"))
+    assert data["id"]==episode_id and data["scenes"] and all(s["speech"].strip() for s in data["scenes"])
     with tempfile.TemporaryDirectory() as tmp:
         for i,s in enumerate(data["scenes"]):
             frame(s,Path(tmp)/f"{i}.png")
-    print("Approved ADC promo script and frame layout validated",flush=True)
+    print(f"Promo script and frame layout validated: {episode_id}",flush=True)
     return data
 
 
-def capture(url, temp):
+def capture(url, temp, *, teaching=False):
     checks={}
     example=next(e for e in json.loads((HERE/"episodes.json").read_text()) if e["id"]=="04-fast-track-25")
     code=source(example)
@@ -100,6 +100,12 @@ def capture(url, temp):
             page.evaluate("startChoices[1]={slot:2,startDegrees:0};goField(4,'timed');chooseView(3)")
             page.wait_for_timeout(500)
             shot(page,"field","#stage")
+            if teaching:
+                page.locator('[data-do="lessons"]').first.click()
+                page.locator("#dialog").wait_for(state="visible")
+                shot(page,"lessons","#dialog")
+                checks["guided_lessons"]=True
+                page.locator('#dialog [data-do="close"]').first.click()
             page.locator('[data-do="skills"]').first.click()
             shot(page,"skills","#dialog")
             page.locator('#dialog [data-do="close"]').first.click()
@@ -233,32 +239,33 @@ def compose(data,temp,dest,narrator,checks):
     (dest/"captions.srt").write_text("\n".join(captions))
     shutil.copyfile(temp/"scene-0.png",dest/"cover.png")
     shutil.copyfile(temp/"demo.py",dest/"demo.py")
-    shutil.copyfile(SCRIPT,dest/"approved-script.json")
+    shutil.copyfile(SCRIPTS[data["id"]],dest/"approved-script.json")
     (dest/"capture-validation.json").write_text(json.dumps(checks,indent=2))
-    (dest/"upload.txt").write_text("TITLE\n"+data["title"]+"\n\nDESCRIPTION\n"
-        "Practice for the Aerial Drone Competition from home! Owl Flight Lab is a free independent educational simulator. "
+    description=data.get("description","Practice for the Aerial Drone Competition from home! Owl Flight Lab is a free independent educational simulator.")
+    (dest/"upload.txt").write_text("TITLE\n"+data["title"]+"\n\nDESCRIPTION\n"+description+" "
         "Train for piloting, autonomous and teamwork challenges, experiment with simulated sensors, and export your Python code. "
         "Online rooms are in beta. Test compatible code on physical hardware before competing.\n\n"
         "Try Owl Flight Lab: "+PUBLIC_SITE+"\nPython for Robolink: https://codrone.robolink.com/edu/python/\n\n"
         "Narration: computer-generated neural voice. Not affiliated with Robolink or the REC Foundation.\n\n"
-        "TAGS\nAerial Drone Competition, ADC, CoDrone EDU, Fast Track, Python, Owl Flight Lab\n")
-    print(f"Finished {ID}: {duration(dest/'short.mp4'):.1f}s, voice={narrator.voice}",flush=True)
+        "TAGS\nAerial Drone Competition, ADC, CoDrone EDU, Fast Track, Python, Owl Flight Lab, drone teachers, STEM education\n")
+    print(f"Finished {data['id']}: {duration(dest/'short.mp4'):.1f}s, voice={narrator.voice}",flush=True)
 
 
 def run(args):
-    data=validate()
+    data=validate(args.episode)
+    episode_id=data["id"]
     if args.validate_only:
         return
     speeches=[(s["speech"],"hook" if i==0 else "closing" if i==len(data["scenes"])-1 else "explain")
               for i,s in enumerate(data["scenes"])]
     if args.preview_audio:
-        create_bundle(data,speeches,args.voice,args.output.resolve()/ID)
+        create_bundle(data,speeches,args.voice,args.output.resolve()/episode_id)
         return
     if not (args.approved and args.audio_approved and args.approved_audio_dir):
         raise ValueError("Approve the exact script and narration preview before rendering.")
-    narrator=ReviewedNarrator(data,speeches,args.voice,args.approved_audio_dir/ID)
+    narrator=ReviewedNarrator(data,speeches,args.voice,args.approved_audio_dir/episode_id)
     site=args.site.resolve()
-    dest=args.output.resolve()/ID
+    dest=args.output.resolve()/episode_id
     if dest.exists():
         raise FileExistsError(dest)
     if not (site/"teamwork"/"index.html").is_file():
@@ -268,7 +275,7 @@ def run(args):
     try:
         with tempfile.TemporaryDirectory(prefix="owl-promo-") as tmp:
             temp=Path(tmp)
-            checks=capture(f"http://127.0.0.1:{server.server_port}/",temp)
+            checks=capture(f"http://127.0.0.1:{server.server_port}/",temp,teaching=episode_id=="06-teacher-promo")
             staging=temp/"completed"
             compose(data,temp,staging,narrator,checks)
             dest.parent.mkdir(parents=True,exist_ok=True)

@@ -484,7 +484,7 @@ def main():
     parser.add_argument("--site", type=Path, default=HERE.parent / "dist" / "flight-lab")
     parser.add_argument("--output", type=Path, default=HERE / "output")
     args = parser.parse_args()
-    if args.episode == "05-adc-promo":
+    if args.episode in ("05-adc-promo", "06-teacher-promo"):
         import promo
         promo.run(args)
         return
