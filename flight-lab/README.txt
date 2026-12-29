@@ -116,11 +116,11 @@ The classroom course covers public virtual-flight topics using original activiti
 https://education.vex.com/stemlabs/air/virtual-flight
 
 Hosting and offline use
-Keep index.html, lab-worker.js, editor, python, lessons and .nojekyll together. Keep them in one directory on your HTTPS host. GitHub Pages serves the simulator from dist/flight-lab in the portfolio repository. No build step or external CDN is required. Preserve the exact file names. Serve .wasm as application/wasm and the .zip standard library as binary data.
+Keep index.html, lab-worker.js, editor, python, tiles, lessons and .nojekyll together. Keep them in one directory on your HTTPS host. GitHub Pages serves the simulator from dist/flight-lab in the portfolio repository. No build step or external CDN is required. Preserve the exact file names. Serve .wasm as application/wasm and the .zip standard library as binary data.
 For a local desktop test, extract the archive first. In a terminal inside the extracted folder run python -m http.server 8000 --bind 127.0.0.1 and open http://127.0.0.1:8000/ in Chrome. Directly opening index.html from disk supports manual flight only. Python needs HTTP on localhost or an HTTPS site. PDF links point to the public Owl Flight Lab site.
 
 Source and testing
-In this repository, open the flight-lab directory. In the standalone ZIP, open source, create source/dist and copy editor, python and lessons into source/dist first. Run python3 build.py to rebuild the flight page and its Python worker. Run node flight.test.cjs, node input.test.cjs, node skills.test.cjs, node skills-round.test.cjs, node program.test.cjs, node examples.test.cjs and node swarm.test.cjs with a modern Node.js installation. No USB hardware is required. For new PDFs, install ReportLab, have Node.js available, and run python3 make_lessons.py in the same directory. Set FLIGHT_URL to your base URL to retarget lesson links and INTER_DIR to the Inter regular and bold TTF folder for matching fonts.
+In this repository, open the flight-lab directory. In the standalone ZIP, open source, create source/dist and copy editor, python, tiles and lessons into source/dist first. Run python3 build.py to rebuild the flight page and its Python worker. Run node flight.test.cjs, node input.test.cjs, node skills.test.cjs, node skills-round.test.cjs, node program.test.cjs, node examples.test.cjs and node swarm.test.cjs with a modern Node.js installation. No USB hardware is required. For new PDFs, install ReportLab, have Node.js available, and run python3 make_lessons.py in the same directory. Set FLIGHT_URL to your base URL to retarget lesson links and INTER_DIR to the Inter regular and bold TTF folder for matching fonts.
 
 
 Fast Track Teamwork, classroom edition
@@ -159,6 +159,7 @@ The model approximates track bends, gate offsets, airflow, switches, contact and
 To rebuild, retain the PeerJS bundle and license under dist/flight-lab/teamwork/ and run python3 flight-lab/build.py. Run node flight-lab/team.test.cjs for scoring, crew, switch, crash, timing, replay and room tests.
 
 Pick & Drop and activity tiles
+The six activity previews use 720 x 300 in-game captures in dist/flight-lab/tiles. Each WebP filename matches its activity key in pick-ui.js.
 Open #fields for Fast Track Teamwork and Skills, Swarm Lab, Pick & Drop Teamwork and Skills, Color routes, and the four training fields.
 #pick-teamwork starts a 3-minute shared match with an AI teammate on the opposite platform. Choose A through F to practice or draw a random system before the countdown.
 #pick-skills opens solo piloting and #pick-auto opens Python. Both use 90 seconds and System A. Choose a module and platform before entering. The mission panel shows the live points and the rules table from the supplied v1.2 manual. Lock after a valid landing and select Finish to record a whole-second stop time. In Python the equivalent signal is program completion after landing.

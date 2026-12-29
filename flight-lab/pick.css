@@ -1,14 +1,11 @@
 /* Measured courses and skill labs in the main field picker. */
 .fieldTiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.activityTile{display:flex;align-items:stretch;flex-direction:column;text-align:left;gap:2px;border:1px solid #32495c;border-radius:13px;overflow:hidden;padding:0 0 10px;background:#152a3c;color:#f1faff;min-width:0}
-.activityTile:is(:hover,:focus-visible){background:#203c50;border-color:var(--a)}
-.activityTile svg{display:block;width:100%;height:75px;padding:4px;background:radial-gradient(ellipse at 50% 100%,#22455b77,transparent),linear-gradient(115deg,#101f32,#0c1b2b);margin-bottom:6px}
-.activityTile:nth-child(3) svg{background:radial-gradient(ellipse at center,#262750,#0a1529)}
-.activityTile:nth-child(4) svg,.activityTile:nth-child(5) svg{background:linear-gradient(120deg,#401f33,#12243a 47%,#183369)}
-.activityTile span,.activityTile b,.activityTile small{padding:0 12px;line-height:1.3}
-.activityTile span{font-size:10px;letter-spacing:1.2px;text-transform:uppercase;font-weight:700;color:var(--a)}
-.activityTile b{font-size:16px;letter-spacing:-.2px}
-.activityTile small{font-size:12px;color:#bfd2e3}
+.choice.activityTile{display:flex;flex-direction:column;align-items:stretch;gap:0;min-width:0}
+.activityTile:is(:hover,:focus-visible){border-color:var(--a)}
+.activityTile img{display:block;width:100%;height:auto;background:#0d1d2b}
+.activityTile .copy{min-height:0;padding:10px 12px 12px}
+.activityTile .series{display:block;color:var(--a);font-size:10px;letter-spacing:1.2px;text-transform:uppercase;font-weight:700;margin-bottom:3px}
+.activityTile small{font-size:12px}
 .pickIntro{display:grid;grid-template-columns:1fr 1.1fr;align-items:start;gap:18px}
 .pickIntro canvas{display:block;width:100%;height:auto;border:1px solid #31485c;border-radius:14px}
 .pickIntro .options{margin:4px 0 9px}
@@ -35,7 +32,7 @@
 .pickLab.program #mission{max-width:44%}
 @media(max-width:630px){
  .fieldTiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
- .activityTile svg{height:55px}.activityTile span,.activityTile b,.activityTile small{padding:0 8px}
+ .activityTile .copy{padding:8px}
  .activityTile small{font-size:11px}.activityTile b{font-size:14px}
  .pickIntro{display:block}.pickIntro canvas{width:min(54vw,200px);margin:0 auto 8px}
  .pickBook{padding:0 8px}.pickBook td{font-size:11px;padding:5px 3px}

@@ -1,24 +1,14 @@
 // Field launcher and competition preflight.
 let pickConfig={module:0,side:0,system:"?"};
-function cardArt(key){
- const unit=(x,y,r,color)=>'<g transform="translate('+x+' '+y+') scale('+r+')"><path stroke="#9ab7cb" stroke-width="6" d="M-17 -13L17 13M-17 13L17 -13"/>'+[-17,17].flatMap(u=>[-13,13].map(v=>'<circle cx="'+u+'" cy="'+v+'" r="10" fill="#0c1c32" stroke="'+color+'" stroke-width="2.5"/><circle cx="'+u+'" cy="'+v+'" r="4" fill="'+color+'"/>')).join("")+'<path fill="#f6fbff" d="M0 -22L9 -10V13L0 18L-9 13V-10Z"/><path fill="'+color+'" d="M0 -15L6 -6H-6Z"/></g>';
- const cool="#59f5d8",blue="#58aaff",red="#ff6270",amber="#ffc161";
- const hoop=(x,y,r,col)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="none" stroke="'+col+'" stroke-width="5"/>';
- let art="";
- if(key==="swarm")art=[[34,54],[64,35],[95,16],[126,35],[156,54]].map(([x,y],i)=>unit(x,y,.49,[cool,blue,"#b49dff",blue,cool][i])).join("");
- if(key==="skills")art=hoop(58,40,27,red)+hoop(118,39,17,amber)+hoop(151,39,11,cool)+unit(72,43,.77,cool);
- if(key==="teamwork")art=unit(48,24,.73,red)+unit(142,24,.73,blue)+'<path d="M22 57H168" stroke="#648298" stroke-width="3"/>'+[57,82,108,133].map((x,i)=>'<circle cx="'+x+'" cy="53" r="8" fill="'+(i<2?red:blue)+'"/>').join("");
- if(key==="pick-teamwork")art=unit(48,24,.76,red)+unit(142,24,.76,blue)+'<path d="M48 41V50M142 41V51" stroke="#ebf5f9" stroke-width="2"/><rect x="38" y="49" width="20" height="16" rx="3" fill="'+red+'"/>'+hoop(142,57,8,blue);
- if(key==="pick-skills")art='<path d="M56 66V13M36 66H76" stroke="#6799ce" stroke-width="5"/>'+hoop(55,43,15,blue)+unit(117,21,.72,cool)+'<path d="M117 37V53q0 6 7 1" stroke="#ffffff" stroke-width="2" fill="none"/>'+hoop(115,56,11,red);
- if(key==="pick-color")art=[red,cool,blue].map((color,i)=>'<path fill="'+color+'" d="M'+(19+i*53)+' 49l24 -12 24 12-24 12Z"/>').join("")+unit(96,20,.66,cool);
- return '<svg viewBox="0 0 190 76" aria-hidden="true">'+art+'</svg>'
-}
 function pickCards(){
  const items=[
    ["teamwork","Fast Track","Teamwork","Two pilots · 1:30"],["skills","Fast Track","Skills","Pilot or Python"],["swarm","Python","Swarm Lab","2 to 10 drones"],
    ["pick-teamwork","Pick & Drop","Teamwork","AI partner · 3:00"],["pick-skills","Pick & Drop","Skills","Pilot or Python · 1:30"],["pick-color","Color sensors","Color routes","If / elif / else"]
  ];
- return '<div class="fieldTiles">'+items.map(([key,series,name,detail])=>button(key,cardArt(key)+'<span>'+series+'</span><b>'+name+'</b><small>'+detail+'</small>',"activityTile")).join("")+'</div>'
+ return '<div class="fieldTiles">'+items.map(([key,series,name,detail])=>button(key,
+   '<img src="tiles/'+key+'.webp" width="720" height="300" alt="">'+
+   '<span class="copy"><span class="series">'+series+'</span><b>'+name+'</b><small>'+detail+'</small></span>',
+   "choice field activityTile")).join("")+'</div>'
 }
 function openPick(key){
  const team=key==="teamwork";
