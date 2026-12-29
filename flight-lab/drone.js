@@ -121,8 +121,8 @@
    for(let o of [sim.home,...(f.pads||[]),...(f.target?[f.target]:[])])this.pad(o,goal===o);
    if(sim.card)this.sensorTile(sim);
    for(let o of sim.cargo){
-     this.ring(o.ox,o.oy,.025,.81,.052,o.state==="waiting"?cyan:"#a7bfcd");
-     if(o.state==="waiting")this.disc(o.ox,o.oy,0,.68,.62,"#0716275c");
+     this.ring(o.ox,o.oy,.025,.81,goal===o&&o.color?.10:.052,o.state==="waiting"?(o.color&&goal!==o?ice:cyan):"#a7bfcd");
+     if(o.state==="waiting")this.disc(o.ox,o.oy,o.color?.018:0,.68,o.color?.68:.62,o.color?ledHex(palette[o.color]):"#0716275c");
    }
    for(let o of f.gates){
      this.disc(o.x,o.y,.015,o.r+.32,.39,"#101c2c4a");

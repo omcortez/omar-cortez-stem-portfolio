@@ -34,6 +34,7 @@ function toggleConsole(open){
 }
 function configureLab(){
  configureSwarm();
+ configureTile();
  $("matchTools").hidden=!sim.autonomous;
  const timedAuto=sim.autonomous&&sim.limit,clockBtn=document.querySelector('#bar [data-do="pause"]');
  clockBtn.title=timedAuto?"Match clock and score (Esc)":"Pause (Esc)";
@@ -61,6 +62,7 @@ function configureLab(){
  $("runLog").textContent="";
  logText((sim.guide?.name||sim.field.name)+" · "+(autoSave?"Draft saved on this browser.":"Use File > Save .py to keep your work."));
  if(sim.swarm)logText("Run dims the stage. Select a drone number to see its sensors.");
+ else if(sim.sensorLesson)logText("Run the example, or try Examples > Student challenge. New tile keeps your code.");
  else logText(sim.skills?"Start · "+(sim.from===1?laneNames[sim.slot]:"Phase "+sim.from)+" · "+deg3(sim.startPad.yaw)+". Open Guide for coordinates.":"Run starts at the launch pad. Open Guide for coordinates.");
  if(sim.autonomous)logText(sim.limit?"Press Run to start 3:00. Reset drone keeps the clock running and saves completed tasks.":"Untimed autonomous practice. Reset drone to choose any clear spot.");
  statusLab("Ready");renderGuide();updateSensors();dirty=true
@@ -116,6 +118,7 @@ function initStudio(){
 
  $("samples").onchange=e=>{
    const n=e.target.value;e.target.value="";
+   if(n==="challenge"&&sim.sensorLesson)return replaceSource(colorStarter(sim,true));
    if(n!=="")replaceSource(sim.swarm?swarmSample(+n):sampleFor(Number(n),sim))
  };
  $("programFiles").onchange=e=>{

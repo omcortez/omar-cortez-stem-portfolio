@@ -65,7 +65,7 @@ function coordinateList(){
  const s=sim,f=s.field,u=unitsOf(s),o=s.startPad||s.home;
  const points=s.skills?[["Red arch",course.red],["Green keyhole",course.green],["Red cube",course.cube],
    ...[1,2,3].map(i=>["Mini "+i,course["m"+i]]),["Blue arch",course.blue],["Yellow keyhole",course.yellow],["Tunnel",course.tube],["Blue cube",course.small],["Landing pad",course.pad]]:
-   [...f.gates.map((g,i)=>["Gate "+(i+1),g]),...(f.pads||[]).map(p=>["Pad "+p.label,p]),...s.cargo.map((c,i)=>["Load "+(i+1),{x:c.ox,y:c.oy}]),...(f.target?[["Drop zone",f.target]]:[])];
+   [...f.gates.map((g,i)=>["Gate "+(i+1),g]),...(s.sensorLesson?[["Tile H",s.home]]:[]),...(f.pads||[]).map(p=>["Pad "+p.label+(p.color?" · "+p.color:""),p]),...s.cargo.map((c,i)=>["Load "+(i+1)+(c.color?" · "+c.color:""),{x:c.ox,y:c.oy}]),...(f.target?[["Drop zone",f.target]]:[])];
  return '<table class="targets"><thead><tr><th>Target</th><th>X</th><th>Y</th><th>Z</th></tr></thead><tbody>'+points.map(([name,g])=>{
    const [x,y]=frameAxes((g.x-o.x)*u,(g.y-o.y)*u,o.yaw||0);
    const z=g.h?g.h*u:g.z?(g.z-s.restHeight)*u:0;
@@ -92,6 +92,7 @@ function renderGuide(){
  guides.map(([name,code,desc])=>'<details><summary>'+name+'</summary><pre></pre><p>'+desc+'</p></details>').join("")+
  '<p>Simulated CoDrone EDU classroom commands. No physical aircraft connection. Range, optical flow, motion, color, pressure and battery values are models. Expect variation on hardware. '+(sim.autonomous&&sim.limit?'The 3-minute match clock includes edits and resets.':'Five minutes per program.')+'</p>';
  g.querySelectorAll("pre").forEach((e,i)=>e.textContent=guides[i][1]);
+ if(sim.sensorLesson)g.querySelector("p").innerHTML=tileGuide();
  if(location.protocol!=="file:"){
    const link=document.createElement("a");
    link.className="shareProgram";link.target="_blank";link.rel="noopener";

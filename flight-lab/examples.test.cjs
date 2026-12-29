@@ -1,4 +1,4 @@
-// Run all field presets, 23 lesson prompts and standalone programs with CPython.
+// Run all field presets, lesson prompts and standalone programs with CPython.
 const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path");
 const files=path.resolve(__dirname,fs.existsSync(path.join(__dirname,"dist"))?"dist":"../dist/flight-lab");
 const load=file=>fs.readFileSync(path.join(__dirname,file),"utf8");
@@ -15,7 +15,15 @@ function add(opts,i){
  jobs.push({...test,kind:"run",name:(s.guide?.name||s.field.name)+" "+labSamples[i][0],code:sampleFor(i,s)})
 }
 for(let field=0;field<=4;field++)add({field},0);
-lessons.forEach((g,lesson)=>add({mode:"lesson",field:g.field,lesson},0));
+lessons.forEach((g,lesson)=>{
+ const opts={mode:"lesson",field:g.field,lesson};
+ if(!g.sensorLesson)return add(opts,0);
+ const colors=["red","green","blue"];
+ for(const card of colors)for(const backCard of (g.sensorLesson==="dispatch"?colors.filter(c=>c!==card):[""])){
+   add({...opts,card,backCard,requireWin:true},0);
+   jobs.at(-1).name+=" "+card+" "+backCard
+ }
+});
 for(let i=1;i<labSamples.length;i++)add({field:3,card:"red"},i);
 for(const lesson of [6,7]){
  add({field:2,mode:"lesson",lesson},0);
@@ -52,6 +60,7 @@ global.postMessage=data=>{
  }
  if(data.kind==="end"){
    const s=last.state;
+   if(s.sensorLesson)assert(prints.join("").includes("Touchdown ['"+(job.backCard||job.card)+"', '"+(job.backCard||job.card)+"']"),job.name+" "+prints.join("")+" "+data.error);
    console.log(job.name, data.error||"",s.stage,s.step,s.count,s.success||"-",prints.slice(-1).join("").slice(0,64));
    if(job.checkStart)assert(s.slot===job.slot&&s.startDegrees===job.startDegrees&&s.count===1&&s.hits===0,job.name+" "+JSON.stringify([s.count,s.hits,data.error]));
    if(data.error||s.stage!=="ready"||((job.requireWin||[0,1,8,9,12].includes(job.lesson))&&!s.success))fails++;

@@ -5,6 +5,20 @@ const load=file=>fs.readFileSync(path.join(__dirname,file),"utf8");
 const {VirtualRadio,readInstruments,Flight,prepEducation}=Function(["flight","school","skills","edu","link"].map(s=>load(s+".js")).join("\n")+"\nreturn {VirtualRadio,readInstruments,Flight,prepEducation}")();
 const preset={field:0,mode:"practice",lesson:-1,phase:1,module:0,view:0,card:"green",buttons:0,sticks:[0,0,0,0]};
 const split=new VirtualRadio({...preset,backCard:"purple"});assert.deepEqual(readInstruments(split.s).colors,["green","purple"]);
+const dispatch=new VirtualRadio({...preset,field:2,lesson:25,backCard:"red"});
+assert.deepEqual(dispatch.call("read",[.01]).colors,["green","red"]);
+assert.equal(dispatch.s.step,0); // Dashboard updates and position queries do not earn a sensor step.
+dispatch.call("read",[.01,1]);
+assert.throws(()=>dispatch.call("take"),/Read both/);
+dispatch.call("read",[.01,2]);assert.equal(dispatch.s.objective,"fly");
+dispatch.call("take");assert.deepEqual(dispatch.call("read",[.01,3]).colors,["Unknown","Unknown"]);
+assert.equal(dispatch.s.target.color,"green");assert.equal(dispatch.s.deliveryPad.color,"red");
+const match=new VirtualRadio({...preset,field:3,lesson:23});
+match.call("read",[.01,1]);
+match.call("led",[1,0,255,0,100,"solid",5]); // Controller LED is separate.
+match.call("led",[0,0,255,0,0,"solid",5]);
+assert.throws(()=>match.call("take"),/LED/);
+match.call("led",[0,0,255,0,100,"solid",5]);assert.equal(match.s.objective,"fly");
 const angled=new VirtualRadio({...preset,field:4,backCard:"yellow"});assert.deepEqual(readInstruments(angled.s).colors,["green","yellow"]);
 const fixture=new VirtualRadio(preset);
 const aircraft=fixture.s;

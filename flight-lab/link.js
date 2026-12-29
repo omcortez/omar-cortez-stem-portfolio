@@ -99,7 +99,11 @@ class VirtualRadio{
  call(cmd,a=[]){
    const s=this.s,p=s.p;
    switch(cmd){
-    case "read":this.wait(a[0]);return readInstruments(s);
+    case "read":{
+      this.wait(a[0]);const data=readInstruments(s);
+      if(s.sensorLesson&&a[1])s.scanTile(data.colors,a[1]);
+      return data
+    }
     case "clock":if(this.lastClock===this.step)this.tick();this.lastClock=this.step;return this.now();
     case "wait":this.wait(a[0]);break;
     case "take":this.lift();break;
@@ -125,6 +129,7 @@ class VirtualRadio{
     case "led":{
       const [idx,r,g,b,brightness,mode,speed]=a;
       s[idx?"ctrlLight":"light"]={rgb:[r,g,b],level:brightness/100,mode,speed,start:s.clock};
+      if(!idx&&s.sensorLesson)s.checkLED();
       this.tick();this.emit();break
     }
     case "tone":this.tones[a[0]]=a[1];this.emit();break;

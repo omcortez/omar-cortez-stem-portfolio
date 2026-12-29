@@ -134,7 +134,8 @@
  #flyMode button{font-size:12px;padding:0 8px;height:27px}
 }
 @media(max-width:770px){
- :root{--labHeight:51%}
+ :root{--labHeight:51vh}
+ @supports(height:1dvh){:root{--labHeight:51dvh}}
  .program #stage,.dash #stage{margin:0 0 var(--labHeight)}
  .program #studio,.dash #studio{top:auto;bottom:0;right:0;width:100%;height:var(--labHeight);border:0;border-top:1px solid #385264}
  .program.wideCode #studio{top:var(--top);height:auto;width:100%}
@@ -321,4 +322,52 @@
  #studio:has(#matchTools:not([hidden])) #studioTop{gap:2px;padding-inline:4px}
  #studio #matchTools{padding:4px}
  #studio #matchTools button{height:27px;font-size:11px}
+}
+
+/* Color missions keep live readings distinct from the stored launch sample. */
+.unitLinks{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0 22px}
+.unitLinks button{padding:9px 13px;border:1px solid #58decd52;background:#15323f;color:var(--a);font-weight:600;font-size:13px}
+.unitLinks button:hover{background:#215369}
+#content .eyebrow[id^=unit]{scroll-margin-top:78px}
+.tileLab #compass{display:none}
+.tileLab #notice{top:calc(var(--pad) + 112px)}
+#tileDock{left:50%;top:var(--pad);transform:translateX(-50%);padding:10px 12px;min-width:228px;font-size:13px;line-height:1.15}
+#tileReadout,#tileTools,#tileDock b,.scanReport{display:flex;align-items:center;justify-content:center;gap:7px}
+#tileReadout{gap:0}
+#tileReadout>div{flex:1;text-align:center;padding:0 8px}
+#tileReadout>div+div{border-left:1px solid var(--line)}
+#tileReadout small{display:block;font-size:10px;letter-spacing:1.2px;font-weight:700;text-transform:uppercase;color:var(--muted);margin-bottom:5px}
+#tileReadout .rgbLine{margin-top:5px;font:11px var(--mono);color:var(--muted);white-space:nowrap}
+.tileLab:has(.rgbLine) #notice{top:calc(var(--pad) + 130px)}
+#tileDock b,#tileTools button,.scanReport{text-transform:capitalize;font-weight:640}
+#tileDock i,.scanReport i{border-radius:50%;width:11px;height:11px;border:1px solid #ffffff6b;background:var(--chip);box-shadow:0 0 8px color-mix(in srgb,var(--chip) 44%, transparent)}
+#tileTools{margin-top:9px;flex-wrap:wrap;font-size:12px;color:#cddde9}
+#tileTools:empty{display:none}
+#tileTools button{height:32px;padding:0 11px;gap:5px;flex:1;white-space:nowrap;background:#20364a;border:1px solid #cadfef2b;color:white;text-transform:none}
+#tileTools button:has(i){text-transform:capitalize}
+#tileTools button:hover{background:#33536c}
+#tileTools button.tileScan{background:var(--a);color:#06202b}
+#tileTools button.tileScan:hover{background:#9fffee}
+@container field (max-width:900px){
+ .tileLab #stats{display:none}
+ #tileDock{left:auto;right:var(--pad);transform:none}
+ .tileLab #notice{left:50%;right:auto;top:calc(var(--pad) + 140px);transform:translateX(-50%);max-width:75%}
+}
+@container field (max-width:540px){
+ .tileLab #mission{max-width:48%;padding:8px}
+ #tileDock{min-width:0;width:45%;right:8px;padding:7px 5px}
+ #tileReadout div{padding:0 3px}
+ #tileReadout small{font-size:9px}
+ #tileReadout b,#tileTools,#tileTools button{font-size:11px;gap:4px}
+ #tileTools{margin-top:6px}
+ #tileTools button{padding:0 5px;height:30px}
+ #tileReadout div:nth-child(3){display:none}
+ #tileDock i{width:9px;height:9px}
+ #tileReadout .rgbLine{font-size:9px;letter-spacing:-.3px}
+ .tileLab #tileDock #tileReadout div{padding-inline:1px}
+ .tileLab #eventTitle{font-size:14px}
+ .tileLab #mission .kicker{letter-spacing:.4px}
+}
+@media(max-width:770px) and (min-height:541px){
+ .tileLab.program #panel,.tileLab.dash #panel{display:none}
 }

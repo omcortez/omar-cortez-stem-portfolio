@@ -16,7 +16,7 @@ Swarm Lab, 2 to 10 drones   https://omcortez.github.io/omar-cortez-stem-portfoli
 Teamwork, four seats        https://omcortez.github.io/omar-cortez-stem-portfolio/flight-lab/teamwork/
 Piloting skills, 1:00       https://omcortez.github.io/omar-cortez-stem-portfolio/flight-lab/#skills-run
 
-For any numbered worksheet, append #program-lesson-N to the site address. Replace N with 1 through 23 in worksheet order. Guide offers a link to share, coordinates and command examples. Links open a student's own draft or the starter, without sharing anyone else's code. The manual lesson links below retain their original IDs.
+For any numbered worksheet, append #program-lesson-N to the site address. Replace N with 1 through 26 in worksheet order. Guide offers a link to share, coordinates and command examples. Links open a student's own draft or the starter, without sharing anyone else's code. The manual lesson links below retain their original IDs.
 
 Run and save
 1. Open Program. Edit the level starter, or choose an example. Some starters complete an introductory lesson. Others demonstrate the first leg and leave the rest for the student.
@@ -91,7 +91,15 @@ Recovering from contact
 A light hit gives the drone a small bounce. Release the stick or steer along the edge to line up with the opening. The drone responds to reverse immediately. In Fast Track, a sustained push against one surface counts as one hit. Contact does not deduct Fast Track points.
 
 Lessons
-Select a row to fly or the PDF beside it to open a fillable worksheet. The combined 27-page packet includes a clickable index, a field guide and two skills scorecards. Use a new copy of the PDF for each student. Save or print the completed file. The site stores progress and best scores locally in the browser. It has no student login or gradebook. Lesson URLs retain the original activity IDs. Use a worksheet's QR code or its flight link to select an individual assignment.
+Select a row to fly or the PDF beside it to open a fillable worksheet. The combined 30-page packet includes a clickable index, a field guide and two skills scorecards. Use a new copy of the PDF for each student. Save or print the completed file. The site stores progress and best scores locally in the browser. It has no student login or gradebook. Lesson URLs retain the original activity IDs. Use a worksheet's QR code or its flight link to select an individual assignment.
+
+Under Lessons, use Motorized hook for lesson 21 (#lesson-8) or Triple hook run (#lesson-22). G extends the hook. Hover within 2 ft at 2.5 to 4.5 ft high. F drops the load and retracts the hook.
+
+Color sensors
+24 Color match. Read the front sensor on the launch tile and set the drone LED. Compare RGB on the mat with Unknown in flight. Land in the center of H.
+25 Color routes. Read before takeoff. Red selects pad A on the left, green B straight ahead, blue C on the right.
+26 Hook dispatch. Front selects load 1, 2 or 3 by color. Back sets the delivery pad. Hook, deliver and land. Six color pairs are available.
+In Pilot, press Read tile. In Program, Run uses a worked example. Choose Examples > Student challenge for an unfinished program. Try New tile to change the input without changing code. To repeat an input, restart or run again. The Guide lists pad coordinates and the PDF includes a trial log.
 
 Fast Track piloting
 The upper-right scoreboard shows your live score beside the timer and hits. On narrow screens, the score sits above them.

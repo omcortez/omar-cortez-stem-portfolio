@@ -909,11 +909,12 @@ class Flight {
    }
  }
  moveCargo(dt){
-   const p=this.p,goal=this.field.target;
+   const p=this.p,goal=this.deliveryPad||this.field.target;
    this.grace=Math.max(this.grace-dt,0);
    for(let c of this.cargo){
      if(c.state==="waiting"&&!this.load&&this.stage==="flying"&&this.grace===0&&distance(c,p)<.61&&
         (this.module?(this.hook&&feet(p.z-ground)>=2.45&&feet(p.z-ground)<=4.55):(feet(p.z-ground)>=1.15&&feet(p.z-ground)<=3.05))){
+       if(c.color&&c.color!==this.card){this.say("Wrong load. Follow the front reading.",.8);continue}
        this.load=c;c.state="held";this.say("Load secured",1.4);
      }
      if(c===this.load){
@@ -921,7 +922,7 @@ class Flight {
      }else if(c.state==="falling"){
        c.vz-=9.81*dt;c.x+=c.vx*dt;c.y+=c.vy*dt;c.z+=c.vz*dt;
        if(c.z<=.18){
-         if(distance(c,goal)<=goal.r){this.count++;c.state="delivered";this.say("Delivered  +100 pts")}
+         if(distance(c,goal)<=goal.r){this.count++;c.state="delivered";this.say(c.color?"Delivered. Land on this pad.":"Delivered  +100 pts")}
          else{c.state="waiting";c.x=c.ox;c.y=c.oy;c.z=.18;this.say("Missed. Load returned to pickup.")}
        }
      }
@@ -1547,7 +1548,10 @@ function readInstruments(s){
 }
 function prepEducation(s,config){
  const m=unitsOf(s);
- s.programMode=true;s.card=config.card||"";s.backCard=config.backCard||"";s.origin={...s.p};s.startPad={...s.p};s.zeroYaw=s.p.yaw;
+ s.programMode=true;
+ if(s.sensorLesson)s.setTile(config.card,config.backCard);
+ else{s.card=config.card||"";s.backCard=config.backCard||""}
+ s.origin={...s.p};s.startPad={...s.p};s.zeroYaw=s.p.yaw;
  s.trim=[0,0];s.airtime=0;s.launches=0;s.landings=0;s.cameraMode=config.view;
  if(!s.guide)s.headless=!!config.headless;
  s.setSpeed(config.slow?1:config.fast?3:2);
@@ -1866,9 +1870,10 @@ class Camera {
  }
  pad(o,hot=false){
    const home=o===this.sim.home,drop=o.label==="DROP",r=o.r,x=o.x,y=o.y;
-   const col=drop?gold:hot?cyan:home?"#e6f5ff":"#a5bfd0";
+   const col=o.color?ice:drop?gold:hot?cyan:home?"#e6f5ff":"#a5bfd0";
+   if(o.color&&hot)this.ring(x,y,.004,r+.16,.10,cyan);
    this.disc(x,y,.005,r+.07,r+.07,"#102738c2");
-   this.disc(x,y,.006,r,r,"#30495a");
+   this.disc(x,y,.006,r,r,o.color?ledHex(palette[o.color]):"#30495a");
    this.ring(x,y,.01,r,.035,col);
    this.ring(x,y,.012,r*.86,.054,col);
    if(drop)this.ring(x,y,.016,.61,.21,gold);
@@ -1979,7 +1984,8 @@ class Camera {
  }
  cargo(o){
    const {x,y,z}=o;
-   this.box(x,y,z-.17,.215,.215,.32,"#f59532","#ffbe52");
+   const tint=o.color&&ledHex(palette[o.color]);
+   this.box(x,y,z-.17,.215,.215,.32,tint||"#f59532",tint||"#ffbe52");
    for(let k of [-1,1]){
      this.box(x+.118*k,y,z-.18,.021,.22,.34,"#253845");
      this.box(x,y+.118*k,z-.18,.22,.021,.342,"#253845");
@@ -2111,8 +2117,8 @@ class Camera {
    for(let o of [sim.home,...(f.pads||[]),...(f.target?[f.target]:[])])this.pad(o,goal===o);
    if(sim.card)this.sensorTile(sim);
    for(let o of sim.cargo){
-     this.ring(o.ox,o.oy,.025,.81,.052,o.state==="waiting"?cyan:"#a7bfcd");
-     if(o.state==="waiting")this.disc(o.ox,o.oy,0,.68,.62,"#0716275c");
+     this.ring(o.ox,o.oy,.025,.81,goal===o&&o.color?.10:.052,o.state==="waiting"?(o.color&&goal!==o?ice:cyan):"#a7bfcd");
+     if(o.state==="waiting")this.disc(o.ox,o.oy,o.color?.018:0,.68,o.color?.68:.62,o.color?ledHex(palette[o.color]):"#0716275c");
    }
    for(let o of f.gates){
      this.disc(o.x,o.y,.015,o.r+.32,.39,"#101c2c4a");

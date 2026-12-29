@@ -81,6 +81,26 @@ def arrow(x,y,u,v,col=teal):
     line(x,y,u,v,col,1.8);a=math.atan2(v-y,u-x)
     for t in [a-.55,a+.55]:line(u,v,u-6*math.cos(t),v-6*math.sin(t),col,1.6)
 def sketch(i,x,y):
+    if i>=24:
+        colors=[red,"#077B56",blue]
+        if i==24:
+            for j,col in enumerate(colors):
+                u=x+17+39*j
+                dot(u,y+35,15,col)
+                text(u,y+31,"RGB"[j],10,True,white,"center")
+                text(u,y+8,["Red","Green","Blue"][j],8,True,ink,"center")
+        else:
+            for j,col in enumerate(colors):
+                u=x+16+40*j
+                dot(u,y+52,10,col)
+                text(u,y+49,"ABC"[j],9,True,white,"center")
+                if i==26:
+                    rect(u-9,y+15,18,18,col,3)
+                    text(u,y+21,str(j+1),8.5,True,white,"center")
+                else:text(u,y+26,["Left","Center","Right"][j],8,True,ink,"center")
+            rect(x+44,y-5,24,14,ink,4)
+            text(x+56,y-1,"H",8,True,white,"center")
+        return
     # Small route diagrams use normalized coordinates, separate from the measured field plan.
     tracks={1:[(.15,.22),(.15,.8),(.82,.8),(.82,.22)],2:[(.1,.55),(.51,.55),(.9,.55)],
         3:[(.25,.2),(.5,.85),(.75,.2)],4:[(.12,.23),(.5,.88),(.89,.45)],5:[(.1,.25),(.85,.25)],
@@ -111,10 +131,11 @@ def logpage(i):
     text(53,646,["FLIGHT HANGAR","SUNSET RIDGE","FREIGHT YARD","PILOT SCHOOL"][obj["field"]],9,True,teal)
     wrap(53,626,obj["info"],344,12.3,16,ink,2,True)
     text(53,578,cue,10.4,True,teal)
-    text(53,594,"KEYBOARD",7.8,True,sub)
+    text(53,594,"PILOT CONTROLS" if i>=24 else "KEYBOARD",7.8,True,sub)
     line(407,571,407,655,rule)
     sketch(i,435,588)
-    text(491,568,"CONTROL CHECK" if i<3 else "PICKUP TO DROP" if i>=19 else "FLIGHT SKETCH",7.5,True,sub,"center")
+    caption={24:"RGB CHANNELS",25:"LANDING PADS",26:"LOADS AND PADS"}.get(i,"CONTROL CHECK" if i<3 else "PICKUP TO DROP" if i>=19 else "FLIGHT SKETCH")
+    text(491,568,caption,7.5,True,sub,"center")
     heading(533,"Fly the mission")
     for j,a in enumerate(steps):
         y=506-40*j;dot(50,y+2,10,teal);text(50,y-1.5,str(j+1),9.5,True,white,"center")
@@ -122,28 +143,36 @@ def logpage(i):
     rect(38,368,536,32,mist,5);text(50,380,"PASS",9,True,teal)
     wrap(97,380,goal,468,10.5,14,ink,1,True)
     heading(342,"Log three flights")
-    trials(335,["Run","Time","Hits","Points" if i in [18,23] else "Goal met?","One change for the next flight"],[41,74,58,86,277])
+    if i>=24:
+        cols={24:["Run","Front on H","LED","In the air","RGB on H"],25:["Run","Launch","Predict pad","Landed on","Colors match?"],26:["Run","Front","Back","Load to pad","Y shift in meters"]}[i]
+        trials(335,cols,[42,102,107,120,165])
+    else:trials(335,["Run","Time","Hits","Points" if i in [18,23] else "Goal met?","One change for the next flight"],[41,74,58,86,277])
     heading(191,"Review the evidence")
     wrap(38,168,prompt,534,10.8,14)
     field("Reflection",38,76,536,69,True)
-    text(38,56,"T take off     /     L land     /     C camera     /     N map     /     Esc pause     /     ? controller guide",9,False,sub)
+    if i>=24:
+        rect(38,49,147,21,teal,4)
+        text(111,56,"Open Python starter",9,True,white,"center")
+        c.linkURL(url+"#program-lesson-"+str(i),(38,49,185,70),relative=0)
+        text(196,56,"New tile changes the input. Run tests the same code again.",9,False,sub)
+    else:text(38,56,"T take off     /     L land     /     C camera     /     N map     /     Esc pause     /     ? controller guide",9,False,sub)
     footer("FLIGHT LOG %02d"%i)
 def index():
     head("Student flight book","PILOT SCHOOL    /    COURSE GUIDE","#lessons","guide")
     text(38,657,"Choose a flight below to open its worksheet in this packet.",11,True)
     text(38,638,"Use each worksheet’s link or QR code to launch the matching simulator activity.",10,False,sub)
     for i,item in enumerate(info):
-        y=607-20*i
-        if not i%2:rect(38,y-6,536,20,mist,2)
+        y=607-17.5*i
+        if not i%2:rect(38,y-5,536,17.5,mist,2)
         text(46,y,"%02d"%(i+1),9,True,teal)
         text(79,y,item["name"],10,True)
         text(298,y,item["unit"],9.3,False,sub)
         text(564,y,"p. "+str(i+2),9,True,teal,"right")
-        c.linkRect("",'lesson%02d'%(i+1),(38,y-6,574,y+14),relative=0,thickness=0)
+        c.linkRect("",'lesson%02d'%(i+1),(38,y-5,574,y+12.5),relative=0,thickness=0)
     rect(38,106,536,42,ink,6)
     text(49,130,"Fast Track     /     Piloting and autonomous",11,True,mint)
     text(49,115,"Field measurements and two printable skills scorecards",9,False,white)
-    text(563,122,"pp. 25-27",10,True,white,"right")
+    text(563,122,f"pp. {len(info)+2}-{len(info)+4}",10,True,white,"right")
     c.linkRect("","measure",(38,106,574,148),relative=0,thickness=0)
     wrap(38,83,"Write on paper or type in the PDF and save your own copy. Switch pilot and observer after each run. Compare hits and time before changing your route.",536,10.4,14,sub)
     footer("COURSE GUIDE")
@@ -260,7 +289,7 @@ def make(name,pages):
     c.setTitle(name.replace('-',' '));c.setAuthor("Owl Flight Lab")
     for f in pages:f()
     c.save()
-pages=[lambda i=i:logpage(i) for i in range(1,24)]
+pages=[lambda i=i:logpage(i) for i in range(1,len(info)+1)]
 for i,f in enumerate(pages,1):make("flight-%02d"%i,[f])
 make("Fast-Track-Skills",[measure,card,autocard])
 make("Owl-Flight-Lab-Lessons",[index,*pages,measure,card,autocard])

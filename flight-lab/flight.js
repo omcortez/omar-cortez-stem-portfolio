@@ -254,11 +254,12 @@ class Flight {
    }
  }
  moveCargo(dt){
-   const p=this.p,goal=this.field.target;
+   const p=this.p,goal=this.deliveryPad||this.field.target;
    this.grace=Math.max(this.grace-dt,0);
    for(let c of this.cargo){
      if(c.state==="waiting"&&!this.load&&this.stage==="flying"&&this.grace===0&&distance(c,p)<.61&&
         (this.module?(this.hook&&feet(p.z-ground)>=2.45&&feet(p.z-ground)<=4.55):(feet(p.z-ground)>=1.15&&feet(p.z-ground)<=3.05))){
+       if(c.color&&c.color!==this.card){this.say("Wrong load. Follow the front reading.",.8);continue}
        this.load=c;c.state="held";this.say("Load secured",1.4);
      }
      if(c===this.load){
@@ -266,7 +267,7 @@ class Flight {
      }else if(c.state==="falling"){
        c.vz-=9.81*dt;c.x+=c.vx*dt;c.y+=c.vy*dt;c.z+=c.vz*dt;
        if(c.z<=.18){
-         if(distance(c,goal)<=goal.r){this.count++;c.state="delivered";this.say("Delivered  +100 pts")}
+         if(distance(c,goal)<=goal.r){this.count++;c.state="delivered";this.say(c.color?"Delivered. Land on this pad.":"Delivered  +100 pts")}
          else{c.state="waiting";c.x=c.ox;c.y=c.oy;c.z=.18;this.say("Missed. Load returned to pickup.")}
        }
      }

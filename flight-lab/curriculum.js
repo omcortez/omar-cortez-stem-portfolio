@@ -6,11 +6,12 @@ const packet=()=>sheet("Owl-Flight-Lab-Lessons","Full packet","All lessons and s
 const skillSheet=()=>sheet("Fast-Track-Skills","Skills PDF","Field dimensions and both skills scorecards");
 function lessonMenu(){
  let complete=lessons.filter((l,i)=>best("lesson"+i)!=null).length;
- let rows=lessonGroups.map(([name,ids])=>box(name)+list(ids.map(n=>{
+ let rows=lessonGroups.map(([name,ids])=>'<div class="eyebrow" id="unit'+ids[0]+'">'+name+'</div>'+list(ids.map(n=>{
    let i=n-1,l=lessons[i],ok=best("lesson"+i)!=null;
    return '<div class="flightrow">'+button("lesson-"+i,'<span class="num">'+numbered(flightNumber(i))+'</span><span class="copy"><b>'+l.name+'</b><small>'+l.info+'</small></span>'+(ok?I("check"):"")+'<span class="flytxt">'+(programMode?"Code":"Fly")+'</span>'+I("next"),"choice"+(ok?" on":""))+lessonPDF(i)+'</div>'
  }))).join("");
- frame(programMode?"Python lessons":"Flight lessons",'<div class="lessonSummary"><span>'+complete+' / '+lessons.length+' complete on this device</span>'+packet()+'</div><p>'+(programMode?"Select a lesson for its Python starter. Finish the route using the coordinates in Guide. PDFs cover flight goals and practice logs.":"Select a flight to start. Open its PDF for instructions, a mission log and a reflection question.")+'</p>'+rows+
+ const shortcuts='<div class="unitLinks">'+[["Magnet",7],["Motorized hook",8],["Color sensors",24]].map(([title,id])=>button("unit-"+id,title,"")).join("")+'</div>';
+ frame(programMode?"Python lessons":"Flight lessons",'<div class="lessonSummary"><span>'+complete+' / '+lessons.length+' complete on this device</span>'+packet()+'</div><p>'+(programMode?"Select a lesson for its Python starter. Finish the route using the coordinates in Guide. PDFs cover flight goals and practice logs.":"Select a flight to start. Open its PDF for instructions, a mission log and a reflection question.")+'</p>'+shortcuts+rows+
  box("Competition practice")+actions(button("skills","Fast Track solo skills","primary"),skillSheet()));
 }
 function skillsMenu(auto=programMode){

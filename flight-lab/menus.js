@@ -28,7 +28,7 @@ function goField(f,m="practice",l=-1,phase=1){
  if(sim.skills&&station)sim.setStation(station);
  if(!sim.guide)sim.headless=headless;
  if(keepSpeed)sim.setSpeed(level);
- view=sim.skills||educationPilot?4:0;page="";clean=false;document.body.classList.remove("clean");$("showHUD").hidden=true;
+ view=sim.skills||educationPilot?4:sim.sensorLesson?3:0;page="";clean=false;document.body.classList.remove("clean");$("showHUD").hidden=true;
  configureLab();
  closeMenu();fieldMode=sim.guide?"practice":sim.mode;camera.resize();dirty=true;refresh()
 }
@@ -126,7 +126,8 @@ function menu(name){
   frame(sim.guide&&sim.success?"Lesson complete":sim.success?"Home safe!":"Time’s up",
     '<p>'+sim.field.name+" · "+(sim.guide?.name||sim.field.event)+'</p><div class="result">'+[[formatTime(sim.time),"Time"],[sim.guide?sim.step:sim.count,sim.guide?"Steps":"Goals"],[sim.hits,"Hits"],[sim.score,"Points"]].map(([v,k])=>'<div><strong>'+v+'</strong>'+k+'</div>').join("")+'</div>'+
     (best(id)!=null?"<p>Device best · "+(sim.mode==="timed"?best(id)+" pts":formatTime(best(id)))+"</p>":"")+
-    actions(button("restart","Fly again","primary"),sim.guide&&flightNumber(sim.lesson)<lessons.length?button("lesson-"+(syllabus[flightNumber(sim.lesson)]-1),"Next lesson"):button("fields","Choose field"))+actions(button("lessons","All lessons"),sim.guide?lessonPDF(sim.lesson):""),true);break}
+    (sim.sensorLesson?tileResult():"")+
+    actions(sim.sensorLesson?button("tile-next","New tile","primary"):button("restart","Fly again","primary"),sim.guide&&flightNumber(sim.lesson)<lessons.length?button("lesson-"+(syllabus[flightNumber(sim.lesson)]-1),"Next lesson"):button("fields","Choose field"))+actions(button("lessons","All lessons"),sim.guide?lessonPDF(sim.lesson):""),true);break}
  }
 }
 function act(a){
@@ -143,6 +144,12 @@ function act(a){
    closeMenu();setText("runStatus","Stop before changing settings");return
  }
  let [kind,idx]=a.split("-"),i=Number(idx);
+ if(kind==="unit"){
+   const heading=$("unit"+i);
+   heading?.scrollIntoView({block:"start"});
+   heading?.nextElementSibling?.querySelector("button")?.focus({preventScroll:true});return
+ }
+ if(kind==="tile")return tileAction(idx);
  if(kind==="skills"){menu("skills");return}
  if(kind==="drill"){if(programMode)setProgramMode(false,4,"practice",-1,i);else goField(4,"practice",-1,i);return}
  if(a==="runSkills"){goField(4,"timed");return}

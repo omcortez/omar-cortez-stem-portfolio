@@ -109,7 +109,10 @@ function readInstruments(s){
 }
 function prepEducation(s,config){
  const m=unitsOf(s);
- s.programMode=true;s.card=config.card||"";s.backCard=config.backCard||"";s.origin={...s.p};s.startPad={...s.p};s.zeroYaw=s.p.yaw;
+ s.programMode=true;
+ if(s.sensorLesson)s.setTile(config.card,config.backCard);
+ else{s.card=config.card||"";s.backCard=config.backCard||""}
+ s.origin={...s.p};s.startPad={...s.p};s.zeroYaw=s.p.yaw;
  s.trim=[0,0];s.airtime=0;s.launches=0;s.landings=0;s.cameraMode=config.view;
  if(!s.guide)s.headless=!!config.headless;
  s.setSpeed(config.slow?1:config.fast?3:2);

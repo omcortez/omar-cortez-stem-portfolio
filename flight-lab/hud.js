@@ -30,21 +30,23 @@ function drawMap(canvas,large=false){
  c.strokeStyle="#94b8ca77";c.lineWidth=2;c.strokeRect(X(-f.w),Y(f.d),f.w*2*zoom,f.d*zoom);
  for(let [x,y,a,b] of f.blocks){c.fillStyle="#75899caa";c.fillRect(X(x-a),Y(y+b),2*a*zoom,2*b*zoom)}
  let route=[sim.home,...f.gates,...(f.pads||[]),sim.home],goal=sim.target;
+ if(sim.sensorLesson)route=goal?[sim.p,goal]:[];
  c.beginPath();
  for(let o of route)c.lineTo(X(o.x),Y(o.y));
  c.lineWidth=large?3:2.5;c.strokeStyle="#c2effc75";c.setLineDash([7,6]);c.stroke();c.setLineDash([]);
  function dot(o,r,col,label=""){
    c.beginPath();c.arc(X(o.x),Y(o.y),r,0,TAU);c.fillStyle=col;c.fill();
-   if(label){c.fillStyle="#0d2130";c.font="bold "+(large?17:13)+"px Arial";c.textAlign="center";c.textBaseline="middle";c.fillText(label,X(o.x),Y(o.y)+1)}
+   if(o.color&&o===goal){c.strokeStyle=cyan;c.lineWidth=3;c.stroke()}
+   if(label){c.fillStyle=o.color?"#fff":"#0d2130";c.font="bold "+(large?17:13)+"px Arial";c.textAlign="center";c.textBaseline="middle";c.fillText(label,X(o.x),Y(o.y)+1)}
  }
- for(let o of [sim.home,...(f.pads||[]),...(f.target?[f.target]:[])])dot(o,Math.max(11,o.r*zoom),o===goal?cyan:o===f.target?gold:"#adc9db",o===f.target?"D":o.label);
+ for(let o of [sim.home,...(f.pads||[]),...(f.target?[f.target]:[])])dot(o,Math.max(11,o.r*zoom),o.color?ledHex(palette[o.color]):o===goal?cyan:o===f.target?gold:"#adc9db",o===f.target?"D":o.label);
  for(let [i,o] of f.gates.entries()){
    const active=o===goal,color=active?cyan:i<sim.count?"#536d7e":"#ff9c5a",r=o.r*zoom;
    c.save();c.translate(X(o.x),Y(o.y));c.rotate(o.a);c.strokeStyle=color;c.lineWidth=active?7:5;c.lineCap="round";
    c.beginPath();c.moveTo(-r,0);c.lineTo(r,0);c.stroke();c.restore();
    if(large||active)dot(o,large?14:11,color,String(i+1));
  }
- for(let o of sim.cargo)if(o.state==="waiting")dot(o,11,o===goal?cyan:gold,String(o.i+1));
+ for(let o of sim.cargo)if(o.state==="waiting")dot(o,11,o.color?ledHex(palette[o.color]):o===goal?cyan:gold,String(o.i+1));
  if(sim.objective==="strafe")dot(goal,12,cyan);
  if(view===4){
    const eye=pilotEye(f,camera.pilotSpot),r=large?12:7;
@@ -113,6 +115,7 @@ function pilotScoreDisplay(show){
 }
 function refresh(){
  if(sim.swarm)return refreshSwarm();
+ if(sim.sensorLesson)refreshTile();
  const p=sim.p,flight=sim.active,g=sim.guide;
  const [title,desc]=sim.hint,n=g?sim.step:sim.count,free=sim.mode==="free";
  setText("fieldTitle",sim.field.name);

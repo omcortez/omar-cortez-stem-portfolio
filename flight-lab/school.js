@@ -4,7 +4,8 @@ const lessonGroups=[
  ["03  ·  Pitch and yaw",[2,5,11,12]],["04  ·  Roll and steering",[3,13]],
  ["05  ·  Combined maneuvers",[6,14,15,16,17,18]],["06  ·  Flight speeds",[19]],
  ["07  ·  Ring challenge",[20]],["08  ·  Magnet cargo",[7,21]],
- ["09  ·  Motorized cargo",[8,22]],["10  ·  Capstone",[23]]
+ ["09  ·  Motorized cargo",[8,22]],["10  ·  Capstone",[23]],
+ ["11  ·  Color sensors",[24,25,26]]
 ];
 const syllabus=lessonGroups.flatMap(([title,ids])=>ids);
 const flightNumber=i=>syllabus.indexOf(i+1)+1;
@@ -53,19 +54,74 @@ lessons.push(
  gateLesson("Ring time trial","Clear six gates and land at H in 90 seconds.",fields[0].gates.map(g=>[g.x,g.y,g.z,g.a*180/PI]),90),
  cargoLesson("Five-load relay","Deliver five loads by magnet, then land at H.",0,5),
  cargoLesson("Triple hook run","Carry three suspended loads to the gold pad.",1,3),
- cargoLesson("Freight final","Plan a five-load route. Beat the four-minute clock.",0,5,240)
+ cargoLesson("Freight final","Plan a five-load route. Beat the four-minute clock.",0,5,240),
+ {name:"Color match",info:"Sample the launch tile. Match the drone LED and test sensor range.",field:3,sensorLesson:"match",steps:[
+   ["Read the tile","Read the front color sensor before takeoff.","scan"],
+   ["Match the LED","Set the drone LED to the color you read.","matchLED"],
+   ["Take off","Watch the live reading change as the drone rises.","fly"],
+   ["Land on the tile","Compare the sensor in the air and on the tile. Land at the center of H.","tileHome"]]},
+ {name:"Color routes",info:"Let the front sensor choose a landing pad. Try all three routes.",field:3,sensorLesson:"route",steps:[
+   ["Read the tile","Read the front sensor on H. Save the result before you lift.","scan"],
+   ["Take off","Find the pad matching the launch color.","fly"],
+   ["Land on the matching pad","Brake over the correct letter and land.","colorLand"]]},
+ {name:"Hook dispatch",info:"Read both halves of a tile. Pick up one load and deliver it by hook.",field:2,module:1,sensorLesson:"dispatch",steps:[
+   ["Read both sensors","Front selects a load. Back selects its delivery pad.","scan"],
+   ["Take off","Use the front reading to find the load.","fly"],
+   ["Hook the load","Lower the hook over the matching load.","colorLoad"],
+   ["Drop the load","Follow the back reading to the destination.","colorDrop"],
+   ["Land at delivery","Land on the delivery pad.","colorLand"]]}
 );
+const tileColors=["red","green","blue"];
+const tilePairs=[["red","blue"],["green","red"],["blue","green"],["red","green"],["blue","red"],["green","blue"]];
+const laneLabel=color=>"ABC"[tileColors.indexOf(color)];
 class SchoolFlight extends Flight{
  constructor(id,mod){
    super(0,"lesson",id,mod);
    const g=this.guide;this.limit=g.limit;this.headless=!!g.headless;
    if(g.rings)this.field={...this.field,gates:g.rings};
    if(g.sequence)this.field={...this.field,pads:g.sequence};
+   if(g.sensorLesson){
+     this.sensorLesson=g.sensorLesson;
+     this.startPad={...this.p};this.tileReads=0;
+     this.setTile(...tilePairs[0]);
+     const dispatch=this.sensorLesson==="dispatch";
+     const pads=this.sensorLesson==="match"?[]:tileColors.map((color,i)=>({
+       ...pad((i-1)*3.5,dispatch?12:8,laneLabel(color)),color
+     }));
+     this.field={...this.field,blocks:[],pads,target:null,loads:[]};
+     if(dispatch)this.cargo=pads.map(({x,color},i)=>({x,y:8,z:.18,ox:x,oy:8,i,color,
+       vx:0,vy:0,vz:0,state:"waiting"}));
+   }
    if(g.qty===5){
      for(let [x,y] of [[-6.8,17.65],[7.1,17.75]])this.cargo.push({x,y,z:.18,ox:x,oy:y,i:this.cargo.length,vx:0,vy:0,vz:0,state:"waiting"})
    }
  }
+ setTile(front,back){
+   this.card=tileColors.includes(front)?front:"red";
+   this.backCard=this.sensorLesson==="dispatch"?
+     (tileColors.includes(back)&&back!==this.card?back:(this.card==="blue"?"green":"blue")):"";
+ }
+ get deliveryPad(){return this.sensorLesson?this.field.pads[tileColors.indexOf(this.backCard||this.card)]:null}
+ scanTile(colors,mask=3){
+   if(this.objective!=="scan"||this.active||distance(this.home,this.p)>.55)return;
+   if(colors[0]===this.card)this.tileReads|=mask&1;
+   if(this.backCard&&colors[1]===this.backCard)this.tileReads|=mask&2;
+   if(this.tileReads===(this.backCard?3:1)){this.step++;this.banner=""}
+ }
+ checkLED(){
+   if(this.objective!=="matchLED"||!this.light)return;
+   const {rgb,level}=this.light,k=tileColors.indexOf(this.card);
+   if(level>0&&rgb[k]>0&&rgb.every((v,i)=>i===k||v<rgb[k]*.8)){
+     this.step++;this.say("LED matched. Watch the reading as you lift.")
+   }else this.say("Try again. Match the drone LED to the front reading.")
+ }
  get target(){
+   if(this.sensorLesson){
+     if(!this.step||this.done)return null;
+     if(this.sensorLesson==="match")return this.home;
+     if(this.backCard&&!this.load&&!this.count&&this.objective!=="colorDrop")return this.cargo[tileColors.indexOf(this.card)];
+     return this.deliveryPad
+   }
    if(this.objective==="visit")return this.guide.sequence[this.step-1];
    if(["precisionA","sportA","fixedA"].includes(this.objective))return this.field.pads[0];
    if(this.objective==="normalH")return this.home;
@@ -73,6 +129,14 @@ class SchoolFlight extends Flight{
    return super.target
  }
  get hint(){
+   if(this.sensorLesson&&!this.done){
+     const o=this.objective,c=this.backCard||this.card,padName=c+" pad "+laneLabel(c);
+     if(o==="scan")return [this.guide.steps[0][0],this.programMode?
+       (this.backCard?"Save both readings with drone.get_colors() before takeoff.":"Read drone.get_front_color() before takeoff."):"Select Read tile on H before takeoff. The sensors face down."];
+     if(o==="colorLoad")return ["Collect "+this.card+" load "+(1+tileColors.indexOf(this.card)),(this.hook?"Hook down.":"Lower the hook.")+" Hover within 2 ft of the load at 2.5 to 4.5 ft high."];
+     if(o==="colorDrop")return ["Deliver to "+padName,"Stop over the letter. Drop the load and wait for it to touch down."];
+     if(o==="colorLand")return ["Land on "+padName,"Center over the letter in Down view. Land to verify the color."];
+   }
    if(this.objective==="haul")return [this.guide.steps[this.step][0],this.load?"Fly above obstacles. Brake over gold and drop.":this.module?"Extend the hook. Hover 2.5 to 4.5 ft above a load.":"Hover 1.2 to 3 ft above a load to collect it."];
    if(this.objective==="visit"&&this.guide.faceLeg)return ["Face "+String((Math.round(this.legAngle*180/PI)+360)%360).padStart(3,"0")+"°","Fly to pad "+this.step+" with this heading. Brake over its center."];
    return super.hint
@@ -85,11 +149,27 @@ class SchoolFlight extends Flight{
    return Math.max(0,this.step*10-2*this.hits)
  }
  action(a){
+   if(this.sensorLesson&&["arm","quickLift","take"].includes(a)){
+     if(!this.step)return this.say(this.backCard?"Read both colors before takeoff.":"Read the front color before takeoff.");
+     if(this.objective==="matchLED")return this.say("Match the drone LED before takeoff.")
+   }
    if(["arm","quickLift","take"].includes(a)&&["mapCheck","lockCheck","onCheck","slowCheck"].includes(this.objective))return this.say("Complete the preflight step first.");
    super.action(a)
  }
  lessonStep(dt,landed){
    const o=this.objective,g=this.guide,p=this.p;
+   if(this.sensorLesson){
+     if(o==="fly"&&this.stage==="flying")this.step++;
+     if(o==="colorLoad"&&this.load)this.step++;
+     if(o==="colorDrop"&&!this.load&&!this.cargo.some(c=>c.state==="falling"))this.step+=this.count?1:-1;
+     if(landed&&(this.objective==="tileHome"||this.objective==="colorLand")){
+       const target=this.target;
+       if(distance(p,target)<(this.objective==="tileHome"?.51:target.r-.04)){
+         this.step++;this.finish(true)
+       }else this.say("Off target. Lift and retry "+target.label+" with the same reading.")
+     }
+     return
+   }
    if(g.straight&&Math.abs(p.yaw)>.18){
      this.step=1;this.hold=0;this.say("Face north to restart the pattern.",.7);return;
    }

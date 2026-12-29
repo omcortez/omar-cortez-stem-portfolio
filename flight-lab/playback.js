@@ -24,7 +24,7 @@ function playNote(channel,hz){
 function muteNotes(){voices.forEach((v,k)=>{if(v)playNote(k,0)})}
 function flightOptions(){
  return {pads:sim.pads,field:sim.index,mode:sim.mode,spot:sim.autonomous?{x:sim.home.x,y:sim.home.y}:null,lesson:sim.lesson,module:sim.module,phase:sim.from||1,slot:sim.slot,startDegrees:sim.startDegrees,headless:sim.headless,
-   slow:sim.slow,fast:sim.fast,station:sim.stationMode,card:$("colorTile").value,backCard:$("backTile").value,view,
+   slow:sim.slow,fast:sim.fast,station:sim.stationMode,card:sim.sensorLesson?sim.card:$("colorTile").value,backCard:sim.sensorLesson?sim.backCard:$("backTile").value,view,
    sticks:axes(),buttons:buttonBits()}
 }
 function stopRun(){
@@ -49,6 +49,7 @@ function endRun(err,line){
    statusLab(label+" · "+t.toFixed(1)+" s");
    if(sim.swarm)logText(label+" · "+sim.fleet.length+" drones · "+t.toFixed(1)+" s");
    else logText(label+" · "+(sim.guide?sim.step+"/"+sim.total+" steps":sim.score+" pts")+" · "+sim.hits+" hits")
+   if(sim.sensorLesson&&!sim.success)logText("Next step · "+sim.hint[0]+". "+programTip(sim,sim.hint[1]))
  }
  if(sim.autonomous){
    if(sim.done)return completeAuto(!!sim.success);
@@ -80,7 +81,7 @@ function runOrStop(){
  $("samples").disabled=$("programFiles").disabled=$("colorTile").disabled=$("backTile").disabled=true;
  if(editor)editor.setOption("readOnly",true);else $("pythonSource").readOnly=true;
  try{
-   const w=programWorker=new Worker("lab-worker.js?v=skills-replay1");
+   const w=programWorker=new Worker("lab-worker.js?v=color-lab1");
    const run=runSession={t:0,lightStart:performance.now(),acked:-1,queue:[],tones:[0,0],workerView:view,loading:true,idle:0};
    w.onerror=e=>{if(programWorker===w)endRun(e.message||"Python failed to start. Reload the site and try Run again.")};
    w.onmessage=({data})=>{

@@ -13,7 +13,7 @@ worker='"use strict";\n'+scripts(common+"link swarm-radio")+"\n"
 for variable,src in [("API_SOURCE","edu_api.py"),("PID_SOURCE",dist/"python/pid.py")]:
     worker+="const "+variable+"="+json.dumps(read(src)+("\n"+read("swarm_api.py") if variable=="API_SOURCE" else ""))+";\n"
 (dist/"lab-worker.js").write_text(worker+read("pyworker.js"),encoding="utf-8")
-js=scripts(common+"camera hall drone skills-view icons input hud launch curriculum menus examples program studio playback match swarm-samples swarm-view swarm-ui skills-clock skills-replay review-ui skills-review main")
+js=scripts(common+"camera hall drone skills-view icons input hud launch curriculum menus examples program color-ui studio playback match swarm-samples swarm-view swarm-ui skills-clock skills-replay review-ui skills-review main")
 assert "function initStudio()" in js and "function playTimeline(" in js and "function updateSensors()" in js
 html=read("layout.html").replace("<!--REVIEW-->",read("review.html")).replace("/*STYLES*/",read("style.css")+"\n"+read("program.css")+"\n"+read("swarm.css")+"\n"+read("skills-round.css")+"\n"+read("review.css")).replace("/*CODE*/",js)
 (dist/"index.html").write_text(html,encoding="utf-8")

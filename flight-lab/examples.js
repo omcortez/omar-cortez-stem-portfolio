@@ -20,7 +20,58 @@ function followsHeading(code,s){
  const prior=Number(code.match(/^# Launch heading (\d+) degrees\./m)?.[1]??90);
  return code===activityStarter({...s,startDegrees:prior})
 }
+function colorStarter(s,challenge=false){
+ const led=challenge?'# TODO: Replace the three zeroes with RGB readings.\ndrone.set_drone_LED(0, 0, 0, 100)':'drone.set_drone_LED(r, g, b, 100)';
+ const route=challenge?`# TODO: Add two branches for red (left) and blue (right).
+# Each outside lane is 3.5 m from the center.
+if color == "green":
+    drone.move_distance(4, 0, 0, 0.9)`:`if color == "red":
+    drone.move_distance(4, 3.5, 0, 0.9)
+elif color == "blue":
+    drone.move_distance(4, -3.5, 0, 0.9)
+elif color == "green":
+    drone.move_distance(4, 0, 0, 0.9)`;
+ const shift=challenge?'# TODO: Compute the shift from pickup to delivery.\n    shift = 0':'shift = lane[back] - lane[front]';
+ const code={
+ match:`# Compare the front sensor on the tile and in the air.
+name = drone.get_front_color()
+r, g, b = drone.get_front_color("rgb")
+print("On H", name, r, g, b)
+${led}
+time.sleep(1)
+drone.takeoff()
+print("In flight", drone.get_front_color())
+drone.hover(1)`,
+ route:`# Try New tile. Does the same code reach each pad?
+color = drone.get_front_color()
+print("Launch", color)
+drone.takeoff()
+
+# X is forward. Positive Y is left, in meters.
+${route}
+drone.hover(0.5)`,
+ dispatch:`# Front picks the crate. Back selects the delivery pad.
+front, back = drone.get_colors()
+print("Pick up", front, "Deliver to", back)
+lane = {"red": 3.5, "green": 0, "blue": -3.5}
+drone.takeoff()
+drone.move_upward(20, "cm")
+
+# sim_ commands control the virtual hook.
+drone.sim_hook()
+drone.move_distance(4, lane[front], 0, 1)
+drone.hover(0.4)
+if drone.sim_loaded():
+    ${shift}
+    drone.move_distance(4, shift, 0, 1)
+    drone.hover(0.5)
+    drone.sim_drop()
+    drone.hover(0.7)`
+ };
+ return pyStart+"\n"+code[s.sensorLesson]+'\ndrone.land()\nprint("Touchdown", drone.get_colors())\ndrone.close()\n'
+}
 function activityStarter(s){
+ if(s.sensorLesson)return colorStarter(s);
  const moves=[
    "drone.hover(3.2)",
    '# H to A is 7 meters.\ndrone.move_forward(7, "m", 0.9)',
@@ -170,6 +221,7 @@ function sampleFor(i,s){
 function programTip(s,desc){
  if(s.autonomous)return desc;
  if(s.done)return s.success?"Complete. Check your readings.":"Time expired.";
+ if(s.sensorLesson)return ({matchLED:"Use set_drone_LED(r, g, b, 100) with the front RGB values.",colorLoad:"Extend with sim_hook(). Check sim_loaded() before moving.",colorDrop:"Brake and use sim_drop() at the back color.",colorLand:"Land and check drone.get_colors() on the pad.",tileHome:"Compare the reading in flight with the one after landing."})[s.objective]||desc;
  const notes={mapCheck:"drone.sim_check_map()",lockCheck:"drone.sim_lock()",onCheck:"drone.sim_power()",slowCheck:"drone.speed_change(1)",fly:"drone.takeoff()",home:"Land inside H with drone.land().",pad:"Use drone.land() over the target.",ground:"Use drone.land() on clear floor.",front:'drone.sim_camera("front")',down:'drone.sim_camera("down")',hover:"Hold with drone.hover(3).",hook:"drone.sim_hook()",drop:"Use drone.sim_drop() over gold.",east:"Turn right 90°. Check get_angle_z().",north:"Return to 0° and hold.",return:"Move left and land on H."};
  if(notes[s.objective])return notes[s.objective];
  if(s.skills&&s.task==="red")return ({0:"Pitch forward",90:"Move left",180:"Move backward",270:"Move right"}[s.startDegrees]||"Combine forward and left axes")+" to fly north. Check Guide for X and Y.";

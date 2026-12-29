@@ -339,8 +339,28 @@ function flyTo(s,x,y,z=1.55,yaw=0){
  assert(Math.hypot(x-s.p.x,y-s.p.y,z-s.p.z)<.19,JSON.stringify([s.guide.name,s.p,x,y,z,s.hint,s.time]))
 }
 for(let i=10;i<lessons.length;i++){
- s=new SchoolFlight(i,0);let g=s.guide;up(s);
- if(g.sequence){
+ s=new SchoolFlight(i,0);let g=s.guide;
+ if(g.sensorLesson){
+   s.action("take");assert(!s.active);
+   s.scanTile(["red",s.backCard||"red"],1);
+   if(s.backCard){assert.equal(s.step,0);s.scanTile(["red","blue"],2)}
+   if(s.sensorLesson==="match"){
+     s.light={rgb:[0,255,0],level:1};s.checkLED();s.action("take");assert(!s.active);
+     s.light={rgb:[255,0,0],level:1};s.checkLED()
+   }
+ }
+ up(s);
+ if(g.sensorLesson){
+   if(s.backCard){
+     s.action("hook");flyTo(s,0,8,1.1);assert(!s.load);
+     flyTo(s,-3.5,8,1.1);assert.equal(s.load.color,"red");
+     flyTo(s,0,12,1.1);s.action("drop");tick(s,1.4);assert.equal(s.count,0);assert.equal(s.objective,"colorLoad");
+     s.action("hook");flyTo(s,-3.5,8,1.1);assert(s.load);
+     flyTo(s,3.5,12,1.1);s.action("drop");tick(s,1.4);assert.equal(s.count,1)
+   }else if(s.sensorLesson==="route"){
+     flyTo(s,0,8);land(s);assert(!s.done);up(s);flyTo(s,-3.5,8)
+   }
+ }else if(g.sequence){
    for(let [j,v] of g.sequence.entries()){flyTo(s,v.x,v.y,1.55,g.faceLeg?s.legAngle:0);assert.equal(s.step,j+2)}
    flyTo(s,0,4)
  }else if(g.rings){

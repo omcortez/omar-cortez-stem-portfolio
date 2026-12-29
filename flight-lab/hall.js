@@ -91,9 +91,10 @@
  }
  pad(o,hot=false){
    const home=o===this.sim.home,drop=o.label==="DROP",r=o.r,x=o.x,y=o.y;
-   const col=drop?gold:hot?cyan:home?"#e6f5ff":"#a5bfd0";
+   const col=o.color?ice:drop?gold:hot?cyan:home?"#e6f5ff":"#a5bfd0";
+   if(o.color&&hot)this.ring(x,y,.004,r+.16,.10,cyan);
    this.disc(x,y,.005,r+.07,r+.07,"#102738c2");
-   this.disc(x,y,.006,r,r,"#30495a");
+   this.disc(x,y,.006,r,r,o.color?ledHex(palette[o.color]):"#30495a");
    this.ring(x,y,.01,r,.035,col);
    this.ring(x,y,.012,r*.86,.054,col);
    if(drop)this.ring(x,y,.016,.61,.21,gold);
@@ -204,7 +205,8 @@
  }
  cargo(o){
    const {x,y,z}=o;
-   this.box(x,y,z-.17,.215,.215,.32,"#f59532","#ffbe52");
+   const tint=o.color&&ledHex(palette[o.color]);
+   this.box(x,y,z-.17,.215,.215,.32,tint||"#f59532",tint||"#ffbe52");
    for(let k of [-1,1]){
      this.box(x+.118*k,y,z-.18,.021,.22,.34,"#253845");
      this.box(x,y+.118*k,z-.18,.22,.021,.342,"#253845");

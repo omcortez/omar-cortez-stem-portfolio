@@ -347,12 +347,16 @@ class Drone:
     def get_sensor_data(self,delay=.01):
         return self.get_altitude_data(delay)+self.get_motion_data(delay)+self.get_position_data(delay)+self.get_range_data(delay)+self.get_state_data(delay)
     def get_color_data(self,delay=.01):
-        d=_read(delay)
+        return self._color_data(delay,3)
+    def _color_data(self,delay,mask):
+        d=_send("read",_duration(delay),mask)
         a,b=[ColorCard(n) for n in d["colors"]]
         return [d["t"],*_hsvl(d["rgb"][0]),*_hsvl(d["rgb"][1]),a,b,
             Card.__members__.get(a.name+b.name,Card.None_),*d["rgb"][0],*d["rgb"][1]]
     def get_colors(self,kind="name"):
-        raw=self.get_color_data()
+        return self._colors(kind,3)
+    def _colors(self,kind,mask):
+        raw=self._color_data(.01,mask)
         kind=kind.lower()
         if kind=="name": return [raw[9].value,raw[10].value]
         if kind=="rgb": return [raw[12:15],raw[15:18]]
@@ -371,8 +375,8 @@ class Drone:
         return [_value(color_data[i]) for i in (9,10)]
     predict_colors=detect_colors
     def reset_classifier(self): self._palette_loaded=False
-    def get_front_color(self,kind="name"): return self.get_colors(kind)[0]
-    def get_back_color(self,kind="name"): return self.get_colors(kind)[1]
+    def get_front_color(self,kind="name"): return self._colors(kind,1)[0]
+    def get_back_color(self,kind="name"): return self._colors(kind,2)[1]
     def get_joystick_data(self,delay=.01):
         d=_read(delay)
         a,b,c,e=[round(v*100) for v in d["sticks"]]
