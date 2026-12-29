@@ -16,7 +16,7 @@ from render import (HERE, PUBLIC_SITE, W, H, PANEL, BG, CARD, TEAL, WHITE, MUTED
                     duration, ffmpeg, timestamp, segment)
 from voice_review import create_bundle, create_continuous_bundle, GEMINI_VOICES, ReviewedNarrator
 
-SCRIPTS = {"05-adc-promo": HERE / "promo.json", "06-teacher-promo": HERE / "teacher-promo.json", "07-quick-start": HERE / "quick-start.json"}
+SCRIPTS = {"05-adc-promo": HERE / "promo.json", "06-teacher-promo": HERE / "teacher-promo.json", "07-quick-start": HERE / "quick-start.json", "08-headless": HERE / "headless.json"}
 ID = "05-adc-promo"
 
 
@@ -222,7 +222,7 @@ def compose(data,temp,dest,narrator,checks):
         if i==0:
             opening=temp/"action-open.png"
             opening_frame(scene["headline"],opening)
-            action_opening(bg,opening,voice,part,scene_seconds,temp/("compare.mp4" if data["id"]=="07-quick-start" else "pilot.mp4"), lead_in=0 if data["id"]=="07-quick-start" else .65)
+            action_opening(bg,opening,voice,part,scene_seconds,temp/("compare.mp4" if data["id"] in ("07-quick-start","08-headless") else "pilot.mp4"), lead_in=0 if data["id"] in ("07-quick-start","08-headless") else .65)
         else:
             segment(bg,voice,part,scene_seconds,footage)
         parts.append(part)
@@ -245,7 +245,7 @@ def compose(data,temp,dest,narrator,checks):
     else:
         ffmpeg("-f","concat","-safe","0","-i",playlist,"-c","copy","-movflags","+faststart",dest/"short.mp4")
     narrator.finish()
-    (dest/"narration-approval.json").write_text(json.dumps({"voice":narrator.voice,"preview_signature":narrator.signature},indent=2))
+    (dest/"narration-approval.json").write_text(json.dumps({"voice":narrator.voice,"preview_signature":narrator.signature,"audio_review":getattr(narrator,"review_mode","approved")},indent=2))
     (dest/"captions.srt").write_text("\n".join(captions))
     shutil.copyfile(temp/"scene-0.png",dest/"cover.png")
     if (temp/"demo.py").is_file():
@@ -266,6 +266,11 @@ def compose(data,temp,dest,narrator,checks):
             "Robolink support: https://help.robolink.com/article/x56jsrb18d-my-co-drone-edu-controller-screen-says-motion-calibrating-when-i-try-to-take-off\n"
             "Narration: computer-generated neural voice. Independent educational simulator, not affiliated with Robolink or RECF.\n\n"
             "TAGS\nAerial Drone Competition, ADC, CoDrone EDU, Fast Track, Quick Start, piloting skills, teamwork, Owl Flight Lab\n")
+    if data["id"]=="08-headless":
+        (dest/"upload.txt").write_text("TITLE\n"+data["title"]+"\n\nDESCRIPTION\n"+description+
+            "\n\nPractice for free: "+PUBLIC_SITE+
+            "\nNarration: computer-generated neural voice. Independent educational simulator, not affiliated with Robolink or RECF.\n\n"
+            "TAGS\nAerial Drone Competition, ADC, CoDrone EDU, Headless Mode, Fast Track, piloting skills, teamwork, Owl Flight Lab\n")
     print(f"Finished {data['id']}: {duration(dest/'short.mp4'):.1f}s, voice={narrator.voice}",flush=True)
 
 
@@ -280,9 +285,10 @@ def run(args):
         creator=create_continuous_bundle if args.voice in GEMINI_VOICES else create_bundle
         creator(data,speeches,args.voice,args.output.resolve()/episode_id)
         return
-    if not (args.approved and args.audio_approved and args.approved_audio_dir):
+    if not (args.approved and (args.audio_approved or args.skip_audio_review) and args.approved_audio_dir):
         raise ValueError("Approve the exact script and narration preview before rendering.")
     narrator=ReviewedNarrator(data,speeches,args.voice,args.approved_audio_dir/episode_id)
+    narrator.review_mode="skipped-by-request" if args.skip_audio_review else "approved"
     site=args.site.resolve()
     dest=args.output.resolve()/episode_id
     if dest.exists():
@@ -297,6 +303,9 @@ def run(args):
             if episode_id=="07-quick-start":
                 from quick_start import capture_quick_start
                 checks=capture_quick_start(f"http://127.0.0.1:{server.server_port}/",temp)
+            elif episode_id=="08-headless":
+                from headless import capture_headless
+                checks=capture_headless(f"http://127.0.0.1:{server.server_port}/",temp)
             else:
                 checks=capture(f"http://127.0.0.1:{server.server_port}/",temp,teaching=episode_id=="06-teacher-promo")
             staging=temp/"completed"

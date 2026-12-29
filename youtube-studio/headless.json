@@ -1,0 +1,49 @@
+{
+  "id": "08-headless",
+  "title": "Stop Losing Your Direction! | Headless Mode for ADC",
+  "description": "Learn how headless steering changes directional control, then practice the difference in Owl Flight Lab. Set your drone's initial heading before takeoff. Headless steering is available in the simulator's Flight settings for Piloting Skills and in Teamwork preflight. The comparison uses actual simulator flight data. On physical CoDrone EDU hardware, see Robolink's controller settings guide: https://www.youtube.com/watch?v=5LpmwySpo2s (Headless Mode at 5:22).",
+  "scenes": [
+    {
+      "headline": "FLY WITHOUT LOSING DIRECTION",
+      "detail": "Same forward input. Two different flight paths.",
+      "speech": "Ever turn your drone around and suddenly lose track of your controls? Headless Mode changes how your drone responds to your sticks.",
+      "shot": "compare",
+      "clip": "compare"
+    },
+    {
+      "headline": "NORMAL MODE",
+      "detail": "Turn the nose east. Push forward. The drone moves east.",
+      "speech": "In normal mode, forward follows the nose of the drone. Turn right ninety degrees, push forward, and now your drone flies to the right of its original path.",
+      "shot": "normal",
+      "clip": "normal"
+    },
+    {
+      "headline": "HEADLESS MODE",
+      "detail": "Turn the nose east. Push forward. The drone still moves north.",
+      "speech": "With headless mode, forward stays aligned with your original takeoff direction. Watch what happens even when the nose faces east. The same stick input still moves the drone north!",
+      "shot": "headless",
+      "clip": "headless"
+    },
+    {
+      "headline": "SET YOUR HEADING FIRST",
+      "detail": "Align the nose with your intended forward direction before takeoff.",
+      "speech": "Before taking off, align your drone with the direction you want to use as forward. On your CoDrone controller, look for Headless in the settings menu.",
+      "shot": "settings"
+    },
+    {
+      "headline": "COMPETITION PRACTICE",
+      "detail": "Skills: Flight settings. Teamwork: Headless button or H.",
+      "speech": "For competition practice, headless mode makes it easier to maintain your direction without constantly thinking about which way the drone is facing.",
+      "shot": "team",
+      "clip": "team-headless"
+    },
+    {
+      "headline": "PRACTICE BOTH MODES",
+      "detail": "Try the Headless piloting lesson, then the Skills and Teamwork fields.",
+      "speech": "Try both steering modes for free on Owl Flight Lab. Start with the Headless piloting lesson, then take your skills into Fast Track and Teamwork!",
+      "shot": "lesson",
+      "clip": "lesson",
+      "cta": true
+    }
+  ]
+}

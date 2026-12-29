@@ -10,14 +10,14 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: Preview narration first, then render using the approved audio
+        description: Render directly after script approval, or optionally preview audio first
         type: choice
-        options: [preview, render]
-        default: preview
+        options: [direct, preview, render]
+        default: direct
       episode:
         description: Choose a lesson, custom script, promo or voice audition
         type: choice
-        options: [custom, 01-first-flight, 02-distance, 03-yaw, 04-fast-track-25, 05-adc-promo, 06-teacher-promo, 07-quick-start, voice-preview]
+        options: [custom, 01-first-flight, 02-distance, 03-yaw, 04-fast-track-25, 05-adc-promo, 06-teacher-promo, 07-quick-start, 08-headless, voice-preview]
         default: custom
       script_json:
         description: For custom, paste exactly the same approved JSON in both runs
@@ -37,7 +37,7 @@ on:
         type: boolean
         default: false
       audio_approved:
-        description: I listened to and approve the exact narration preview (required for render)
+        description: Optional reviewed-audio render only (not required in direct mode)
         type: boolean
         default: false
       audio_preview_run_id:
@@ -74,8 +74,12 @@ jobs:
             echo "::error::Paste the exact script JSON from Video Planner."
             exit 1
           fi
-          if [ "$MODE" = "preview" ] && [[ "$VOICE" == gemini_* ]] && [ "$FREE" != "true" ]; then
+          if [[ "$MODE" == "preview" || "$MODE" == "direct" ]] && [[ "$VOICE" == gemini_* ]] && [ "$FREE" != "true" ]; then
             echo "::error::Confirm your Google AI Studio key belongs to a free-tier project without paid billing."
+            exit 1
+          fi
+          if [ "$MODE" = "direct" ] && { [ "$SCRIPT_OK" != "true" ] || [ "$EPISODE" = "voice-preview" ]; }; then
+            echo "::error::Review the script and approve it before direct rendering."
             exit 1
           fi
           if [ "$MODE" = "render" ]; then
@@ -110,8 +114,9 @@ jobs:
           python youtube-studio/render.py --episode 05-adc-promo --validate-only
           python youtube-studio/render.py --episode 06-teacher-promo --validate-only
           python youtube-studio/render.py --episode 07-quick-start --validate-only
+          python youtube-studio/render.py --episode 08-headless --validate-only
       - name: Cache offline Kokoro model
-        if: github.event_name == 'workflow_dispatch' && inputs.mode == 'preview' && !startsWith(inputs.voice, 'gemini_')
+        if: github.event_name == 'workflow_dispatch' && (inputs.mode == 'preview' || inputs.mode == 'direct') && !startsWith(inputs.voice, 'gemini_')
         uses: actions/cache@v5
         with:
           path: youtube-studio/.voice-models
@@ -134,6 +139,16 @@ jobs:
           path: youtube-studio/preview/
           if-no-files-found: error
           retention-days: 14
+      - name: Generate narration for direct render
+        if: github.event_name == 'workflow_dispatch' && inputs.mode == 'direct'
+        env:
+          EPISODE: ${{ inputs.episode }}
+          NARRATOR: ${{ inputs.voice }}
+          OWL_CUSTOM_EPISODE: ${{ inputs.script_json }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_FREE_TIER_CONFIRMED: ${{ inputs.free_tier_confirmed }}
+          ONNX_PROVIDER: CPUExecutionProvider
+        run: python youtube-studio/render.py --episode "$EPISODE" --voice "$NARRATOR" --preview-audio --output youtube-studio/reviewed-audio
       - name: Download exact approved narration from preview
         if: github.event_name == 'workflow_dispatch' && inputs.mode == 'render'
         uses: actions/download-artifact@v7
@@ -144,7 +159,7 @@ jobs:
           run-id: ${{ inputs.audio_preview_run_id }}
           path: youtube-studio/reviewed-audio/
       - name: Install recording browser
-        if: github.event_name == 'workflow_dispatch' && inputs.mode == 'render'
+        if: github.event_name == 'workflow_dispatch' && (inputs.mode == 'render' || inputs.mode == 'direct')
         run: python -m playwright install --with-deps chromium
       - name: Record and produce approved video
         if: github.event_name == 'workflow_dispatch' && inputs.mode == 'render'
@@ -153,8 +168,64 @@ jobs:
           NARRATOR: ${{ inputs.voice }}
           OWL_CUSTOM_EPISODE: ${{ inputs.script_json }}
         run: python youtube-studio/render.py --episode "$EPISODE" --approved --audio-approved --approved-audio-dir youtube-studio/reviewed-audio --voice "$NARRATOR" --site dist/flight-lab --output youtube-studio/output
+      - name: Render directly without audio review
+        if: github.event_name == 'workflow_dispatch' && inputs.mode == 'direct'
+        env:
+          EPISODE: ${{ inputs.episode }}
+          NARRATOR: ${{ inputs.voice }}
+          OWL_CUSTOM_EPISODE: ${{ inputs.script_json }}
+        run: python youtube-studio/render.py --episode "$EPISODE" --approved --skip-audio-review --approved-audio-dir youtube-studio/reviewed-audio --voice "$NARRATOR" --site dist/flight-lab --output youtube-studio/output
+      - name: Generate Headless Puck narration
+        if: github.event_name == 'push' && github.event.head_commit.message == 'Produce Headless Mode video'
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_FREE_TIER_CONFIRMED: 'true'
+        run: python youtube-studio/render.py --episode 08-headless --voice gemini_puck --preview-audio --output youtube-studio/reviewed-audio
+      - name: Save narration for retry without additional speech generation
+        if: github.event_name == 'push' && github.event.head_commit.message == 'Produce Headless Mode video'
+        uses: actions/upload-artifact@v6
+        with:
+          name: owl-flight-lab-narration-preview
+          path: youtube-studio/reviewed-audio/
+          if-no-files-found: error
+          retention-days: 14
+      - name: Install Headless recording browser
+        if: github.event_name == 'push' && github.event.head_commit.message == 'Produce Headless Mode video'
+        run: python -m playwright install --with-deps chromium
+      - name: Produce Headless Mode short
+        if: github.event_name == 'push' && github.event.head_commit.message == 'Produce Headless Mode video'
+        run: python youtube-studio/render.py --episode 08-headless --approved --skip-audio-review --approved-audio-dir youtube-studio/reviewed-audio --voice gemini_puck --site dist/flight-lab --output youtube-studio/output
+      - name: Verify Headless Mode video
+        if: github.event_name == 'push' && github.event.head_commit.message == 'Produce Headless Mode video'
+        run: |
+          python - <<'PYVERIFY'
+          import json, subprocess
+          from pathlib import Path
+          from PIL import Image, ImageChops, ImageStat
+          dest=Path("youtube-studio/output/08-headless")
+          video=dest/"short.mp4"
+          audio=Path("youtube-studio/reviewed-audio/08-headless/preview.wav")
+          def probe(path):
+              return json.loads(subprocess.check_output(["ffprobe","-v","error","-show_streams","-show_format","-of","json",str(path)]))
+          result=probe(video)
+          v=next(s for s in result["streams"] if s["codec_type"]=="video")
+          a=next(s for s in result["streams"] if s["codec_type"]=="audio")
+          seconds=float(probe(audio)["format"]["duration"])
+          assert (v["width"],v["height"])==(1080,1920)
+          assert abs(float(a["duration"])-seconds)<.15 and abs(float(v["duration"])-seconds)<.65
+          for time,name in [(0,"a"),(.7,"b")]:
+              subprocess.check_call(["ffmpeg","-hide_banner","-loglevel","error","-y","-ss",str(time),"-i",str(video),"-frames:v","1","/tmp/headless-"+name+".png"])
+          a,b=(Image.open("/tmp/headless-"+n+".png").convert("RGB").crop((24,380,1056,1540)) for n in ("a","b"))
+          motion=sum(ImageStat.Stat(ImageChops.difference(a,b)).mean)/3
+          assert motion>.1, motion
+          checks=json.loads((dest/"capture-validation.json").read_text())
+          assert checks["normal"]["dx"]>1 and checks["headless"]["dy"]>1
+          assert all(x["hits"]==0 for x in checks.values())
+          assert json.loads((dest/"narration-approval.json").read_text())["audio_review"]=="skipped-by-request"
+          print(f"VERIFIED 1080x1920, Puck {seconds:.2f}s, opening motion {motion:.2f}; correct normal and headless paths, no collisions.")
+          PYVERIFY
       - name: Save upload-ready video package
-        if: github.event_name == 'workflow_dispatch' && inputs.mode == 'render'
+        if: (github.event_name == 'workflow_dispatch' && (inputs.mode == 'render' || inputs.mode == 'direct')) || (github.event_name == 'push' && github.event.head_commit.message == 'Produce Headless Mode video')
         uses: actions/upload-artifact@v6
         with:
           name: owl-flight-lab-youtube

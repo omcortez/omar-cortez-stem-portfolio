@@ -12,7 +12,7 @@
 <body>
 <header><div><div class="brand"><span class="brand-mark" aria-hidden="true">O</span>Owl Flight Lab <span style="color:var(--muted);font-weight:400">/ Video Planner</span></div><nav class="nav"><a href="../flight-lab/" target="_blank" rel="noopener">Flight Lab</a><a href="https://github.com/omcortez/omar-cortez-stem-portfolio/actions/workflows/owl-flight-videos.yml" target="_blank" rel="noopener">GitHub renderer</a></nav></div></header>
 <main>
-<div class="heading"><div><h1>Plan your next video</h1><p class="lead">Create a Short, review the script, listen to the exact narration, then approve the video render.</p></div><span id="stateBadge" class="pill" role="status">Draft · not approved</span></div>
+<div class="heading"><div><h1>Plan your next video</h1><p class="lead">Create a Short, review the script, then render directly. Narration preview is optional.</p></div><span id="stateBadge" class="pill" role="status">Draft · not approved</span></div>
 <div class="layout">
 <div>
 <section class="card">
@@ -62,7 +62,7 @@
 <div id="copyFallback" class="hidden"><label class="mini-heading" for="payload">Copy this JSON manually</label><textarea class="control" id="payload" rows="4" readonly></textarea></div>
 <p id="copyStatus" class="status" role="status"></p>
 <hr class="divider">
-<h3>Preview, approve, render</h3><ol class="review-list"><li>Open the renderer and select <b>Run workflow</b>. Choose <b>preview</b>, <b>custom</b>, and paste your approved JSON.</li><li>Choose an expressive Gemini voice (Zephyr, Puck or Kore), or an offline Kokoro voice. For Gemini, add a free-tier Google AI Studio API key as a GitHub Actions secret named <b>GEMINI_API_KEY</b> and confirm no paid billing.</li><li>Download the narration preview artifact, listen to <b>preview.wav</b>, and note its numeric run ID from the Actions URL.</li><li>Run again in <b>render</b> mode. Use the same JSON and voice, enter the preview run ID, and check both approval boxes.</li><li>Download your finished action-first video package. The render reuses the approved audio without a new speech request.</li></ol>
+<h3>Approve and render</h3><ol class="review-list"><li>Open the renderer and select <b>Run workflow</b>. Choose <b>direct</b>, <b>custom</b>, and paste your approved JSON.</li><li>Choose Puck or another narrator. For Gemini, confirm your Google AI Studio key is free-tier with no paid billing. Check <b>script_approved</b>.</li><li>Run the workflow. It will generate narration and render the action-first video automatically, without an audio approval step.</li><li>Download your finished video package. To audition narration first, use the optional <b>preview</b> mode, then <b>render</b> with the preview run ID and approval boxes.</li></ol>
 <a class="button full" href="https://github.com/omcortez/omar-cortez-stem-portfolio/actions/workflows/owl-flight-videos.yml" target="_blank" rel="noopener">Open GitHub renderer</a>
 <p class="notice">Drafts stay in this browser. The planner never receives API keys. Store only a free-tier key in GitHub Actions Secrets. The repository and workflow artifacts are public, so keep scripts free of personal data. Nothing publishes automatically.</p>
 </div>
@@ -109,7 +109,7 @@ function refresh(save=false){
  $("previewPractice").textContent=e.practice?"Practice: "+e.practice:"";$("reviewIntro").textContent=e.intro||"No opening yet.";$("reviewMain").textContent=e.narration||"No explanation yet.";$("reviewOutro").textContent=e.outro||"No closing yet.";
  const ready=!errors.length;const approved=ready&&approvedSnapshot===JSON.stringify(e)&&$("approve").checked;
  $("approve").disabled=!ready;$("copyApproved").disabled=!approved;$("exportApproved").disabled=!approved;
- $("stateBadge").textContent=approved?"Script approved · preview next":"Draft · not approved";$("stateBadge").classList.toggle("approved",approved);
+ $("stateBadge").textContent=approved?"Script approved · render next":"Draft · not approved";$("stateBadge").classList.toggle("approved",approved);
  report("validateStatus",errors.length?errors.join(" "):approved?"Approved. Copy the exact script below.":"Draft complete. Review the script before approving.",!!errors.length);
  if(save)persist()
 }

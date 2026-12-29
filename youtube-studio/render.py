@@ -482,7 +482,7 @@ def compose(episode, clip, temp, output, narrator):
     else:
         ffmpeg("-f", "concat", "-safe", "0", "-i", playlist, "-c", "copy", "-movflags", "+faststart", output / "short.mp4")
     narrator.finish()
-    (output / "narration-approval.json").write_text(json.dumps({"voice":narrator.voice,"preview_signature":narrator.signature},indent=2))
+    (output / "narration-approval.json").write_text(json.dumps({"voice":narrator.voice,"preview_signature":narrator.signature,"audio_review":getattr(narrator,"review_mode","approved")},indent=2))
     (output / "captions.srt").write_text("\n".join(subtitles), encoding="utf-8")
     shutil.copyfile(temp / "scene-0.png", output / "cover.png")
     if episode["hash"] == "#skills-auto":
@@ -517,11 +517,12 @@ def main():
     parser.add_argument("--voice", choices=VOICES, default=DEFAULT_VOICE)
     parser.add_argument("--preview-audio", action="store_true", help="Generate reviewable narration only.")
     parser.add_argument("--approved-audio-dir", type=Path, help="Directory of the reviewed preview artifact.")
+    parser.add_argument("--skip-audio-review", action="store_true", help="Render automatically using generated narration without human audio review.")
     parser.add_argument("--audio-approved", action="store_true", help="Confirm the exact generated narration was reviewed.")
     parser.add_argument("--site", type=Path, default=HERE.parent / "dist" / "flight-lab")
     parser.add_argument("--output", type=Path, default=HERE / "output")
     args = parser.parse_args()
-    if args.episode in ("05-adc-promo", "06-teacher-promo", "07-quick-start"):
+    if args.episode in ("05-adc-promo", "06-teacher-promo", "07-quick-start", "08-headless"):
         import promo
         promo.run(args)
         return
@@ -558,12 +559,13 @@ def main():
         creator=create_continuous_bundle if episode["id"]=="04-fast-track-25" and args.voice in GEMINI_VOICES else create_bundle
         creator(episode,narration_scenes(episode),args.voice,args.output.resolve()/episode["id"])
         return
-    if not (args.approved and args.audio_approved and args.approved_audio_dir):
+    if not (args.approved and (args.audio_approved or args.skip_audio_review) and args.approved_audio_dir):
         parser.error("Approve both the script and the narration preview. Provide the exact reviewed audio bundle.")
     site = args.site.resolve()
     if not (site / "index.html").exists() or not (site / "lab-worker.js").exists():
         parser.error("Point --site at the built flight-lab folder with index.html and lab-worker.js")
     narrator = ReviewedNarrator(selected[0],narration_scenes(selected[0]),args.voice,args.approved_audio_dir / selected[0]["id"])
+    narrator.review_mode = "skipped-by-request" if args.skip_audio_review else "approved"
     server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(QuietHandler, directory=str(site)))
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()
