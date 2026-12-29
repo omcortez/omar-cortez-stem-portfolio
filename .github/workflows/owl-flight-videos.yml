@@ -17,7 +17,7 @@ on:
       episode:
         description: Choose a lesson, custom script, promo or voice audition
         type: choice
-        options: [custom, 01-first-flight, 02-distance, 03-yaw, 04-fast-track-25, 05-adc-promo, 06-teacher-promo, voice-preview]
+        options: [custom, 01-first-flight, 02-distance, 03-yaw, 04-fast-track-25, 05-adc-promo, 06-teacher-promo, 07-quick-start, voice-preview]
         default: custom
       script_json:
         description: For custom, paste exactly the same approved JSON in both runs
@@ -109,6 +109,7 @@ jobs:
           python youtube-studio/render.py --episode "$EPISODE" --validate-only
           python youtube-studio/render.py --episode 05-adc-promo --validate-only
           python youtube-studio/render.py --episode 06-teacher-promo --validate-only
+          python youtube-studio/render.py --episode 07-quick-start --validate-only
       - name: Cache offline Kokoro model
         if: github.event_name == 'workflow_dispatch' && inputs.mode == 'preview' && !startsWith(inputs.voice, 'gemini_')
         uses: actions/cache@v5
@@ -127,6 +128,20 @@ jobs:
         run: python youtube-studio/render.py --episode "$EPISODE" --voice "$NARRATOR" --preview-audio --output youtube-studio/preview
       - name: Upload narration preview
         if: github.event_name == 'workflow_dispatch' && inputs.mode == 'preview'
+        uses: actions/upload-artifact@v6
+        with:
+          name: owl-flight-lab-narration-preview
+          path: youtube-studio/preview/
+          if-no-files-found: error
+          retention-days: 14
+      - name: Generate Quick Start Puck narration for review
+        if: github.event_name == 'push' && github.event.head_commit.message == 'Prepare Quick Start video narration'
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_FREE_TIER_CONFIRMED: 'true'
+        run: python youtube-studio/render.py --episode 07-quick-start --voice gemini_puck --preview-audio --output youtube-studio/preview
+      - name: Upload Quick Start narration preview
+        if: github.event_name == 'push' && github.event.head_commit.message == 'Prepare Quick Start video narration'
         uses: actions/upload-artifact@v6
         with:
           name: owl-flight-lab-narration-preview

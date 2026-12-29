@@ -1,0 +1,49 @@
+{
+  "id": "07-quick-start",
+  "title": "Stop Wasting Time on Takeoff! | ADC Quick Start",
+  "description": "Learn the Quick Start method for CoDrone EDU and practice it in Owl Flight Lab. RECF Fast Track Game Manual v2.0, rules 3.2.2 and 5.2.2: propellers are allowed to spin before the start, but the drone must remain grounded until the match begins. Read the current manual: https://games.recf.org/adc/2.0 . Simulator footage illustrates the technique; actual hardware takeoff times vary.",
+  "scenes": [
+    {
+      "headline": "STOP WASTING TIME ON TAKEOFF",
+      "detail": "Standard takeoff vs. Quick Start",
+      "speech": "Are you wasting valuable seconds at the beginning of your drone competition matches? Instead of waiting for your standard takeoff command, try Quick Start!",
+      "shot": "compare",
+      "clip": "compare"
+    },
+    {
+      "headline": "ARM YOUR MOTORS",
+      "detail": "Both sticks down and inward. On Owl Flight Lab, press Q.",
+      "speech": "Pull both joysticks down and toward the center to start your motors before the match begins.",
+      "shot": "sticks",
+      "clip": "sticks"
+    },
+    {
+      "headline": "YES, IT IS LEGAL!",
+      "detail": "RECF Fast Track v2.0 · Rules 3.2.2 and 5.2.2",
+      "speech": "Did you know this is legal in both Piloting Skills and Teamwork? The official competition rules allow your propellers to spin before the timer starts, as long as your drone stays on the ground.",
+      "shot": "rules"
+    },
+    {
+      "headline": "GO ON THE START SIGNAL",
+      "detail": "Left stick up. On the keyboard, hold W.",
+      "speech": "Once the match begins, gently push your left joystick upward and take off!",
+      "shot": "quick",
+      "clip": "quick"
+    },
+    {
+      "headline": "NO GUESSING THE COUNTDOWN",
+      "detail": "Motors ready before launch. Stay grounded until GO.",
+      "speech": "No guessing when to hold the takeoff button. No trying to synchronize it with the countdown. You're ready to fly. Every second matters in competition.",
+      "shot": "team-quick",
+      "clip": "team-quick"
+    },
+    {
+      "headline": "TRY IT ON BOTH FIELDS",
+      "detail": "Practice Quick Start in Piloting Skills and Teamwork.",
+      "speech": "Practice Quick Start in both Skills and Teamwork for free at Owl Flight Lab, and make your next takeoff count!",
+      "shot": "compare",
+      "clip": "compare",
+      "cta": true
+    }
+  ]
+}

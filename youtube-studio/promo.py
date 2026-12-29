@@ -16,7 +16,7 @@ from render import (HERE, PUBLIC_SITE, W, H, PANEL, BG, CARD, TEAL, WHITE, MUTED
                     duration, ffmpeg, timestamp, segment)
 from voice_review import create_bundle, create_continuous_bundle, GEMINI_VOICES, ReviewedNarrator
 
-SCRIPTS = {"05-adc-promo": HERE / "promo.json", "06-teacher-promo": HERE / "teacher-promo.json"}
+SCRIPTS = {"05-adc-promo": HERE / "promo.json", "06-teacher-promo": HERE / "teacher-promo.json", "07-quick-start": HERE / "quick-start.json"}
 ID = "05-adc-promo"
 
 
@@ -222,7 +222,7 @@ def compose(data,temp,dest,narrator,checks):
         if i==0:
             opening=temp/"action-open.png"
             opening_frame(scene["headline"],opening)
-            action_opening(bg,opening,voice,part,scene_seconds,temp/"pilot.mp4")
+            action_opening(bg,opening,voice,part,scene_seconds,temp/("compare.mp4" if data["id"]=="07-quick-start" else "pilot.mp4"), lead_in=0 if data["id"]=="07-quick-start" else .65)
         else:
             segment(bg,voice,part,scene_seconds,footage)
         parts.append(part)
@@ -248,7 +248,8 @@ def compose(data,temp,dest,narrator,checks):
     (dest/"narration-approval.json").write_text(json.dumps({"voice":narrator.voice,"preview_signature":narrator.signature},indent=2))
     (dest/"captions.srt").write_text("\n".join(captions))
     shutil.copyfile(temp/"scene-0.png",dest/"cover.png")
-    shutil.copyfile(temp/"demo.py",dest/"demo.py")
+    if (temp/"demo.py").is_file():
+        shutil.copyfile(temp/"demo.py",dest/"demo.py")
     shutil.copyfile(SCRIPTS[data["id"]],dest/"approved-script.json")
     (dest/"capture-validation.json").write_text(json.dumps(checks,indent=2))
     description=data.get("description","Practice for the Aerial Drone Competition from home! Owl Flight Lab is a free independent educational simulator.")
@@ -286,7 +287,11 @@ def run(args):
     try:
         with tempfile.TemporaryDirectory(prefix="owl-promo-") as tmp:
             temp=Path(tmp)
-            checks=capture(f"http://127.0.0.1:{server.server_port}/",temp,teaching=episode_id=="06-teacher-promo")
+            if episode_id=="07-quick-start":
+                from quick_start import capture_quick_start
+                checks=capture_quick_start(f"http://127.0.0.1:{server.server_port}/",temp)
+            else:
+                checks=capture(f"http://127.0.0.1:{server.server_port}/",temp,teaching=episode_id=="06-teacher-promo")
             staging=temp/"completed"
             compose(data,temp,staging,narrator,checks)
             dest.parent.mkdir(parents=True,exist_ok=True)
