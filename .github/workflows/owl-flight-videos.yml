@@ -134,48 +134,6 @@ jobs:
           path: youtube-studio/preview/
           if-no-files-found: error
           retention-days: 14
-      - name: Install recording browser for Quick Start capture test
-        if: github.event_name == 'push' && github.event.head_commit.message == 'Test Quick Start flight recording'
-        run: python -m playwright install --with-deps chromium
-      - name: Verify genuine Quick Start captures
-        if: github.event_name == 'push' && github.event.head_commit.message == 'Test Quick Start flight recording'
-        run: |
-          PYTHONPATH=youtube-studio python - <<'PYTEST'
-          import functools, http.server, threading, json
-          from pathlib import Path
-          from PIL import Image, ImageChops, ImageStat
-          from render import QuietHandler, ffmpeg
-          from quick_start import capture_quick_start
-          from promo import frame, validate
-          server=http.server.ThreadingHTTPServer(("127.0.0.1",0),functools.partial(QuietHandler,directory=str(Path("dist/flight-lab").resolve())))
-          threading.Thread(target=server.serve_forever,daemon=True).start()
-          temp=Path("youtube-studio/capture-test").resolve()
-          temp.mkdir(exist_ok=True)
-          try:
-              checks=capture_quick_start(f"http://127.0.0.1:{server.server_port}/",temp)
-              (temp/"checks.json").write_text(json.dumps(checks,indent=2))
-              for i,s in enumerate(validate("07-quick-start")["scenes"]):
-                  frame(s,temp/f"layout-{i}.png",temp/(s["shot"]+".png"))
-              for second, name in [(0,"a"),(.7,"b")]:
-                  ffmpeg("-ss",str(second),"-i",temp/"compare.mp4","-frames:v","1",temp/f"{name}.png")
-              a,b=(Image.open(temp/f"{n}.png").convert("RGB") for n in ("a","b"))
-              motion=sum(ImageStat.Stat(ImageChops.difference(a,b)).mean)/3
-              assert motion>0.1, f"No opening motion: {motion}"
-              print("Opening motion:",motion)
-          finally:
-              server.shutdown();server.server_close()
-          PYTEST
-      - name: Save Quick Start capture checks
-        if: github.event_name == 'push' && github.event.head_commit.message == 'Test Quick Start flight recording' && always()
-        uses: actions/upload-artifact@v6
-        with:
-          name: quick-start-capture-test
-          path: |
-            youtube-studio/capture-test/*.png
-            youtube-studio/capture-test/*.mp4
-            youtube-studio/capture-test/checks.json
-          if-no-files-found: warn
-          retention-days: 5
       - name: Download exact approved narration from preview
         if: github.event_name == 'workflow_dispatch' && inputs.mode == 'render'
         uses: actions/download-artifact@v7

@@ -259,6 +259,13 @@ def compose(data,temp,dest,narrator,checks):
         "Try Owl Flight Lab: "+PUBLIC_SITE+"\nPython for Robolink: https://codrone.robolink.com/edu/python/\n\n"
         "Narration: computer-generated neural voice. Not affiliated with Robolink or the REC Foundation.\n\n"
         "TAGS\nAerial Drone Competition, ADC, CoDrone EDU, Fast Track, Python, Owl Flight Lab, drone teachers, STEM education\n")
+    if data["id"]=="07-quick-start":
+        (dest/"upload.txt").write_text("TITLE\n"+data["title"]+"\n\nDESCRIPTION\n"+description+
+            "\n\nPractice for free: "+PUBLIC_SITE+
+            "\nIn Pilot mode: Q to arm, W to lift after the start.\n"
+            "Robolink support: https://help.robolink.com/article/x56jsrb18d-my-co-drone-edu-controller-screen-says-motion-calibrating-when-i-try-to-take-off\n"
+            "Narration: computer-generated neural voice. Independent educational simulator, not affiliated with Robolink or RECF.\n\n"
+            "TAGS\nAerial Drone Competition, ADC, CoDrone EDU, Fast Track, Quick Start, piloting skills, teamwork, Owl Flight Lab\n")
     print(f"Finished {data['id']}: {duration(dest/'short.mp4'):.1f}s, voice={narrator.voice}",flush=True)
 
 
