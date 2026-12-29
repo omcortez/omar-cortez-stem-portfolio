@@ -1,0 +1,48 @@
+{
+  "id": "09-swarm-showcase",
+  "title": "Create Your Own Drone Light Show with Python!",
+  "description": "Explore Swarm Lab in Owl Flight Lab, a free virtual CoDrone EDU practice environment. Choose two to ten drones, arrange their launch positions, write Python, and experiment with synchronized moves or LED light shows. The video shows real simulator recordings of Swarm Lab's built-in examples. Test compatible programs on real hardware before flying. Product documentation: https://docs.robolink.com/docs/CoDroneEDU/Python/Swarm-Function-Documentation/ . Independent educational simulator, not affiliated with Robolink.",
+  "scenes": [
+    {
+      "headline": "FLY TEN DRONES WITH PYTHON",
+      "detail": "A real ten-drone simulation. No physical fleet required.",
+      "speech": "What if you programmed ten drones to fly together, without owning a single drone?",
+      "shot": "wave",
+      "clip": "wave"
+    },
+    {
+      "headline": "WELCOME TO SWARM LAB",
+      "detail": "Choose 2 to 10 virtual drones. Free to practice.",
+      "speech": "Welcome to Swarm Lab, a free feature inside Owl Flight Lab! Choose anywhere from two to ten virtual drones.",
+      "shot": "count"
+    },
+    {
+      "headline": "DESIGN YOUR FORMATION",
+      "detail": "Line · Grid · V · Circle. Drag drones to customize their launch pads.",
+      "speech": "Arrange them in a line, grid, V formation, circle, or design your own starting formation.",
+      "shot": "formation",
+      "clip": "formation"
+    },
+    {
+      "headline": "CODE YOUR FLEET",
+      "detail": "Program all drones, individual IDs, or groups.",
+      "speech": "Using Python and CoDrone EDU swarm commands, control every drone together, individually, or in groups.",
+      "shot": "code"
+    },
+    {
+      "headline": "DESIGN A DRONE LIGHT SHOW",
+      "detail": "Explore color ripple, synchronized waves and staircase flights.",
+      "speech": "Change their LED colors, synchronize flight movements, create waves, and even design your own drone light show! Not sure where to start? Try one of our built-in programming examples, then modify the code to create something of your own.",
+      "shot": "color",
+      "clip": "effects"
+    },
+    {
+      "headline": "SWARM FOR EVERYONE",
+      "detail": "Explore ten virtual drones from your classroom or home.",
+      "speech": "For teachers, this is a great way to introduce swarm programming without purchasing an entire fleet of drones. Visit Owl Flight Lab, open Swarm Lab, and start building your first drone show today!",
+      "shot": "stair",
+      "clip": "finale",
+      "cta": true
+    }
+  ]
+}

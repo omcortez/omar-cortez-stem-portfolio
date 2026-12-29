@@ -16,7 +16,7 @@ from render import (HERE, PUBLIC_SITE, W, H, PANEL, BG, CARD, TEAL, WHITE, MUTED
                     duration, ffmpeg, timestamp, segment)
 from voice_review import create_bundle, create_continuous_bundle, GEMINI_VOICES, ReviewedNarrator
 
-SCRIPTS = {"05-adc-promo": HERE / "promo.json", "06-teacher-promo": HERE / "teacher-promo.json", "07-quick-start": HERE / "quick-start.json", "08-headless": HERE / "headless.json"}
+SCRIPTS = {"05-adc-promo": HERE / "promo.json", "06-teacher-promo": HERE / "teacher-promo.json", "07-quick-start": HERE / "quick-start.json", "08-headless": HERE / "headless.json", "09-swarm-showcase": HERE / "swarm-showcase.json"}
 ID = "05-adc-promo"
 
 
@@ -222,7 +222,7 @@ def compose(data,temp,dest,narrator,checks):
         if i==0:
             opening=temp/"action-open.png"
             opening_frame(scene["headline"],opening)
-            action_opening(bg,opening,voice,part,scene_seconds,temp/("compare.mp4" if data["id"] in ("07-quick-start","08-headless") else "pilot.mp4"), lead_in=0 if data["id"] in ("07-quick-start","08-headless") else .65)
+            action_opening(bg,opening,voice,part,scene_seconds,temp/("wave.mp4" if data["id"]=="09-swarm-showcase" else "compare.mp4" if data["id"] in ("07-quick-start","08-headless") else "pilot.mp4"), lead_in=0 if data["id"] in ("07-quick-start","08-headless","09-swarm-showcase") else .65)
         else:
             segment(bg,voice,part,scene_seconds,footage)
         parts.append(part)
@@ -271,6 +271,10 @@ def compose(data,temp,dest,narrator,checks):
             "\n\nPractice for free: "+PUBLIC_SITE+
             "\nNarration: computer-generated neural voice. Independent educational simulator, not affiliated with Robolink or RECF.\n\n"
             "TAGS\nAerial Drone Competition, ADC, CoDrone EDU, Headless Mode, Fast Track, piloting skills, teamwork, Owl Flight Lab\n")
+    if data["id"]=="09-swarm-showcase":
+        (dest/"upload.txt").write_text("TITLE\n"+data["title"]+"\n\nDESCRIPTION\n"+description+
+            "\n\nTry Swarm Lab for free: "+PUBLIC_SITE+"#swarm"+
+            "\nNarration: computer-generated neural voice.\n\nTAGS\nCoDrone EDU, drone swarm, drone light show, Python programming, STEM education, Owl Flight Lab\n")
     print(f"Finished {data['id']}: {duration(dest/'short.mp4'):.1f}s, voice={narrator.voice}",flush=True)
 
 
@@ -306,6 +310,9 @@ def run(args):
             elif episode_id=="08-headless":
                 from headless import capture_headless
                 checks=capture_headless(f"http://127.0.0.1:{server.server_port}/",temp)
+            elif episode_id=="09-swarm-showcase":
+                from swarm_showcase import capture_swarm_showcase
+                checks=capture_swarm_showcase(f"http://127.0.0.1:{server.server_port}/",temp)
             else:
                 checks=capture(f"http://127.0.0.1:{server.server_port}/",temp,teaching=episode_id=="06-teacher-promo")
             staging=temp/"completed"

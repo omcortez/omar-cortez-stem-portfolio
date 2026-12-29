@@ -1,0 +1,85 @@
+name: Owl Flight Lab | Swarm Showcase
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'youtube-studio/swarm-showcase.json'
+      - 'youtube-studio/swarm_showcase.py'
+      - '.github/workflows/owl-swarm-showcase.yml'
+permissions:
+  contents: read
+jobs:
+  render:
+    if: github.event.head_commit.message == 'Produce approved Swarm Lab showcase'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: youtube-studio/requirements.txt
+      - name: Install video and recording tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg espeak-ng fonts-dejavu-core
+          python -m pip install -r youtube-studio/requirements.txt
+          python -m playwright install --with-deps chromium
+      - name: Validate approved swarm script and layouts
+        run: |
+          python youtube-studio/test_narration.py
+          python youtube-studio/test_voice_review.py
+          python youtube-studio/render.py --episode 09-swarm-showcase --validate-only
+      - name: Generate Puck narration (one free-tier request)
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_FREE_TIER_CONFIRMED: 'true'
+        run: python youtube-studio/render.py --episode 09-swarm-showcase --voice gemini_puck --preview-audio --output youtube-studio/reviewed-audio
+      - name: Save exact narration to avoid regeneration on retry
+        uses: actions/upload-artifact@v6
+        with:
+          name: owl-flight-lab-narration-preview
+          path: youtube-studio/reviewed-audio/
+          if-no-files-found: error
+          retention-days: 14
+      - name: Record real swarm programs and render
+        run: python youtube-studio/render.py --episode 09-swarm-showcase --approved --skip-audio-review --approved-audio-dir youtube-studio/reviewed-audio --voice gemini_puck --site dist/flight-lab --output youtube-studio/output
+      - name: Verify ten-drone examples, opening motion and final MP4
+        run: |
+          python - <<'PYVERIFY'
+          import json, subprocess
+          from pathlib import Path
+          from PIL import Image, ImageChops, ImageStat
+          dest=Path("youtube-studio/output/09-swarm-showcase")
+          video=dest/"short.mp4"
+          preview=Path("youtube-studio/reviewed-audio/09-swarm-showcase/preview.wav")
+          def probe(path):
+              return json.loads(subprocess.check_output(["ffprobe","-v","error","-show_streams","-show_format","-of","json",str(path)]))
+          result=probe(video)
+          v=next(s for s in result["streams"] if s["codec_type"]=="video")
+          a=next(s for s in result["streams"] if s["codec_type"]=="audio")
+          seconds=float(probe(preview)["format"]["duration"])
+          assert (v["width"],v["height"])==(1080,1920)
+          assert abs(float(a["duration"])-seconds)<.15 and abs(float(v["duration"])-seconds)<.65
+          checks=json.loads((dest/"capture-validation.json").read_text())
+          assert len(checks["formations"])==4
+          for name in ("wave","color","stair","two-teams"):
+              assert checks[name]["flight"]["airborne"]==10 and checks[name]["finished"]["airborne"]==0
+              assert not any(checks[name]["finished"]["hits"])
+              assert checks[name]["finished"]["status"].startswith("Finished")
+          for time,name in [(0,"a"),(.7,"b")]:
+              subprocess.check_call(["ffmpeg","-hide_banner","-loglevel","error","-y","-ss",str(time),"-i",str(video),"-frames:v","1","/tmp/swarm-"+name+".png"])
+          a,b=(Image.open("/tmp/swarm-"+n+".png").convert("RGB").crop((24,380,1056,1540)) for n in ("a","b"))
+          motion=sum(ImageStat.Stat(ImageChops.difference(a,b)).mean)/3
+          assert motion>.1,motion
+          assert json.loads((dest/"narration-approval.json").read_text())["audio_review"]=="skipped-by-request"
+          print(f"VERIFIED: 1080x1920, {seconds:.2f}s Puck narration, opening motion {motion:.2f}, four finished ten-drone Python programs.")
+          PYVERIFY
+      - name: Save upload-ready video package
+        uses: actions/upload-artifact@v6
+        with:
+          name: owl-flight-lab-youtube
+          path: youtube-studio/output/
+          if-no-files-found: error
+          retention-days: 14
