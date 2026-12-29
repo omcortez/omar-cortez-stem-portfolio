@@ -1,0 +1,41 @@
+name: Drone Show Studio | Puck narration
+on:
+  push:
+    branches: ['video/drone-show-studio-walkthrough']
+    paths: ['.github/workflows/drone-show-studio-narration.yml']
+permissions:
+  contents: read
+jobs:
+  narration:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Install narration dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          python -m pip install numpy
+      - name: Render continuous Puck narration (one free-tier request)
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_FREE_TIER_CONFIRMED: 'true'
+        run: |
+          PYTHONPATH=youtube-studio python - <<'PY'
+          import json
+          from pathlib import Path
+          from voice_review import create_continuous_bundle
+          scenes=json.loads("[{\"title\":\"From idea to flight\",\"style\":\"hook\",\"text\":\"What if your students designed an entire drone show without writing hundreds of lines of Python? Meet Drone Show Studio, built for CoDrone EDU.\"},{\"title\":\"Set up your fleet\",\"style\":\"explain\",\"text\":\"Start with the drone count and the width and depth of your flight area in feet. Choose your horizontal clearance and a drift margin for each drone. We will use four drones for this example.\"},{\"title\":\"Design a formation\",\"style\":\"explain\",\"text\":\"Select a timeline scene, then choose a shape from the formation library. Change its size, depth, altitude, tilt, or rotation. Drag individual drones in the top view, or use the inspector to enter exact coordinates and LED colors.\"},{\"title\":\"Plan around downwash\",\"style\":\"explain\",\"text\":\"CoDrone EDU drones should not stack directly above one another. Use the top view to check horizontal spacing, and the audience view to see how a tilted formation will look. Different heights do not cancel a horizontal conflict.\"},{\"title\":\"Add choreography\",\"style\":\"explain\",\"text\":\"Click Add Scene to build the next formation, or duplicate an existing one. Use Motion to generate an altitude wave, rotating orbit, expanding spiral, or breathing formation. Choose an LED effect and adjust transition and hold times.\"},{\"title\":\"Preview the full show\",\"style\":\"explain\",\"text\":\"Press play to watch the show from takeoff through landing. Scrub the timeline to inspect any moment. Switch between three D, top, audience, and side views to check how each transition looks.\"},{\"title\":\"Review the flight paths\",\"style\":\"explain\",\"text\":\"The planner checks horizontal clearance throughout each straight-line transition, including potential timing differences. If it flags a conflict, inspect the scene, adjust the positions, use Auto Fit, or slow the transition. Review every warning before moving on.\"},{\"title\":\"Save and export\",\"style\":\"closing\",\"text\":\"Save your editable project as a JSON file, then export a Python review draft when the checks pass. For now, export supports two to four drones. Your instructor reviews and tests the draft in V S Code before any physical flight. Design, simulate, review, and then fly.\"}]")
+          script={"id":"drone-show-studio-walkthrough","title":"Drone Show Studio: Start to Finish","scenes":scenes}
+          create_continuous_bundle(script,[(s["text"],s["style"]) for s in scenes],"gemini_puck",Path("narration-output"))
+          PY
+      - name: Save narration and timing cues
+        uses: actions/upload-artifact@v6
+        with:
+          name: drone-show-studio-puck-narration
+          path: narration-output/
+          if-no-files-found: error
+          retention-days: 14
