@@ -93,11 +93,11 @@ def sketch(i,x,y):
             for j,col in enumerate(colors):
                 u=x+16+40*j
                 dot(u,y+52,10,col)
-                text(u,y+49,"ABC"[j],9,True,white,"center")
+                text(u,y+49,("ABC"[j] if i==26 else ["A","C","H"][j]),9,True,white,"center")
                 if i==26:
                     rect(u-9,y+15,18,18,col,3)
                     text(u,y+21,str(j+1),8.5,True,white,"center")
-                else:text(u,y+26,["Left","Center","Right"][j],8,True,ink,"center")
+                else:text(u,y+26,["Land","Deliver","Stay"][j],8,True,ink,"center")
             rect(x+44,y-5,24,14,ink,4)
             text(x+56,y-1,"H",8,True,white,"center")
         return
@@ -134,7 +134,7 @@ def logpage(i):
     text(53,594,"PILOT CONTROLS" if i>=24 else "KEYBOARD",7.8,True,sub)
     line(407,571,407,655,rule)
     sketch(i,435,588)
-    caption={24:"RGB CHANNELS",25:"LANDING PADS",26:"LOADS AND PADS"}.get(i,"CONTROL CHECK" if i<3 else "PICKUP TO DROP" if i>=19 else "FLIGHT SKETCH")
+    caption={24:"RGB CHANNELS",25:"DECISIONS",26:"LOADS AND PADS"}.get(i,"CONTROL CHECK" if i<3 else "PICKUP TO DROP" if i>=19 else "FLIGHT SKETCH")
     text(491,568,caption,7.5,True,sub,"center")
     heading(533,"Fly the mission")
     for j,a in enumerate(steps):
@@ -144,7 +144,7 @@ def logpage(i):
     wrap(97,380,goal,468,10.5,14,ink,1,True)
     heading(342,"Log three flights")
     if i>=24:
-        cols={24:["Run","Front on H","LED","In the air","RGB on H"],25:["Run","Launch","Predict pad","Landed on","Colors match?"],26:["Run","Front","Back","Load to pad","Y shift in meters"]}[i]
+        cols={24:["Run","Front on H","LED","Saved","RGB on H"],25:["Run","Launch","Predict","Action","Correct branch?"],26:["Run","Front","Back","Load to pad","Y shift in meters"]}[i]
         trials(335,cols,[42,102,107,120,165])
     else:trials(335,["Run","Time","Hits","Points" if i in [18,23] else "Goal met?","One change for the next flight"],[41,74,58,86,277])
     heading(191,"Review the evidence")

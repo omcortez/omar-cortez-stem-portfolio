@@ -55,12 +55,12 @@ lessons.push(
  cargoLesson("Five-load relay","Deliver five loads by magnet, then land at H.",0,5),
  cargoLesson("Triple hook run","Carry three suspended loads to the gold pad.",1,3),
  cargoLesson("Freight final","Plan a five-load route. Beat the four-minute clock.",0,5,240),
- {name:"Color match",info:"Sample the launch tile. Match the drone LED and test sensor range.",field:3,sensorLesson:"match",steps:[
+ {name:"Color match",info:"Sample the launch tile. Match the drone LED before lift.",field:3,sensorLesson:"match",steps:[
    ["Read the tile","Read the front color sensor before takeoff.","scan"],
    ["Match the LED","Set the drone LED to the color you read.","matchLED"],
-   ["Take off","Watch the live reading change as the drone rises.","fly"],
-   ["Land on the tile","Compare the sensor in the air and on the tile. Land at the center of H.","tileHome"]]},
- {name:"Color routes",info:"Let the front sensor choose a landing pad. Try all three routes.",field:3,sensorLesson:"route",steps:[
+   ["Take off","Use your saved reading. Lift from H.","fly"],
+   ["Land on the tile","Land at the center of H.","tileHome"]]},
+ {name:"Color routes",info:"Red lands on A. Green delivers cargo to C. Otherwise stay grounded.",field:3,module:0,sensorLesson:"route",steps:[
    ["Read the tile","Read the front sensor on H. Save the result before you lift.","scan"],
    ["Take off","Find the pad matching the launch color.","fly"],
    ["Land on the matching pad","Brake over the correct letter and land.","colorLand"]]},
@@ -89,6 +89,11 @@ class SchoolFlight extends Flight{
        ...pad((i-1)*3.5,dispatch?12:8,laneLabel(color)),color
      }));
      this.field={...this.field,blocks:[],pads,target:null,loads:[]};
+     if(this.sensorLesson==="route"){
+       this.field.pads=[pads[0],{...pads[2],y:12}];
+       this.cargo=[{x:0,y:8,z:.18,ox:0,oy:8,i:0,color:"green",vx:0,vy:0,vz:0,state:"waiting"}];
+       this.magnetOn=false
+     }
      if(dispatch)this.cargo=pads.map(({x,color},i)=>({x,y:8,z:.18,ox:x,oy:8,i,color,
        vx:0,vy:0,vz:0,state:"waiting"}));
    }
@@ -98,10 +103,19 @@ class SchoolFlight extends Flight{
  }
  setTile(front,back){
    this.card=tileColors.includes(front)?front:"red";
+   if(this.sensorLesson==="route"){
+     const l=lessons[this.lesson],steps=[l.steps[0]];
+     if(this.card==="red")steps.push(["Take off for A","Leave the cargo. Fly forward 4 m and left 3.5 m to A.","fly"],l.steps[2]);
+     else if(this.card==="green")steps.push(["Green cargo","Lift, then turn on the magnet. Fly forward 4 m.","fly"],
+       ["Collect cargo","Turn on the magnet over the green crate.","colorLoad"],["Deliver to C","Release on C.","colorDrop"],l.steps[2]);
+     else steps.push(["Stay grounded","Use else and pass. Leave the motors off.","stay"]);
+     this.guide={...l,steps}
+   }
    this.backCard=this.sensorLesson==="dispatch"?
      (tileColors.includes(back)&&back!==this.card?back:(this.card==="blue"?"green":"blue")):"";
  }
- get deliveryPad(){return this.sensorLesson?this.field.pads[tileColors.indexOf(this.backCard||this.card)]:null}
+ stayPut(){if(this.objective==="stay"&&!this.started&&!this.active&&!this.armed&&!this.magnetOn){this.step++;this.finish(true)}}
+ get deliveryPad(){if(this.sensorLesson==="route")return this.field.pads[+(this.card==="green")];return this.sensorLesson?this.field.pads[tileColors.indexOf(this.backCard||this.card)]:null}
  scanTile(colors,mask=3){
    if(this.objective!=="scan"||this.active||distance(this.home,this.p)>.55)return;
    if(colors[0]===this.card)this.tileReads|=mask&1;
@@ -112,13 +126,14 @@ class SchoolFlight extends Flight{
    if(this.objective!=="matchLED"||!this.light)return;
    const {rgb,level}=this.light,k=tileColors.indexOf(this.card);
    if(level>0&&rgb[k]>0&&rgb.every((v,i)=>i===k||v<rgb[k]*.8)){
-     this.step++;this.say("LED matched. Watch the reading as you lift.")
+     this.step++;this.say("LED matched. Lift and return to H.")
    }else this.say("Try again. Match the drone LED to the front reading.")
  }
  get target(){
    if(this.sensorLesson){
      if(!this.step||this.done)return null;
-     if(this.sensorLesson==="match")return this.home;
+     if(this.sensorLesson==="match"||this.objective==="stay")return this.home;
+     if(this.sensorLesson==="route"&&this.card==="green"&&!this.load&&!this.count&&this.objective!=="colorDrop")return this.cargo[0];
      if(this.backCard&&!this.load&&!this.count&&this.objective!=="colorDrop")return this.cargo[tileColors.indexOf(this.card)];
      return this.deliveryPad
    }
@@ -133,6 +148,11 @@ class SchoolFlight extends Flight{
      const o=this.objective,c=this.backCard||this.card,padName=c+" pad "+laneLabel(c);
      if(o==="scan")return [this.guide.steps[0][0],this.programMode?
        (this.backCard?"Save both readings with drone.get_colors() before takeoff.":"Read drone.get_front_color() before takeoff."):"Select Read tile on H before takeoff. The sensors face down."];
+     if(this.sensorLesson==="route"){
+       if(o==="colorLoad")return ["Collect the green crate",(this.magnetOn?"Magnet on.":"Activate the magnet.")+" Hover 1.2 to 3 ft above the crate."];
+       if(o==="colorDrop")return ["Deliver to C","Brake over C. Switch the magnet off, then land."];
+       if(o==="colorLand")return ["Land on "+this.deliveryPad.label,"Center over the letter in Down view and land."];
+     }
      if(o==="colorLoad")return ["Collect "+this.card+" load "+(1+tileColors.indexOf(this.card)),(this.hook?"Hook down.":"Lower the hook.")+" Hover within 2 ft of the load at 2.5 to 4.5 ft high."];
      if(o==="colorDrop")return ["Deliver to "+padName,"Stop over the letter. Drop the load and wait for it to touch down."];
      if(o==="colorLand")return ["Land on "+padName,"Center over the letter in Down view. Land to verify the color."];
@@ -149,6 +169,12 @@ class SchoolFlight extends Flight{
    return Math.max(0,this.step*10-2*this.hits)
  }
  action(a){
+   if(this.sensorLesson==="route"){
+     if(a==="hook"&&(this.card!=="green"||!this.step))return this.say("Only green needs the magnet.");
+     if(a==="hook")return this.payload(!this.magnetOn);
+     if(a==="drop")this.magnetOn=false;
+     if(this.objective==="stay"&&["arm","quickLift","take"].includes(a))return this.say("Blue means stay on H. Leave the motors off.");
+   }
    if(this.sensorLesson&&["arm","quickLift","take"].includes(a)){
      if(!this.step)return this.say(this.backCard?"Read both colors before takeoff.":"Read the front color before takeoff.");
      if(this.objective==="matchLED")return this.say("Match the drone LED before takeoff.")

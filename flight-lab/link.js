@@ -3,13 +3,14 @@
 class VirtualRadio{
  constructor(config,emit=()=>{}){
    const {field,mode,lesson,module,phase}=config;
-   const s=field===4?new AutonomousFlight(mode,phase,config):lesson>=0?new SchoolFlight(lesson,module):new Flight(field,mode,-1,module);
-   this.s=prepEducation(s,config);this.m=unitsOf(s);this.emit=emit;this.step=0;this.axes=zeroAxes;
+   const s=field===6?new PickFlight(mode,module,config):field===4?new AutonomousFlight(mode,phase,config):lesson>=0?new SchoolFlight(lesson,module):new Flight(field,mode,-1,module);
+   this.s=prepEducation(s,config);if(s.pick)s.start();this.m=unitsOf(s);this.emit=emit;this.step=0;this.axes=zeroAxes;
    this.holdUntil=0;this.tones=[0,0];this.max=30000;this.timeBase=0;
  }
  now(){return this.step/100}
  tick(input){
    const s=this.s,p=s.p,m=this.m;
+   if(s.pick&&s.done)throw Error("Pick & Drop ended at 90 seconds.");
    if(this.step>=this.max)throw Error("Five-minute simulator limit. Shorten the loop or use a timeout.");
    if(s.done&&!s.success&&s.mode!=="free")throw Error("Flight time expired.");
    this.step++;
@@ -133,6 +134,8 @@ class VirtualRadio{
       this.tick();this.emit();break
     }
     case "tone":this.tones[a[0]]=a[1];this.emit();break;
+    case "payload":s.payload(a[0],a[1]);this.tick();this.emit();break;
+    case "moduleState":return [s.module,s.module?s.hook:s.magnetOn];
     case "action":s.action(a[0]);this.tick();break;
     case "map":s.checkedMap=true;this.tick();break;
     case "camera":s.cameraMode=a[0];this.tick();this.emit();break;

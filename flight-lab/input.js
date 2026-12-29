@@ -15,7 +15,7 @@ const commands=[
  ["Aim reticle","R","D-pad left","← in flight"],
  ["More telemetry","V","D-pad right","→ in flight"],
  ["Magnet / Hook","1 / 2","D-pad up / down","← / → on ground"],
- ["Extend / raise hook","G","LB","↑ or R2"],
+ ["Hook / magnet toggle","G","LB","↑ or R2"],
  ["Drop payload","F","RB","R1"],
  ["Preflight","O","Right stick click","On screen"],
  ["Pause / resume","Esc","Menu","On screen"],

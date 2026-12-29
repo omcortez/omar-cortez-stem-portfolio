@@ -2,7 +2,7 @@
 const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path");
 const files=path.resolve(__dirname,fs.existsSync(path.join(__dirname,"dist"))?"dist":"../dist/flight-lab");
 const load=file=>fs.readFileSync(path.join(__dirname,file),"utf8");
-const {VirtualRadio,lessons,sampleFor,labSamples,followsHeading}=Function(["flight","school","skills","edu","link","examples"].map(s=>load(s+".js")).join("\n")+"\nreturn {VirtualRadio,lessons,sampleFor,labSamples,followsHeading}")();
+const {VirtualRadio,lessons,sampleFor,labSamples,followsHeading}=Function(["flight","school","skills","edu","pick-core","link","examples"].map(s=>load(s+".js")).join("\n")+"\nreturn {VirtualRadio,lessons,sampleFor,labSamples,followsHeading}")();
 const preset={field:0,mode:"practice",lesson:-1,phase:1,module:0,view:0,card:"",buttons:0,sticks:[0,0,0,0]};
 const {loadPyodide}=require(path.join(files,"python","pyodide.js"));
 global.self=global;
@@ -15,6 +15,7 @@ function add(opts,i){
  jobs.push({...test,kind:"run",name:(s.guide?.name||s.field.name)+" "+labSamples[i][0],code:sampleFor(i,s)})
 }
 for(let field=0;field<=4;field++)add({field},0);
+for(const side of [0,1])for(const module of [0,1])add({field:6,mode:"pickSkills",side,module},0);
 lessons.forEach((g,lesson)=>{
  const opts={mode:"lesson",field:g.field,lesson};
  if(!g.sensorLesson)return add(opts,0);
@@ -60,10 +61,15 @@ global.postMessage=data=>{
  }
  if(data.kind==="end"){
    const s=last.state;
-   if(s.sensorLesson)assert(prints.join("").includes("Touchdown ['"+(job.backCard||job.card)+"', '"+(job.backCard||job.card)+"']"),job.name+" "+prints.join("")+" "+data.error);
+   if(s.sensorLesson==="route"){
+     assert.equal(s.launches,job.card==="blue"?0:1);
+     assert.equal(s.count,job.card==="green"?1:0);
+     assert(Math.abs(s.p.x-({green:3.5,red:-3.5,blue:0})[job.card])<.1)
+   }else if(s.sensorLesson)assert(prints.join("").includes("Touchdown ['"+(job.backCard||job.card)+"', '"+(job.backCard||job.card)+"']"),job.name+" "+prints.join("")+" "+data.error);
    console.log(job.name, data.error||"",s.stage,s.step,s.count,s.success||"-",prints.slice(-1).join("").slice(0,64));
    if(job.checkStart)assert(s.slot===job.slot&&s.startDegrees===job.startDegrees&&s.count===1&&s.hits===0,job.name+" "+JSON.stringify([s.count,s.hits,data.error]));
-   if(data.error||s.stage!=="ready"||((job.requireWin||[0,1,8,9,12].includes(job.lesson))&&!s.success))fails++;
+   if(s.pick)assert(s.count===1&&s.landed&&s.hits===0&&s.done,JSON.stringify([job.side,job.module,s.hits,s.count,s.p,data.error,prints]));
+   if(data.error||s.stage!==(s.pick?"locked":"ready")||((job.requireWin||[0,1,8,9,12].includes(job.lesson))&&!s.success))fails++;
    setImmediate(next)
  }
 };

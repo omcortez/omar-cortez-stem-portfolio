@@ -319,7 +319,7 @@ for(let n of [2,3,4]){s=new SkillsFlight("practice",n);up(s);assert.equal(s.coun
 console.log("PASS landing scores, takeoff reset, timeout, skipped and reversed tasks, wrong cube exit, tunnel and split starts");
 assert.deepEqual(syllabus.slice().sort((a,b)=>a-b),lessons.map((l,i)=>i+1));
 for(let [i,l] of lessons.entries()){
- s=new SchoolFlight(i,0);assert.equal(s.guide,l);assert(flightNumber(i)>0);s.tick(.01);
+ s=new SchoolFlight(i,0);assert.equal(s.guide.name,l.name);assert(flightNumber(i)>0);s.tick(.01);
  if(i===8){s.checkedMap=true;s.tick(.01);up(s);s.cameraMode=1;s.tick(.01);s.cameraMode=2;s.tick(.01);land(s);assert(s.success)}
  if(i===9){for(let k of ["lock","power","speed","speed"]){s.action(k);s.tick(.01)}up(s);land(s);assert(s.success)}
  if(l.limit){up(s);tick(s,l.limit);assert(s.done&&!s.success)}

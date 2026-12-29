@@ -44,7 +44,7 @@ function runCount(elapsed){
      clearCount();dirty=true;refresh();return
    }
    countDigit(0);goUntil=last+680;
-   soloTape=new SkillsTape(sim);c.start();
+   if(!sim.pick)soloTape=new SkillsTape(sim);c.start();
    dirty=true;refresh()
  }else countDigit(n)
 }
@@ -70,7 +70,7 @@ function skillsAction(a){
  return false
 }
 function skillCues(){
- if(!sim.skills)return;
+ if(!sim.skills&&!sim.pick)return;
  if(goUntil&&performance.now()>=goUntil)clearCount();
  const remaining=sim.limit&&sim.started?Math.ceil(sim.limit-sim.time-1e-8):Infinity;
  $("timer").classList.toggle("lastTen",remaining<=10&&!sim.done);

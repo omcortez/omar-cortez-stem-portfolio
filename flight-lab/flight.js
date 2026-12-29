@@ -72,7 +72,7 @@ class Flight {
   this.stage="ready"; this.time=0; this.clock=0; this.phase=0; this.started=false; this.done=false;
   this.count=0; this.hits=0; this.cool=0; this.hold=0; this.step=0; this.banner=""; this.until=0;
   this.cargo=(this.field.loads||[]).map(([x,y],i)=>({x,y,z:.18,ox:x,oy:y,i,vx:0,vy:0,vz:0,state:"waiting"}));
-  this.load=null; this.grace=0; this.blades=0; this.engine=0;this.contacts=[]; this.impact=0;
+  this.magnetOn=true; this.load=null; this.grace=0; this.blades=0; this.engine=0;this.contacts=[]; this.impact=0;
  }
  // Headless axes follow the nose direction at lift-off through subsequent yaw changes.
  get steeringHeading(){return this.headless?this.launchHeading:this.p.yaw}
@@ -130,6 +130,13 @@ class Flight {
      this.ignoreCorners=false
    }
    return axes
+ }
+ payload(hold,which=-1){
+   if(which>=0&&this.module!==which)throw Error("Select the "+(which?"hook":"magnet")+" module on the ground first.");
+   if(this.done)return;
+   if(this.module)this.hook=hold;else this.magnetOn=hold;
+   if(!hold&&this.load)this.action("drop");
+   else this.say(this.module?(hold?"Hook lowered":"Hook raised"):(hold?"Magnet on":"Magnet off"),.8)
  }
  action(act){
    if(this.done)return;
@@ -258,7 +265,7 @@ class Flight {
    this.grace=Math.max(this.grace-dt,0);
    for(let c of this.cargo){
      if(c.state==="waiting"&&!this.load&&this.stage==="flying"&&this.grace===0&&distance(c,p)<.61&&
-        (this.module?(this.hook&&feet(p.z-ground)>=2.45&&feet(p.z-ground)<=4.55):(feet(p.z-ground)>=1.15&&feet(p.z-ground)<=3.05))){
+        (this.module?(this.hook&&feet(p.z-ground)>=2.45&&feet(p.z-ground)<=4.55):(this.magnetOn&&feet(p.z-ground)>=1.15&&feet(p.z-ground)<=3.05))){
        if(c.color&&c.color!==this.card){this.say("Wrong load. Follow the front reading.",.8);continue}
        this.load=c;c.state="held";this.say("Load secured",1.4);
      }

@@ -118,9 +118,28 @@ def _hsvl(rgb):
     h,s,v=colorsys.rgb_to_hsv(r,g,b)
     return [int(h*360),round(100*s),round(100*v),round(100*(max(r,g,b)+min(r,g,b))/2)]
 
+# Flight Lab payload controls for the installed virtual module.
+boost = BOOST = "boost"
+off = OFF = "off"
+hold = HOLD = "hold"
+drop = DROP = "drop"
+
+class DroneModuleType(enum.Enum):
+    MAGNET = 0
+    HOOK = 1
+
+class _Module:
+    def __init__(self, drone): self._drone = drone
+    def hold_payload(self): self._drone._command("payload", True, -1)
+    def drop_payload(self): self._drone._command("payload", False, -1)
+    def is_holding(self): return self._drone._command("moduleState")[1]
+    def get_type(self): return DroneModuleType(self._drone._command("moduleState")[0])
+    type = get_type
+
 class Drone:
     def __init__(self, *args, **kwargs):
         self.connected=False
+        self.module = _Module(self)
         self.waypoint_data=[]
         self.init_press=101325
         self._palette_loaded=False
@@ -425,6 +444,15 @@ class Drone:
     def sim_lock(self): self._command("action","lock")
     def sim_power(self): self._command("action","power")
     def sim_module(self,name): self._command("action",{"magnet":"magnet","hook":"motor"}[name])
+    def _set_payload(self, value, module):
+        key = str(_value(value)).strip().lower()
+        if key in ("on", "boost", "hold", "down", "lower", "true", "1"):
+            return self._command("payload", True, module)
+        if key in ("off", "drop", "up", "raise", "release", "false", "0"):
+            return self._command("payload", False, module)
+        raise ValueError("Use boost or off for the magnet, hold or drop for the hook.")
+    def set_magnet(self, state): self._set_payload(state, 0)
+    def set_hook(self, state): self._set_payload(state, 1)
     def sim_hook(self): self._command("action","hook")
     def sim_drop(self): self._command("action","drop")
     def sim_loaded(self): return _read()["load"]
@@ -433,7 +461,7 @@ class Drone:
 for i,name in enumerate("l1 l2 r1 r2 h power up_arrow left_arrow right_arrow down_arrow s p".split()):
     setattr(Drone,name+"_pressed",lambda self,bit=1<<i: bool(self.get_button_data()[1]&bit))
 _api=types.ModuleType("codrone_edu.drone")
-_api.__dict__.update({k:globals()[k] for k in "Drone Note BuzzerScale ColorCard Card DroneLEDMode ControllerLEDMode ModeFlight ModeSystem ModeMovement ModeControlFlight Headless SensorOrientation sleep time random".split()})
+_api.__dict__.update({k:globals()[k] for k in "Drone Note BuzzerScale ColorCard Card DroneLEDMode ControllerLEDMode ModeFlight ModeSystem ModeMovement ModeControlFlight Headless SensorOrientation sleep time random DroneModuleType boost off hold drop BOOST OFF HOLD DROP".split()})
 _edu=types.ModuleType("codrone_edu")
 _edu.__path__=[]
 _edu.drone=_edu.protocol=_edu.system=_api

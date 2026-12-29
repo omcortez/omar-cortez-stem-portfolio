@@ -18,6 +18,7 @@ function html(id,s){let e=$(id);if(e._markup!==s){e._markup=s;e.innerHTML=s}}
 function degree(a){return (Math.round(a*180/PI)+360)%360}
 function deg3(a){return String(degree(a)).padStart(3,"0")+"°"}
 function drawMap(canvas,large=false){
+ if(sim.pick)return pickMap(canvas,sim,large);
  if(sim.skills)return skillsMap(canvas,sim,large);
  const c=canvas.getContext("2d"),w=canvas.width,h=canvas.height,f=sim.field,p=sim.p;
  let zoom=Math.min(w/(f.w*2.4),h/(f.d+4)),X=x=>w*.5+x*zoom,Y=y=>h*.5+(f.d*.5-y)*zoom;
@@ -137,7 +138,7 @@ function refresh(){
  setText("timer",formatTime(left?(sim.limit||60)-sim.time:sim.time));
  setText("hits",sim.hits);
  pilotScoreDisplay(!programMode&&!!(sim.skills||left));
- setText("alt",(sim.skills?p.z:feet(Math.max(0,p.z-ground))).toFixed(1));setText("spd",units(hypot(p.vx,p.vy,p.vz)).toFixed(1));
+ setText("alt",(sim.skills?p.z:feet(Math.max(0,p.z-sim.restHeight))).toFixed(1));setText("spd",units(hypot(p.vx,p.vy,p.vz)).toFixed(1));
  setText("viewLabel",views[view]);setText("modLabel",sim.skills?"Settings":sim.module?"Hook":"Magnet");
  $("extra").hidden=!extra;
  if(extra)html("extra",(sim.skills?"North ":"Forward ")+units(p.y-sim.home.y).toFixed(1)+" ft &nbsp; "+(sim.skills?"East ":"Right ")+units(p.x-sim.home.x).toFixed(1)+" ft<br>Climb "+units(p.vz).toFixed(1)+" ft/s &nbsp; Heading "+deg3(p.yaw)+"<br>"+sim.score+" pts · "+(sim.slow?"Precision":sim.fast?"Sport":"Normal")+" · "+fps+" FPS");
@@ -156,8 +157,8 @@ function refresh(){
  $("finish").classList.toggle("recover",actionsBtn.hidden);
  actionsBtn.classList.toggle("airborne",flight);actionsBtn.disabled=landing||!!skillStart||!!sim.down;
  html("go",skillStart?"Starting…":sim.down?(sim.stage==="falling"?"Falling…":"Flipped"):I(command)+text+(key?"<kbd>"+key+"</kbd>":""));
- $("hook").hidden=!sim.module;$("drop").hidden=!sim.load;
- html("hook",(sim.hook?"Raise hook":"Lower hook")+(device<3?" <kbd>"+["G","LB","↑"][device]+"</kbd>":""));
+ $("hook").hidden=!sim.module&&!(sim.sensorLesson==="route"&&sim.card==="green"&&sim.step&&!sim.load);$("drop").hidden=!sim.load;
+ html("hook",(!sim.module?(sim.magnetOn?"Magnet off":"Magnet on"):sim.hook?"Raise hook":"Lower hook")+(device<3?" <kbd>"+["G","LB","↑"][device]+"</kbd>":""));
  html("drop","Drop"+(device<3?" <kbd>"+["F","RB","R1"][device]+"</kbd>":""));
  $("finish").hidden=!(sim.skills&&sim.lifted&&!flight&&sim.stage!=="falling");
  let status=[sim.load?"Load attached":sim.hook?"Hook extended":"",sim.headless?"Headless "+deg3(sim.active?sim.launchHeading:p.yaw):"",sim.armed?(device===0?"Hold W to lift":"Left stick ↑ to lift"):"",g&&sim.objective==="hover"&&sim.hold>0?(3-sim.hold).toFixed(1)+" s":"",programMode&&left&&!sim.autonomous?sim.score+" pts":""].filter(Boolean).join("  ·  ");
@@ -169,7 +170,7 @@ function refresh(){
    const a=(goal.x-p.x),b=(goal.y-p.y),dz=goal.z-p.z;
    msg=(Math.abs(b)>.12?Math.abs(b).toFixed(1)+" ft "+(b>0?"N":"S")+"   ":"")+(Math.abs(a)>.12?Math.abs(a).toFixed(1)+" ft "+(a>0?"E":"W")+"   ":"")+(sim.task==="tube"?"↓ through tunnel":goal.z.toFixed(1)+" ft high");
  }
- if(!msg&&flight&&goal&&distance(goal,p)>1.3&&view!==2){
+ if(!msg&&!sim.pick&&flight&&goal&&distance(goal,p)>1.3&&view!==2){
    const delta=normalize(heading(goal.x-p.x,goal.y-p.y)-p.yaw);
    let diff=feet((goal.z||0)-p.z);
    if(Math.abs(delta)>.87)msg=(delta<0?"↶ Turn left":"Turn right ↷")+"  ·  "+Math.round(Math.abs(delta)*180/PI)+"°";
@@ -178,5 +179,6 @@ function refresh(){
  if(skillStart?.quick)msg=device===0?"Hold W through GO":"Hold throttle up through GO";
  if(sim.down||sim.stage==="ready"&&sim.clock-sim.recoveredAt<4&&!sim.armed)msg="";
  setText("notice",msg);$("notice").hidden=!$("phaseAlert").hidden;
+ if(sim.pick)refreshPick();
  if(!clean){tape();if(device!==3)drawMap($("mini"))}
 }

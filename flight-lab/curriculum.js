@@ -16,7 +16,7 @@ function lessonMenu(){
 }
 function skillsMenu(auto=programMode){
  page="skills";
- const tabs='<div class="missionTabs">'+options([["showPilot","Pilot · 1:00",!auto],["showAuto","Program · 3:00",auto],["teamwork","Teamwork · 1:30",false]])+'</div>';
+ const tabs='<div class="otherPick">'+button("pick-skills","Pick &amp; Drop · Skills")+button("pick-teamwork","Pick &amp; Drop · Teamwork")+'</div><div class="missionTabs">'+options([["showPilot","Pilot · 1:00",!auto],["showAuto","Program · 3:00",auto],["teamwork","Teamwork · 1:30",false]])+'</div>';
  const n=saved[auto?"py.autonomous4":"timed4"],top=Number.isFinite(n)?n:null,s=new SkillsFlight("timed",1,startChoices[1]);
  if(sim.skills)s.setStation(sim.stationMode);
  if(auto){

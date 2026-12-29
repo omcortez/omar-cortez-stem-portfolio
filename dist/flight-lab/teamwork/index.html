@@ -727,7 +727,7 @@ class Flight {
   this.stage="ready"; this.time=0; this.clock=0; this.phase=0; this.started=false; this.done=false;
   this.count=0; this.hits=0; this.cool=0; this.hold=0; this.step=0; this.banner=""; this.until=0;
   this.cargo=(this.field.loads||[]).map(([x,y],i)=>({x,y,z:.18,ox:x,oy:y,i,vx:0,vy:0,vz:0,state:"waiting"}));
-  this.load=null; this.grace=0; this.blades=0; this.engine=0;this.contacts=[]; this.impact=0;
+  this.magnetOn=true; this.load=null; this.grace=0; this.blades=0; this.engine=0;this.contacts=[]; this.impact=0;
  }
  // Headless axes follow the nose direction at lift-off through subsequent yaw changes.
  get steeringHeading(){return this.headless?this.launchHeading:this.p.yaw}
@@ -785,6 +785,13 @@ class Flight {
      this.ignoreCorners=false
    }
    return axes
+ }
+ payload(hold,which=-1){
+   if(which>=0&&this.module!==which)throw Error("Select the "+(which?"hook":"magnet")+" module on the ground first.");
+   if(this.done)return;
+   if(this.module)this.hook=hold;else this.magnetOn=hold;
+   if(!hold&&this.load)this.action("drop");
+   else this.say(this.module?(hold?"Hook lowered":"Hook raised"):(hold?"Magnet on":"Magnet off"),.8)
  }
  action(act){
    if(this.done)return;
@@ -913,7 +920,7 @@ class Flight {
    this.grace=Math.max(this.grace-dt,0);
    for(let c of this.cargo){
      if(c.state==="waiting"&&!this.load&&this.stage==="flying"&&this.grace===0&&distance(c,p)<.61&&
-        (this.module?(this.hook&&feet(p.z-ground)>=2.45&&feet(p.z-ground)<=4.55):(feet(p.z-ground)>=1.15&&feet(p.z-ground)<=3.05))){
+        (this.module?(this.hook&&feet(p.z-ground)>=2.45&&feet(p.z-ground)<=4.55):(this.magnetOn&&feet(p.z-ground)>=1.15&&feet(p.z-ground)<=3.05))){
        if(c.color&&c.color!==this.card){this.say("Wrong load. Follow the front reading.",.8);continue}
        this.load=c;c.state="held";this.say("Load secured",1.4);
      }
@@ -1453,6 +1460,7 @@ function ledAt(light,t){
 }
 const unitsOf=s=>s.skills?.3048:1,rad2deg=180/PI;
 function groundColor(s,x,y,z){
+ if(s.pick)return pickPads.find(g=>pickInside({x,y},g))?.color||"black";
  if(s.card&&distance(s.startPad||s.home,{x,y})<(s.skills?.49:.55)){
    const o=s.startPad||s.home,forward=(x-o.x)*sin(o.yaw||0)+(y-o.y)*cos(o.yaw||0);
    return forward<0&&s.backCard?s.backCard:s.card
@@ -1473,6 +1481,7 @@ function groundColor(s,x,y,z){
 }
 // Intersect a ToF beam with the actual frame, not a filled bounding box across the opening.
 function beamHit(s,x,y,z){
+ if(s.pick)return pickBeam(x,y,z);
  const f=s.field;
  if(Math.abs(x)>=f.w||y<=0||y>=f.d||z<0)return true;
  if(!s.skills){
@@ -1506,7 +1515,7 @@ function ranges(s){
  const p=s.p,m=unitsOf(s),dx=sin(p.yaw)/m,dy=cos(p.yaw)/m;
  let front=999,bottom=(p.z-s.restHeight)*m,step=s.skills?.008:.015;
  // The range finder sits at the nose. Distance to the floor comes from the underside.
- const offset=s.skills||s.member!=null?.069:.34;
+ const offset=s.pick?.092:s.skills||s.member!=null?.069:.34;
  for(let a=0;a<=1.500001;a+=step){
    if(beamHit(s,p.x+dx*(offset+a),p.y+dy*(offset+a),p.z)){front=Math.round(a*1000)/10;break}
  }
@@ -1529,7 +1538,7 @@ function readInstruments(s){
  const round=(v,n=2)=>Number(v.toFixed(n)),cs=[];
  for(const k of [1,-1]){
    const u=k*.032/m;
-   cs.push(height<=4?groundColor(s,p.x+u*sin(p.yaw),p.y+u*cos(p.yaw),p.z):"Unknown")
+   cs.push(!s.active&&height<=4?groundColor(s,p.x+u*sin(p.yaw),p.y+u*cos(p.yaw),p.z):"Unknown")
  }
  // Track barometric elevation separately from optical height over an object.
  const alt=z+.005*sin(.54*s.clock),press=101325-100*alt/9.34;
@@ -1999,8 +2008,9 @@ class Camera {
    const roll=p.roll+(sim.flipRoll||0),pitch=p.pitch+(sim.flipPitch||0);
    let yaw=p.yaw,c=cos(yaw),s=sin(yaw),ca=cos(roll),sa=sin(roll),cb=cos(pitch),sb=sin(pitch);
    // Fast Track uses true CoDrone EDU guard diameter and skid-to-canopy height in every view.
-   const size=sim.skills?guardR/.186:(this.view===3?1.24:1);
+   const size=sim.pick?airSize.w/.834:sim.skills?guardR/.186:(this.view===3?1.24:1);
    const point=(u,v,t)=>{
+     if(sim.pick)v*=airSize.d/(.756*size);
      if(sim.skills)t=(t+.024)*eduSize.height/(.256*size);
      let ax=u*ca+t*sa,az=t*ca-u*sa,ay=v*cb+az*sb;
      return [x+size*(ax*c+ay*s),y+size*(ay*c-ax*s),z+size*(az*cb-v*sb)];
@@ -2102,6 +2112,7 @@ class Camera {
  }
  paint(sim,view,reticle){
    if(!this.w||!this.h)return;
+   if(sim.pick)return paintPick(this,sim,view,reticle);
    if(sim.swarm)return paintSwarm(this,sim);
    this.set(sim,view);
    if(sim.skills)return this.skillScene(reticle);
@@ -2510,7 +2521,7 @@ const commands=[
  ["Aim reticle","R","D-pad left","← in flight"],
  ["More telemetry","V","D-pad right","→ in flight"],
  ["Magnet / Hook","1 / 2","D-pad up / down","← / → on ground"],
- ["Extend / raise hook","G","LB","↑ or R2"],
+ ["Hook / magnet toggle","G","LB","↑ or R2"],
  ["Drop payload","F","RB","R1"],
  ["Preflight","O","Right stick click","On screen"],
  ["Pause / resume","Esc","Menu","On screen"],

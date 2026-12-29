@@ -3,8 +3,9 @@
    const roll=p.roll+(sim.flipRoll||0),pitch=p.pitch+(sim.flipPitch||0);
    let yaw=p.yaw,c=cos(yaw),s=sin(yaw),ca=cos(roll),sa=sin(roll),cb=cos(pitch),sb=sin(pitch);
    // Fast Track uses true CoDrone EDU guard diameter and skid-to-canopy height in every view.
-   const size=sim.skills?guardR/.186:(this.view===3?1.24:1);
+   const size=sim.pick?airSize.w/.834:sim.skills?guardR/.186:(this.view===3?1.24:1);
    const point=(u,v,t)=>{
+     if(sim.pick)v*=airSize.d/(.756*size);
      if(sim.skills)t=(t+.024)*eduSize.height/(.256*size);
      let ax=u*ca+t*sa,az=t*ca-u*sa,ay=v*cb+az*sb;
      return [x+size*(ax*c+ay*s),y+size*(ay*c-ax*s),z+size*(az*cb-v*sb)];
@@ -106,6 +107,7 @@
  }
  paint(sim,view,reticle){
    if(!this.w||!this.h)return;
+   if(sim.pick)return paintPick(this,sim,view,reticle);
    if(sim.swarm)return paintSwarm(this,sim);
    this.set(sim,view);
    if(sim.skills)return this.skillScene(reticle);

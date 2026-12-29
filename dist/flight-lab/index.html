@@ -947,6 +947,54 @@ body:not(.showStage) #stageRun{display:none}
  .chartPlot:after{content:"";position:absolute;left:clamp(0px,var(--progress),calc(100% - 2px));top:0;bottom:0;width:2px;background:#eaf3ff}
 }
 @media(max-height:650px){.overhead #reviewChart{display:none}}
+
+/* Measured courses and skill labs in the main field picker. */
+.fieldTiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.activityTile{display:flex;align-items:stretch;flex-direction:column;text-align:left;gap:2px;border:1px solid #32495c;border-radius:13px;overflow:hidden;padding:0 0 10px;background:#152a3c;color:#f1faff;min-width:0}
+.activityTile:is(:hover,:focus-visible){background:#203c50;border-color:var(--a)}
+.activityTile svg{display:block;width:100%;height:75px;padding:4px;background:radial-gradient(ellipse at 50% 100%,#22455b77,transparent),linear-gradient(115deg,#101f32,#0c1b2b);margin-bottom:6px}
+.activityTile:nth-child(3) svg{background:radial-gradient(ellipse at center,#262750,#0a1529)}
+.activityTile:nth-child(4) svg,.activityTile:nth-child(5) svg{background:linear-gradient(120deg,#401f33,#12243a 47%,#183369)}
+.activityTile span,.activityTile b,.activityTile small{padding:0 12px;line-height:1.3}
+.activityTile span{font-size:10px;letter-spacing:1.2px;text-transform:uppercase;font-weight:700;color:var(--a)}
+.activityTile b{font-size:16px;letter-spacing:-.2px}
+.activityTile small{font-size:12px;color:#bfd2e3}
+.pickIntro{display:grid;grid-template-columns:1fr 1.1fr;align-items:start;gap:18px}
+.pickIntro canvas{display:block;width:100%;height:auto;border:1px solid #31485c;border-radius:14px}
+.pickIntro .options{margin:4px 0 9px}
+.pickIntro .options button{display:flex;gap:5px;align-items:center;justify-content:center}
+.pickIntro i svg{width:17px;height:17px}
+#content .pickIntro .eyebrow{margin:9px 0 5px}
+#content .pickIntro .eyebrow:first-child{margin-top:0}
+#content .pickIntro p{font-size:13px;margin:0 0 8px}
+.pickBook{margin-top:16px;border:1px solid var(--line);border-radius:12px;background:#0b1825;padding:0 14px}
+.pickBook summary{padding:14px 0;cursor:pointer;font-weight:650;color:var(--a)}
+.pickBook table,.pdCounts{width:100%;margin-bottom:14px;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.pickBook td,.pdCounts td{font-size:13px;padding:6px;border-bottom:1px solid var(--line);text-align:right}
+.pickBook td:first-child,.pdCounts td:first-child{text-align:left}
+.pickBook .selectedRate{background:#143939;color:var(--a)}
+.pickBook p{font-size:13px;padding:0 0 8px}
+.otherPick{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.otherPick button{flex:1;padding:10px;min-height:42px}
+.pickLab #eventTitle{text-transform:capitalize;font-size:17px}
+.pickLab #detail{font-size:13px}
+.pickLab #eventMode{font-size:11px;letter-spacing:1px}
+.pickLab #cargoState{max-width:min(45vw,440px);text-align:center;white-space:normal}
+.pickLab.program #progressText{color:var(--a);white-space:nowrap}
+.pickLab #mission .row{gap:5px}
+.pickLab.program #mission{max-width:44%}
+@media(max-width:630px){
+ .fieldTiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ .activityTile svg{height:55px}.activityTile span,.activityTile b,.activityTile small{padding:0 8px}
+ .activityTile small{font-size:11px}.activityTile b{font-size:14px}
+ .pickIntro{display:block}.pickIntro canvas{width:min(54vw,200px);margin:0 auto 8px}
+ .pickBook{padding:0 8px}.pickBook td{font-size:11px;padding:5px 3px}
+ .pickLab #eventTitle{font-size:14px}.pickLab #eventMode{font-size:9px}
+ .pickLab #detail{font-size:12px}
+ .pickLab #cargoState{max-width:74vw}
+ .pickLab.program #mission{max-width:54%}
+}
+
 </style>
 </head>
 <body>
@@ -1225,7 +1273,7 @@ class Flight {
   this.stage="ready"; this.time=0; this.clock=0; this.phase=0; this.started=false; this.done=false;
   this.count=0; this.hits=0; this.cool=0; this.hold=0; this.step=0; this.banner=""; this.until=0;
   this.cargo=(this.field.loads||[]).map(([x,y],i)=>({x,y,z:.18,ox:x,oy:y,i,vx:0,vy:0,vz:0,state:"waiting"}));
-  this.load=null; this.grace=0; this.blades=0; this.engine=0;this.contacts=[]; this.impact=0;
+  this.magnetOn=true; this.load=null; this.grace=0; this.blades=0; this.engine=0;this.contacts=[]; this.impact=0;
  }
  // Headless axes follow the nose direction at lift-off through subsequent yaw changes.
  get steeringHeading(){return this.headless?this.launchHeading:this.p.yaw}
@@ -1283,6 +1331,13 @@ class Flight {
      this.ignoreCorners=false
    }
    return axes
+ }
+ payload(hold,which=-1){
+   if(which>=0&&this.module!==which)throw Error("Select the "+(which?"hook":"magnet")+" module on the ground first.");
+   if(this.done)return;
+   if(this.module)this.hook=hold;else this.magnetOn=hold;
+   if(!hold&&this.load)this.action("drop");
+   else this.say(this.module?(hold?"Hook lowered":"Hook raised"):(hold?"Magnet on":"Magnet off"),.8)
  }
  action(act){
    if(this.done)return;
@@ -1411,7 +1466,7 @@ class Flight {
    this.grace=Math.max(this.grace-dt,0);
    for(let c of this.cargo){
      if(c.state==="waiting"&&!this.load&&this.stage==="flying"&&this.grace===0&&distance(c,p)<.61&&
-        (this.module?(this.hook&&feet(p.z-ground)>=2.45&&feet(p.z-ground)<=4.55):(feet(p.z-ground)>=1.15&&feet(p.z-ground)<=3.05))){
+        (this.module?(this.hook&&feet(p.z-ground)>=2.45&&feet(p.z-ground)<=4.55):(this.magnetOn&&feet(p.z-ground)>=1.15&&feet(p.z-ground)<=3.05))){
        if(c.color&&c.color!==this.card){this.say("Wrong load. Follow the front reading.",.8);continue}
        this.load=c;c.state="held";this.say("Load secured",1.4);
      }
@@ -1559,12 +1614,12 @@ lessons.push(
  cargoLesson("Five-load relay","Deliver five loads by magnet, then land at H.",0,5),
  cargoLesson("Triple hook run","Carry three suspended loads to the gold pad.",1,3),
  cargoLesson("Freight final","Plan a five-load route. Beat the four-minute clock.",0,5,240),
- {name:"Color match",info:"Sample the launch tile. Match the drone LED and test sensor range.",field:3,sensorLesson:"match",steps:[
+ {name:"Color match",info:"Sample the launch tile. Match the drone LED before lift.",field:3,sensorLesson:"match",steps:[
    ["Read the tile","Read the front color sensor before takeoff.","scan"],
    ["Match the LED","Set the drone LED to the color you read.","matchLED"],
-   ["Take off","Watch the live reading change as the drone rises.","fly"],
-   ["Land on the tile","Compare the sensor in the air and on the tile. Land at the center of H.","tileHome"]]},
- {name:"Color routes",info:"Let the front sensor choose a landing pad. Try all three routes.",field:3,sensorLesson:"route",steps:[
+   ["Take off","Use your saved reading. Lift from H.","fly"],
+   ["Land on the tile","Land at the center of H.","tileHome"]]},
+ {name:"Color routes",info:"Red lands on A. Green delivers cargo to C. Otherwise stay grounded.",field:3,module:0,sensorLesson:"route",steps:[
    ["Read the tile","Read the front sensor on H. Save the result before you lift.","scan"],
    ["Take off","Find the pad matching the launch color.","fly"],
    ["Land on the matching pad","Brake over the correct letter and land.","colorLand"]]},
@@ -1593,6 +1648,11 @@ class SchoolFlight extends Flight{
        ...pad((i-1)*3.5,dispatch?12:8,laneLabel(color)),color
      }));
      this.field={...this.field,blocks:[],pads,target:null,loads:[]};
+     if(this.sensorLesson==="route"){
+       this.field.pads=[pads[0],{...pads[2],y:12}];
+       this.cargo=[{x:0,y:8,z:.18,ox:0,oy:8,i:0,color:"green",vx:0,vy:0,vz:0,state:"waiting"}];
+       this.magnetOn=false
+     }
      if(dispatch)this.cargo=pads.map(({x,color},i)=>({x,y:8,z:.18,ox:x,oy:8,i,color,
        vx:0,vy:0,vz:0,state:"waiting"}));
    }
@@ -1602,10 +1662,19 @@ class SchoolFlight extends Flight{
  }
  setTile(front,back){
    this.card=tileColors.includes(front)?front:"red";
+   if(this.sensorLesson==="route"){
+     const l=lessons[this.lesson],steps=[l.steps[0]];
+     if(this.card==="red")steps.push(["Take off for A","Leave the cargo. Fly forward 4 m and left 3.5 m to A.","fly"],l.steps[2]);
+     else if(this.card==="green")steps.push(["Green cargo","Lift, then turn on the magnet. Fly forward 4 m.","fly"],
+       ["Collect cargo","Turn on the magnet over the green crate.","colorLoad"],["Deliver to C","Release on C.","colorDrop"],l.steps[2]);
+     else steps.push(["Stay grounded","Use else and pass. Leave the motors off.","stay"]);
+     this.guide={...l,steps}
+   }
    this.backCard=this.sensorLesson==="dispatch"?
      (tileColors.includes(back)&&back!==this.card?back:(this.card==="blue"?"green":"blue")):"";
  }
- get deliveryPad(){return this.sensorLesson?this.field.pads[tileColors.indexOf(this.backCard||this.card)]:null}
+ stayPut(){if(this.objective==="stay"&&!this.started&&!this.active&&!this.armed&&!this.magnetOn){this.step++;this.finish(true)}}
+ get deliveryPad(){if(this.sensorLesson==="route")return this.field.pads[+(this.card==="green")];return this.sensorLesson?this.field.pads[tileColors.indexOf(this.backCard||this.card)]:null}
  scanTile(colors,mask=3){
    if(this.objective!=="scan"||this.active||distance(this.home,this.p)>.55)return;
    if(colors[0]===this.card)this.tileReads|=mask&1;
@@ -1616,13 +1685,14 @@ class SchoolFlight extends Flight{
    if(this.objective!=="matchLED"||!this.light)return;
    const {rgb,level}=this.light,k=tileColors.indexOf(this.card);
    if(level>0&&rgb[k]>0&&rgb.every((v,i)=>i===k||v<rgb[k]*.8)){
-     this.step++;this.say("LED matched. Watch the reading as you lift.")
+     this.step++;this.say("LED matched. Lift and return to H.")
    }else this.say("Try again. Match the drone LED to the front reading.")
  }
  get target(){
    if(this.sensorLesson){
      if(!this.step||this.done)return null;
-     if(this.sensorLesson==="match")return this.home;
+     if(this.sensorLesson==="match"||this.objective==="stay")return this.home;
+     if(this.sensorLesson==="route"&&this.card==="green"&&!this.load&&!this.count&&this.objective!=="colorDrop")return this.cargo[0];
      if(this.backCard&&!this.load&&!this.count&&this.objective!=="colorDrop")return this.cargo[tileColors.indexOf(this.card)];
      return this.deliveryPad
    }
@@ -1637,6 +1707,11 @@ class SchoolFlight extends Flight{
      const o=this.objective,c=this.backCard||this.card,padName=c+" pad "+laneLabel(c);
      if(o==="scan")return [this.guide.steps[0][0],this.programMode?
        (this.backCard?"Save both readings with drone.get_colors() before takeoff.":"Read drone.get_front_color() before takeoff."):"Select Read tile on H before takeoff. The sensors face down."];
+     if(this.sensorLesson==="route"){
+       if(o==="colorLoad")return ["Collect the green crate",(this.magnetOn?"Magnet on.":"Activate the magnet.")+" Hover 1.2 to 3 ft above the crate."];
+       if(o==="colorDrop")return ["Deliver to C","Brake over C. Switch the magnet off, then land."];
+       if(o==="colorLand")return ["Land on "+this.deliveryPad.label,"Center over the letter in Down view and land."];
+     }
      if(o==="colorLoad")return ["Collect "+this.card+" load "+(1+tileColors.indexOf(this.card)),(this.hook?"Hook down.":"Lower the hook.")+" Hover within 2 ft of the load at 2.5 to 4.5 ft high."];
      if(o==="colorDrop")return ["Deliver to "+padName,"Stop over the letter. Drop the load and wait for it to touch down."];
      if(o==="colorLand")return ["Land on "+padName,"Center over the letter in Down view. Land to verify the color."];
@@ -1653,6 +1728,12 @@ class SchoolFlight extends Flight{
    return Math.max(0,this.step*10-2*this.hits)
  }
  action(a){
+   if(this.sensorLesson==="route"){
+     if(a==="hook"&&(this.card!=="green"||!this.step))return this.say("Only green needs the magnet.");
+     if(a==="hook")return this.payload(!this.magnetOn);
+     if(a==="drop")this.magnetOn=false;
+     if(this.objective==="stay"&&["arm","quickLift","take"].includes(a))return this.say("Blue means stay on H. Leave the motors off.");
+   }
    if(this.sensorLesson&&["arm","quickLift","take"].includes(a)){
      if(!this.step)return this.say(this.backCard?"Read both colors before takeoff.":"Read the front color before takeoff.");
      if(this.objective==="matchLED")return this.say("Match the drone LED before takeoff.")
@@ -2150,6 +2231,7 @@ function ledAt(light,t){
 }
 const unitsOf=s=>s.skills?.3048:1,rad2deg=180/PI;
 function groundColor(s,x,y,z){
+ if(s.pick)return pickPads.find(g=>pickInside({x,y},g))?.color||"black";
  if(s.card&&distance(s.startPad||s.home,{x,y})<(s.skills?.49:.55)){
    const o=s.startPad||s.home,forward=(x-o.x)*sin(o.yaw||0)+(y-o.y)*cos(o.yaw||0);
    return forward<0&&s.backCard?s.backCard:s.card
@@ -2170,6 +2252,7 @@ function groundColor(s,x,y,z){
 }
 // Intersect a ToF beam with the actual frame, not a filled bounding box across the opening.
 function beamHit(s,x,y,z){
+ if(s.pick)return pickBeam(x,y,z);
  const f=s.field;
  if(Math.abs(x)>=f.w||y<=0||y>=f.d||z<0)return true;
  if(!s.skills){
@@ -2203,7 +2286,7 @@ function ranges(s){
  const p=s.p,m=unitsOf(s),dx=sin(p.yaw)/m,dy=cos(p.yaw)/m;
  let front=999,bottom=(p.z-s.restHeight)*m,step=s.skills?.008:.015;
  // The range finder sits at the nose. Distance to the floor comes from the underside.
- const offset=s.skills||s.member!=null?.069:.34;
+ const offset=s.pick?.092:s.skills||s.member!=null?.069:.34;
  for(let a=0;a<=1.500001;a+=step){
    if(beamHit(s,p.x+dx*(offset+a),p.y+dy*(offset+a),p.z)){front=Math.round(a*1000)/10;break}
  }
@@ -2226,7 +2309,7 @@ function readInstruments(s){
  const round=(v,n=2)=>Number(v.toFixed(n)),cs=[];
  for(const k of [1,-1]){
    const u=k*.032/m;
-   cs.push(height<=4?groundColor(s,p.x+u*sin(p.yaw),p.y+u*cos(p.yaw),p.z):"Unknown")
+   cs.push(!s.active&&height<=4?groundColor(s,p.x+u*sin(p.yaw),p.y+u*cos(p.yaw),p.z):"Unknown")
  }
  // Track barometric elevation separately from optical height over an object.
  const alt=z+.005*sin(.54*s.clock),press=101325-100*alt/9.34;
@@ -2305,6 +2388,384 @@ function swarmStage(pads){
  root.fleet=pads.map((p,i)=>prepEducation(swarmMember(p,i),{}));
  return root;
 }
+
+// Pick & Drop, manual v1.2 SC1–13, GG11–12, DSC1–8.
+// The measured assembly is in inches here. Flight physics always uses metres.
+const inch=.0254,airSize={w:.22,d:.19,feet:.04},pickSystems="ABCDEF";
+const pickPoints=[
+ ["Ball · drop zone",1,1,5,1,1,1],
+ ["Ball · same tower",4,3,5,7,4,4],["Ball · other tower",2,1,3,2,2,4],
+ ["Ball · same pole",5,8,5,5,5,5],["Ball · other pole",3,4,3,3,3,5],
+ ["Cargo · same platform",6,6,5,6,6,6],["Cargo · other platform",4,4,3,4,4,6],
+ ["Occupied goal",10,10,10,10,7,10],["Tunnel pass",5,5,5,5,10,5],
+ ["Landing",5,5,5,5,8,5],["Obstacle bonus",5,5,5,5,12,5]
+];
+const pickAt=(x,y,z)=>({x:x*inch,y:y*inch,z:z*inch});
+const pickPads=[],pickGoals=[{...pickAt(0,32.9,8.5),kind:"zone",label:"Drop zone",color:"white",r:.356,d:.191}];
+const pickRings=[-17.7,-5.7,5.7,17.7].map(x=>pickAt(x,140.45,7.1));
+for(const sign of [-1,1]){
+ const color=sign<0?"red":"blue",name=sign<0?"Red ":"Blue ";
+ pickPads.push({...pickAt(sign*71.66,12.34,31.59),color,label:name+"launch",r:10.1*inch});
+ for(const [kind,y,z,r] of [["pole",36.91,21.07,.42],["platform",83.88,11.07,5.3],["tower",131.09,16.94,5.3]])
+   pickGoals.push({...pickAt(sign*47.09,y,z),kind,label:name+kind,color,r:r*inch})
+}
+const pickInside=(p,g,t=0)=>Math.abs(p.x-g.x)+Math.abs(p.y-g.y)<=g.r+t;
+function pickPieces(){
+ const out=[];
+ function add(x,y,h,color,ball=false){
+   const r=(ball?2:1.1)*inch;
+   const pos=pickAt(x,y,h);
+   out.push({...pos,z:pos.z+r,i:out.length,ox:pos.x,oy:pos.y,base:pos.z,r,ball,color,state:"waiting",goal:-1,vx:0,vy:0,vz:0})
+ }
+ for(const sign of [-1,1]){
+   const side=sign<0?"red":"blue";
+   for(const y of [57.95,78.49,89.51,110.05])add(sign*65.13,y,0,side);
+   add(sign*26.05,18.87,0,"white");
+   [33.03,30.5,28.08,25.55,23.13,20.6].forEach((u,j)=>add(sign*u,84-sign*u,2,j<4?side:sign>0?"red":"blue",true))
+ }
+ const centers=[18.07,15.77,13.47,11.18,8.88,6.58,4.28,1.98,-1.99,-4.29,-6.59,-8.89,-11.19,-13.48,-15.78,-18.08];
+ "BbWrWbRw wBrWbWrR".replace(" ","").split("").forEach((k,j)=>{
+   const x=centers[j];add(x,84+x,4,({b:"blue",r:"red",w:"white"})[k.toLowerCase()],k===k.toLowerCase())
+ });
+ return out
+}
+function pickFits(o,g){
+ if(o.ball){
+   if(g.kind==="pole")return distance(o,g)<=.046;
+   if(g.kind==="tower")return distance(o,g)<=g.r-.024;
+   return g.kind==="zone"&&Math.abs(o.x-g.x)<g.r-.025&&Math.abs(o.y-g.y)<g.d-.025
+ }
+ return g.kind==="platform"&&pickInside(o,g,-o.r*1.44)
+}
+function pickLanded(d,other){
+ if(!d?.landed||d.load||d.active)return false;
+ const p=d.p;
+ return pickPads.some(g=>{
+   if(Math.abs(p.z-g.z-airSize.feet)>.005)return false;
+   if(other&&Math.abs(other.p.z-p.z)<.08&&pickInside(other.p,g,.11))return false;
+   for(let x of [-.059,.059])for(let y of [-.046,.046]){
+     if(!pickInside({x:p.x+x*cos(p.yaw)+y*sin(p.yaw),y:p.y+y*cos(p.yaw)-x*sin(p.yaw)},g))return false
+   }
+   return true
+ })
+}
+function pickTally(s){
+ const n=Array(11).fill(0),goals=new Set();
+ for(const c of s.cargo){
+   if(c.state!=="scored"||c.goal<0)continue;
+   const g=pickGoals[c.goal],miss=c.color!=="white"&&c.color!==g.color;
+   n[g.kind==="zone"?0:({tower:1,pole:3,platform:5})[g.kind]+Number(miss)]++;
+   goals.add(c.goal)
+ }
+ n[7]=goals.size;n[8]=Math.min(2,s.passes);
+ n[9]=Number(pickLanded(s,s.buddy))+Number(pickLanded(s.buddy,s));
+ n[10]=Math.min(n[8],n[9]);
+ const rate=pickSystems.indexOf(s.system)+1;
+ const pts=n.map((k,i)=>k*pickPoints[i][rate]);
+ return {n,pts,total:pts.reduce((a,b)=>a+b,0)}
+}
+function pickPose(pad){
+ return {x:pad.x,y:pad.y,z:pad.z+airSize.feet,vx:0,vy:0,vz:0,yaw:0,turn:0,roll:0,pitch:0}
+}
+function pickTarget(d,c){return c.z+c.r+(d.module?.164:.065)}
+function pickSurface(p,margin=0){
+ let h=0;
+ for(const g of pickPads)if(pickInside(p,g,margin))h=g.z;
+ for(const g of pickGoals){
+   if(g.kind==="zone"?Math.abs(p.x-g.x)<g.r+margin&&Math.abs(p.y-g.y)<g.d+margin:
+     g.kind==="platform"?pickInside(p,g,margin):distance(g,p)<g.r+margin)h=g.z
+ }
+ if(Math.abs(p.x)<.5+margin&&Math.abs(p.y-p.x-84*inch)<.08+margin)h=Math.max(h,4*inch);
+ if(Math.abs(p.x)>.47-margin&&Math.abs(p.x)<.91+margin&&Math.abs(p.y+p.x-84*inch)<.09+margin)h=Math.max(h,2*inch);
+ return h
+}
+function pickBeam(x,y,z){
+ if(Math.abs(x)>84*inch||y<0||y>168*inch||z<=pickSurface({x,y}))return true;
+ return pickRings.some(r=>Math.abs(x-r.x)<.012&&Math.abs(hypot((y-r.y)*.88,z-r.z)-.163)<.014)
+}
+class PickFlight extends Flight{
+ constructor(mode="pickSkills",mod=0,options={}){
+   super(3,mode,-1,mod);
+   this.index=6;this.pick=true;this.pickTeam=mode==="pickTeam";
+   this.field={name:"Pick & Drop",type:"pick",w:84*inch,d:168*inch,h:2.5,gates:[],blocks:[],pads:pickPads,indoor:true};
+   this.side=Number(!!options.side);this.home=pickPads[this.side];this.p=pickPose(this.home);
+   this.restHeight=airSize.feet;this.wallRadius=airSize.w/2;
+   this.limit=this.pickTeam?180:90;this.magnetOn=false;
+   this.shuffle=this.pickTeam&&!/^[A-F]$/.test(options.system||"");
+   this.system=this.pickTeam?(this.shuffle?pickSystems[Math.floor(Math.random()*6)]:options.system):"A";
+   this.stage="locked";this.landed=false;this.passes=0;this.chain=0;this.stopTime=0;
+   this.cargo=pickPieces();this.recoveries=0;this.timeout=0;this.usedTimeout=false;
+   this.buddy=this.pickTeam?this.newBuddy():null;
+ }
+ newBuddy(){
+   const home=pickPads[1-this.side];
+   return {p:pickPose(home),pick:true,home,module:1-this.module,active:false,stage:"locked",landed:false,load:null,hook:false,clock:0,engine:0,blades:0,job:"lift",deliveries:0}
+ }
+ get total(){return 7}
+ get score(){return pickTally(this).total}
+ get engaged(){return this.module?this.hook:this.magnetOn}
+ get target(){
+   if(this.done||this.stage==="landing"||this.limit-this.time<9&&!this.load)return this.home;
+   const p=this.p;
+   if(this.load){
+     const allowed=pickGoals.filter(g=>this.load.ball?g.kind!=="platform":g.kind==="platform");
+     const cost=g=>distance(p,g)+((g.color===this.load.color||this.load.color==="white")?0:.46);
+     return allowed.sort((a,b)=>cost(a)-cost(b))[0]
+   }
+   return this.nearest(this)||this.home
+ }
+ nearest(d){
+   let found=null,best=Infinity;
+   for(const o of this.cargo)if(o.state==="waiting"&&o.ball===!!d.module){
+     const a=distance(d.p,o);
+     if(a<best){found=o;best=a}
+   }
+   return found
+ }
+ get hint(){
+   if(this.done)return ["Match complete",this.score+" points · "+this.count+" of 7 goals"];
+   if(this.timeout)return ["Team timeout · "+Math.ceil(this.timeout)+" s","Choose your module, then power on to resume."];
+   if(this.stage==="locked")return ["Propellers locked",this.started?"Power on, recover on a platform or finish.":"Power on to begin. Use the mission panel for match setup."];
+   if(!this.active)return [this.landed?"Landed":"Ready for launch",this.landed?"Lock to finish or lift again.":"Lift from "+this.home.label+". Try Down view for pickup."];
+   if(this.stage==="landing")return ["Landing","All four feet must rest on a launch platform."];
+   const t=this.target;
+   if(t===this.home)return ["Return to launch","Land on a clear launch platform with no load."];
+   if(this.load){
+     const g=pickGoals.find(o=>pickFits(this.load,o));
+     return [this.load.color+" "+(this.load.ball?"ball":"cargo"),g?"Over "+g.label+". Brake and release.":"Aim for "+t.label+". Use Down view to center."]
+   }
+   const dz=this.p.z-pickTarget(this,t),r=distance(t,this.p);
+   return [(this.module?"Hook":"Magnet")+(this.engaged?" on":" off"),!this.engaged?(this.module?"Lower the hook over an orbit ball.":"Turn the magnet on above a cargo plate."):r>.085?"Center over the "+t.color+(t.ball?" ball":" plate")+" · "+Math.round(r*100)+" cm":dz>.062?"Lower "+Math.ceil(dz*100)+" cm to collect.":"Hold steady over the load."]
+ }
+ start(){
+   if(this.started)return;
+   
+   this.started=true;this.stage="ready";
+   if(this.buddy){this.buddy.active=true;this.buddy.stage="flying"}
+   this.say("System "+this.system+" · "+this.limit+" seconds",1.4)
+ }
+ selectModule(n){
+   if(this.started&&(this.stage!=="locked"||this.buddy?.active)||this.load)return this.say("Lock and recover before fitting a module.");
+   this.module=n;this.hook=this.magnetOn=false;
+   if(this.buddy&&!this.started)this.buddy.module=1-n;
+   this.say(n?"Hook fitted":"Magnet fitted")
+ }
+ action(a){
+   if(this.done)return;
+   if(a==="hook"&&this.stage==="locked")return;
+   if(a==="hook")return this.payload(!this.engaged);
+   if(a==="drop"){
+     this.hook=this.magnetOn=false;
+     if(this.load)this.release(this);
+     return
+   }
+   if(a==="lock"&&this.active)return this.say("Land before locking.");
+   if((a==="lock"&&this.stage==="locked")||a==="power"){
+     if(this.stage==="locked"&&this.started){
+       if(!pickPads.some(g=>pickInside(this.p,g)&&Math.abs(this.p.z-g.z-this.restHeight)<.01))return this.say("Select Score & reset to recover on a platform.");
+       this.resume()
+     }
+     return super.action("power")
+   }
+   if(this.timeout&&a!=="lock"&&a!=="speed")return;
+   if(a==="take"||a==="quickLift"){
+     if(this.stage==="locked"&&(!this.programMode||this.started))return this.say("Power on before takeoff.");
+     if(this.stage==="locked")this.stage="ready";
+     if(this.stage!=="ready")return;
+     this.start();this.hoverZ=Math.min(this.p.z+.8,2.35);this.landed=false
+   }
+   super.action(a);
+   if(this.started&&this.stage==="locked"&&this.buddy?.active&&this.buddy.job!=="land")this.buddy.job="return"
+ }
+ resume(){
+   this.timeout=0;
+   if(this.buddy&&!this.buddy.active&&this.limit-this.time>12){
+     const b=this.buddy;b.active=true;b.landed=false;b.stage="flying";b.job="lift";b.goal=null;b.item=null
+   }
+ }
+ recover(side=this.side,mod=this.module){
+   if(!this.started||this.done||this.stage!=="locked"||this.buddy?.active||this.buddy&&side!==this.side)return false;
+   if(this.load){this.load.state="removed";this.load=null}
+   this.side=side;this.home=pickPads[side];this.p=pickPose(this.home);this.landed=false;
+   this.origin={...this.p};this.launchHeading=0;
+   this.hook=this.magnetOn=this.armed=false;this.chain=0;this.module=mod;this.recoveries++;
+   this.say("Recovered · Power on");return true
+ }
+ attach(d,c){
+   d.load=c;c.state="held";c.goal=-1;
+   if(d===this)this.say("Secured · "+c.color+" "+(c.ball?"ball":"cargo"),1)
+ }
+ release(d){
+   const o=d.load;if(!o)return;
+   o.state="falling";o.vz=0;o.vx=d.p.vx;o.vy=d.p.vy;d.load=null;
+   d.hook=d.magnetOn=false;
+   if(d===this)this.say("Released",.5)
+ }
+ carry(d){
+   if(!d.load)return;
+   const o=d.load;
+   o.x=d.p.x;o.y=d.p.y;o.z=Math.max(o.r,d.p.z-(o.ball?.164:.065)-o.r);
+ }
+ settle(o,dt){
+   o.vz-=9.81*dt;o.z+=o.vz*dt;o.x+=o.vx*dt;o.y+=o.vy*dt;
+   if(Math.abs(o.x)>this.field.w||o.y<0||o.y>this.field.d){o.state="removed";return}
+   const id=pickGoals.findIndex(g=>pickFits(o,g)),g=pickGoals[id];
+   const r=o.r,base=o.z-r;
+   if(g){
+     const stack=this.cargo.filter(c=>c.state==="scored"&&c.goal===id);
+     let level;
+     if(g.kind==="platform"){
+       level=g.z;
+       for(const c of stack)if(distance(c,o)<2*r)level=Math.max(level,c.z+c.r)
+     }else if(g.kind==="pole")level=.074+stack.length*.079;
+     else{
+       // Settle from the bottom up. A ball wholly above a full funnel earns nothing.
+       const slots=g.kind==="zone"?15:2;
+       level=.025+Math.floor(stack.length/slots)*2*r
+     }
+     if(base>level)return;
+     if(level<g.z||g.kind==="platform"){
+       if(g.kind==="zone"){o.x=g.x+(stack.length%5-2)*.112;o.y=g.y+(Math.floor(stack.length/5)%3-1)*.103}
+       else if(g.kind==="pole"){o.x=g.x;o.y=g.y}
+       else if(g.kind==="tower"){o.x=g.x+(stack.length%2?1:-1)*.051;o.y=g.y}
+       o.z=level+r;o.state="scored";o.goal=id;
+       this.count=pickTally(this).n[7];this.say(g.label+" · "+this.score+" pts",1.1);return
+     }
+     o.x=g.x+g.r+.12
+   }
+   if(base<=0){o.z=r;o.base=0;o.state="waiting";o.vx=o.vy=o.vz=0}
+ }
+ tunnel(old,p){
+   if(this.passes>=2)return;
+   if(p.z<=this.restHeight+.001||Math.abs(p.y-pickRings[0].y)>.16||p.z>.33){this.chain=0;return}
+   const step=Math.sign(p.x-old.x);if(!step)return;
+   for(let j=0;j<4;j++){
+     const r=pickRings[j];
+     if(!(step*(old.x-r.x)<0&&step*(p.x-r.x)>=0))continue;
+     const first=step>0?0:3;
+     if(j===first)this.chain=step;
+     else if(Math.sign(this.chain)===step&&j===first+this.chain)this.chain+=step;
+     else this.chain=0;
+     if(Math.abs(this.chain)===4){this.passes++;this.chain=0;this.say("Tunnel pass "+this.passes+" / 2")}
+   }
+ }
+ // The second pilot travels to real pieces. Nothing is awarded until a drop settles.
+ partner(dt){
+   const d=this.buddy;if(!d?.active)return;
+   d.clock+=dt;d.engine=1;d.blades+=dt*66;
+   const p=d.p,m=d.module,home=d.home;
+   if(d.job!=="land"&&(this.limit-this.time<12||this.stage==="locked"))d.job="return";
+   let x=p.x,y=p.y,z=1.15,next=d.job;
+   const seek=(v,h,to)=>{x=v.x;y=v.y;z=h;next=to};
+   if(d.job==="lift"){
+     const available=this.cargo.filter(o=>o.state==="waiting"&&o.ball===!!m&&o.x*home.x>0);
+     d.item=available.sort((a,b)=>distance(p,a)-distance(p,b))[0];
+     if(!d.item)d.job="return";else if(p.z>1.08)d.job="out"
+   }
+   if(d.job==="out"||d.job==="collect"){
+     if(d.item.state!=="waiting"){d.job="lift";return}
+     if(d.job==="out")seek(d.item,1.15,"collect");
+     else{
+       d.hook=!!m;d.magnetOn=!m;
+       seek(d.item,pickTarget(d,d.item),"ascend");
+       if(distance(p,d.item)<.025&&Math.abs(z-p.z)<.028){
+         this.attach(d,d.item);
+         const kind=m?(d.deliveries%3===0?"pole":d.deliveries%3===1?"tower":"zone"):"platform";
+         d.goal=pickGoals.find(g=>g.kind===kind&&(g.color===home.color||kind==="zone"));
+         d.job="ascend";next="ascend"
+       }
+     }
+   }else if(d.job==="ascend")seek(d.item,1.18,"haul");
+   else if(d.job==="haul")seek(d.goal,1.18,"aim");
+   else if(d.job==="aim")seek(d.goal,d.goal.z+(m?.40:.27),"drop");
+   else if(d.job==="drop"){
+     this.release(d);d.deliveries++;d.job="lift";return
+   }else if(d.job==="return"){
+     if(d.load)this.release(d);
+     if(p.z<1.06&&distance(p,home)>.035)seek(p,1.18,"return");
+     else seek(home,1.18,"land")
+   }else if(d.job==="land")seek(home,home.z+this.restHeight,"locked");
+   const h=hypot(x-p.x,y-p.y,z-p.z),rate=Math.min(2.4,.65/Math.max(.001,h));
+   p.vx=(x-p.x)*rate;p.vy=(y-p.y)*rate;p.vz=(z-p.z)*rate;
+   p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;this.carry(d);
+   if(h<.019){
+     d.job=next;
+     if(next==="locked"){d.p=pickPose(home);d.stage="locked";d.active=false;d.engine=0;d.landed=true}
+   }
+ }
+ end(signal=false){
+   if(this.done)return;
+   if(this.stage==="landing")this.touchdown(pickSurface(this.p));
+   if(this.buddy?.job==="land"){const d=this.buddy;d.p=pickPose(d.home);d.active=false;d.stage="locked";d.landed=true}
+   for(let i=0;i<120;i++)for(const o of this.cargo)if(o.state==="falling")this.settle(o,.01);
+   if(signal&&!this.pickTeam&&this.stage==="locked"&&pickLanded(this))this.stopTime=Math.floor(this.limit-this.time);
+   this.finish(true)
+ }
+ touchdown(h){
+   const p=this.p;this.stage="ready";p.z=h+this.restHeight;
+   p.vx=p.vy=p.vz=p.pitch=p.roll=p.turn=0;this.landed=true;this.chain=0;
+   this.say(pickLanded(this,this.buddy)?"All four feet on the launch pad":"Grounded · no platform points")
+ }
+ bump(){if(this.cool<=0){this.hits++;this.cool=.38;this.impact=.18;this.say("Contact",.45)}}
+ tick(dt,axes=zeroAxes){
+   if(this.done)return;
+   this.clock+=dt;this.cool-=dt;this.impact=Math.max(0,this.impact-dt);
+   if(this.timeout>0){this.timeout=Math.max(0,this.timeout-dt);return}
+   if(!this.programMode)axes=this.manualStart(dt,axes);
+   if(this.started){
+     this.time=Math.min(this.limit,this.time+dt);
+     if(this.time>=this.limit-1e-8){this.time=this.limit;this.end();return}
+     this.partner(dt);
+     if(this.buddy&&!this.buddy.active&&this.stage==="locked"&&!this.usedTimeout){this.timeout=60;this.usedTimeout=true}
+   }
+   const p=this.p,prog=this.programMode;
+   this.engine=lerp(this.engine,this.armed?.38:+this.active,dt*7);this.blades+=dt*this.engine*68;
+   if(this.active){
+     const old={...p},[yaw,lift,roll,pitch]=this.stage==="flying"?axes:zeroAxes;
+     const rate=this.percent/70,sp=(prog?2:1.17*rate)/Math.max(1,hypot(roll,pitch));
+     p.turn=lerp(p.turn,yaw*(prog?PI:1.9*rate),dt*10);p.yaw=normalize(p.yaw+p.turn*dt);
+     const a=this.steeringHeading;
+     p.vx=lerp(p.vx,sp*(pitch*sin(a)+roll*cos(a)),dt*9);
+     p.vy=lerp(p.vy,sp*(pitch*cos(a)-roll*sin(a)),dt*9);
+     const vz=this.stage==="lifting"?clamp((this.hoverZ-p.z)*3,.08,.84):this.stage==="landing"?-clamp((p.z-.04)*2,.19,.81):lift*(prog?1:.85*rate);
+     p.vz=lerp(p.vz,vz,dt*9);
+     p.roll=lerp(p.roll,roll*.2,dt*7);p.pitch=lerp(p.pitch,-pitch*.2,dt*7);
+     p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;
+     if(this.stage==="lifting"&&p.z>=this.hoverZ-.012){p.vz=0;this.stage="flying"}
+     for(const [k,low,high] of [["x",-this.field.w+.11,this.field.w-.11],["y",.095,this.field.d-.095],["z",0,2.5]]){
+       if(p[k]<low||p[k]>high){p[k]=clamp(p[k],low,high);p["v"+k]*=-.22;this.bump()}
+     }
+     const oldFloor=pickSurface(old,.065),newFloor=pickSurface(p,.065);
+     if(p.z<newFloor+.039&&oldFloor<newFloor&&old.z<newFloor+.038){
+       p.x=old.x;p.y=old.y;p.vx*=-.28;p.vy*=-.28;this.bump()
+     }
+     for(const r of pickRings){
+       if(Math.abs(p.x-r.x)>.115)continue;
+       const q=hypot((p.y-r.y)*.88,p.z-r.z);
+       if(q<.242&&q>.088){
+         p.x=old.x;p.y=old.y;p.z=old.z;p.vx*=-.3;p.vy*=-.3;p.vz*=-.3;this.bump();break
+       }
+     }
+     const h=pickSurface(p,.065);
+     if(p.z<=h+.04){
+       if(this.stage==="landing")this.touchdown(h);
+       else{p.z=h+.04;p.vz=0}
+     }
+     this.tunnel(old,p);
+     if(this.load&&this.stage==="flying"){
+       const minZ=h+2*this.load.r+(this.module?.164:.065);
+       if(p.z<minZ){p.z=minZ;p.vz=Math.max(0,p.vz)}
+     }
+     if(this.engaged&&!this.load&&this.stage==="flying"){
+       const o=this.nearest(this);
+       if(o&&distance(o,p)<(o.ball?.071:.078)&&p.z<=pickTarget(this,o)+.063&&hypot(p.vx,p.vy)<.48)this.attach(this,o)
+     }
+     this.carry(this)
+   }
+   for(const c of this.cargo)if(c.state==="falling")this.settle(c,dt)
+ }
+}
+
 
 // Software perspective renderer. The Chromebook only needs a 2D canvas.
 const cyan="#43f6ed", gold="#ffb348", ice="#ecfbff", slate="#263c4e";
@@ -2745,8 +3206,9 @@ class Camera {
    const roll=p.roll+(sim.flipRoll||0),pitch=p.pitch+(sim.flipPitch||0);
    let yaw=p.yaw,c=cos(yaw),s=sin(yaw),ca=cos(roll),sa=sin(roll),cb=cos(pitch),sb=sin(pitch);
    // Fast Track uses true CoDrone EDU guard diameter and skid-to-canopy height in every view.
-   const size=sim.skills?guardR/.186:(this.view===3?1.24:1);
+   const size=sim.pick?airSize.w/.834:sim.skills?guardR/.186:(this.view===3?1.24:1);
    const point=(u,v,t)=>{
+     if(sim.pick)v*=airSize.d/(.756*size);
      if(sim.skills)t=(t+.024)*eduSize.height/(.256*size);
      let ax=u*ca+t*sa,az=t*ca-u*sa,ay=v*cb+az*sb;
      return [x+size*(ax*c+ay*s),y+size*(ay*c-ax*s),z+size*(az*cb-v*sb)];
@@ -2848,6 +3310,7 @@ class Camera {
  }
  paint(sim,view,reticle){
    if(!this.w||!this.h)return;
+   if(sim.pick)return paintPick(this,sim,view,reticle);
    if(sim.swarm)return paintSwarm(this,sim);
    this.set(sim,view);
    if(sim.skills)return this.skillScene(reticle);
@@ -3256,7 +3719,7 @@ const commands=[
  ["Aim reticle","R","D-pad left","← in flight"],
  ["More telemetry","V","D-pad right","→ in flight"],
  ["Magnet / Hook","1 / 2","D-pad up / down","← / → on ground"],
- ["Extend / raise hook","G","LB","↑ or R2"],
+ ["Hook / magnet toggle","G","LB","↑ or R2"],
  ["Drop payload","F","RB","R1"],
  ["Preflight","O","Right stick click","On screen"],
  ["Pause / resume","Esc","Menu","On screen"],
@@ -3480,6 +3943,7 @@ function html(id,s){let e=$(id);if(e._markup!==s){e._markup=s;e.innerHTML=s}}
 function degree(a){return (Math.round(a*180/PI)+360)%360}
 function deg3(a){return String(degree(a)).padStart(3,"0")+"°"}
 function drawMap(canvas,large=false){
+ if(sim.pick)return pickMap(canvas,sim,large);
  if(sim.skills)return skillsMap(canvas,sim,large);
  const c=canvas.getContext("2d"),w=canvas.width,h=canvas.height,f=sim.field,p=sim.p;
  let zoom=Math.min(w/(f.w*2.4),h/(f.d+4)),X=x=>w*.5+x*zoom,Y=y=>h*.5+(f.d*.5-y)*zoom;
@@ -3599,7 +4063,7 @@ function refresh(){
  setText("timer",formatTime(left?(sim.limit||60)-sim.time:sim.time));
  setText("hits",sim.hits);
  pilotScoreDisplay(!programMode&&!!(sim.skills||left));
- setText("alt",(sim.skills?p.z:feet(Math.max(0,p.z-ground))).toFixed(1));setText("spd",units(hypot(p.vx,p.vy,p.vz)).toFixed(1));
+ setText("alt",(sim.skills?p.z:feet(Math.max(0,p.z-sim.restHeight))).toFixed(1));setText("spd",units(hypot(p.vx,p.vy,p.vz)).toFixed(1));
  setText("viewLabel",views[view]);setText("modLabel",sim.skills?"Settings":sim.module?"Hook":"Magnet");
  $("extra").hidden=!extra;
  if(extra)html("extra",(sim.skills?"North ":"Forward ")+units(p.y-sim.home.y).toFixed(1)+" ft &nbsp; "+(sim.skills?"East ":"Right ")+units(p.x-sim.home.x).toFixed(1)+" ft<br>Climb "+units(p.vz).toFixed(1)+" ft/s &nbsp; Heading "+deg3(p.yaw)+"<br>"+sim.score+" pts · "+(sim.slow?"Precision":sim.fast?"Sport":"Normal")+" · "+fps+" FPS");
@@ -3618,8 +4082,8 @@ function refresh(){
  $("finish").classList.toggle("recover",actionsBtn.hidden);
  actionsBtn.classList.toggle("airborne",flight);actionsBtn.disabled=landing||!!skillStart||!!sim.down;
  html("go",skillStart?"Starting…":sim.down?(sim.stage==="falling"?"Falling…":"Flipped"):I(command)+text+(key?"<kbd>"+key+"</kbd>":""));
- $("hook").hidden=!sim.module;$("drop").hidden=!sim.load;
- html("hook",(sim.hook?"Raise hook":"Lower hook")+(device<3?" <kbd>"+["G","LB","↑"][device]+"</kbd>":""));
+ $("hook").hidden=!sim.module&&!(sim.sensorLesson==="route"&&sim.card==="green"&&sim.step&&!sim.load);$("drop").hidden=!sim.load;
+ html("hook",(!sim.module?(sim.magnetOn?"Magnet off":"Magnet on"):sim.hook?"Raise hook":"Lower hook")+(device<3?" <kbd>"+["G","LB","↑"][device]+"</kbd>":""));
  html("drop","Drop"+(device<3?" <kbd>"+["F","RB","R1"][device]+"</kbd>":""));
  $("finish").hidden=!(sim.skills&&sim.lifted&&!flight&&sim.stage!=="falling");
  let status=[sim.load?"Load attached":sim.hook?"Hook extended":"",sim.headless?"Headless "+deg3(sim.active?sim.launchHeading:p.yaw):"",sim.armed?(device===0?"Hold W to lift":"Left stick ↑ to lift"):"",g&&sim.objective==="hover"&&sim.hold>0?(3-sim.hold).toFixed(1)+" s":"",programMode&&left&&!sim.autonomous?sim.score+" pts":""].filter(Boolean).join("  ·  ");
@@ -3631,7 +4095,7 @@ function refresh(){
    const a=(goal.x-p.x),b=(goal.y-p.y),dz=goal.z-p.z;
    msg=(Math.abs(b)>.12?Math.abs(b).toFixed(1)+" ft "+(b>0?"N":"S")+"   ":"")+(Math.abs(a)>.12?Math.abs(a).toFixed(1)+" ft "+(a>0?"E":"W")+"   ":"")+(sim.task==="tube"?"↓ through tunnel":goal.z.toFixed(1)+" ft high");
  }
- if(!msg&&flight&&goal&&distance(goal,p)>1.3&&view!==2){
+ if(!msg&&!sim.pick&&flight&&goal&&distance(goal,p)>1.3&&view!==2){
    const delta=normalize(heading(goal.x-p.x,goal.y-p.y)-p.yaw);
    let diff=feet((goal.z||0)-p.z);
    if(Math.abs(delta)>.87)msg=(delta<0?"↶ Turn left":"Turn right ↷")+"  ·  "+Math.round(Math.abs(delta)*180/PI)+"°";
@@ -3640,6 +4104,7 @@ function refresh(){
  if(skillStart?.quick)msg=device===0?"Hold W through GO":"Hold throttle up through GO";
  if(sim.down||sim.stage==="ready"&&sim.clock-sim.recoveredAt<4&&!sim.armed)msg="";
  setText("notice",msg);$("notice").hidden=!$("phaseAlert").hidden;
+ if(sim.pick)refreshPick();
  if(!clean){tape();if(device!==3)drawMap($("mini"))}
 }
 
@@ -3749,7 +4214,7 @@ function lessonMenu(){
 }
 function skillsMenu(auto=programMode){
  page="skills";
- const tabs='<div class="missionTabs">'+options([["showPilot","Pilot · 1:00",!auto],["showAuto","Program · 3:00",auto],["teamwork","Teamwork · 1:30",false]])+'</div>';
+ const tabs='<div class="otherPick">'+button("pick-skills","Pick &amp; Drop · Skills")+button("pick-teamwork","Pick &amp; Drop · Teamwork")+'</div><div class="missionTabs">'+options([["showPilot","Pilot · 1:00",!auto],["showAuto","Program · 3:00",auto],["teamwork","Teamwork · 1:30",false]])+'</div>';
  const n=saved[auto?"py.autonomous4":"timed4"],top=Number.isFinite(n)?n:null,s=new SkillsFlight("timed",1,startChoices[1]);
  if(sim.skills)s.setStation(sim.stationMode);
  if(auto){
@@ -3801,17 +4266,18 @@ function goField(f,m="practice",l=-1,phase=1){
  autoStart=null;needsPlacement=false;
  resetSkillsSession();
  const mod=sim.module,Course=programMode?AutonomousFlight:SkillsRound;
- sim=f===SWARM_FIELD?swarmStage(swarmPads):f===4?new Course(m,phase,startChoices[m==="timed"?1:phase]):l>=0?new SchoolFlight(l,mod):new Flight(f,m,l,mod);fps=0;batch=0;frames=0;
+ sim=f===6?new PickFlight(m,pickConfig.module,pickConfig):f===SWARM_FIELD?swarmStage(swarmPads):f===4?new Course(m,phase,startChoices[m==="timed"?1:phase]):l>=0?new SchoolFlight(l,mod):new Flight(f,m,l,mod);fps=0;batch=0;frames=0;
  if(sim.skills&&station)sim.setStation(station);
  if(!sim.guide)sim.headless=headless;
  if(keepSpeed)sim.setSpeed(level);
- view=sim.skills||educationPilot?4:sim.sensorLesson?3:0;page="";clean=false;document.body.classList.remove("clean");$("showHUD").hidden=true;
+ view=sim.pick?3:sim.skills||educationPilot?4:sim.sensorLesson?3:0;page="";clean=false;document.body.classList.remove("clean");$("showHUD").hidden=true;
  configureLab();
  closeMenu();fieldMode=sim.guide?"practice":sim.mode;camera.resize();dirty=true;refresh()
 }
 function progressKey(){return sim.autonomous?"autonomous4":sim.guide?"lesson"+sim.lesson:sim.mode+sim.index}
 function best(key){if(programMode)key="py."+key;return Number.isFinite(saved[key])?saved[key]:null}
 function remember(){
+ if(sim.pick){savePickScore();return}
  if(sim.skills&&sim.mode==="practice"||sim.autonomous&&!sim.eligible)return;
  let id=progressKey(),old=best(id);if(programMode)id="py."+id;
  if(sim.mode==="timed")saved[id]=Math.max(old||0,sim.score);
@@ -3840,10 +4306,10 @@ function controlsPage(){
 }
 function fieldsPage(){
  let pref=fieldMode==="timed"?"Score 100 per objective and 50 for returning home. Each contact costs 10 points. Finish before time runs out.":fieldMode==="free"?"Practice without a finish line. Explore each field at your own pace.":"Complete each objective in order and land on H to finish. The clock starts at takeoff.";
- frame("Choose a field",options(Object.entries(modes).map(([k,v])=>["mode-"+k,v,k===fieldMode]))+"<p>"+pref+'</p><div class="grid">'+fields.map((f,i)=>{
+ frame("Choose a field",pickCards()+box("Training fields")+options(Object.entries(modes).map(([k,v])=>["mode-"+k,v,k===fieldMode]))+"<p>"+pref+'</p><div class="grid">'+fields.map((f,i)=>{
    let b=best(fieldMode+i);
    return button("field-"+i,'<canvas aria-hidden="true" id="thumb'+i+'"></canvas><span class="copy"><b>'+f.name+'</b><small>'+f.desc+'</small>'+(b!=null?'<small>Best here · '+(fieldMode==="timed"?b+" pts":formatTime(b))+'</small>':"")+'</span>',"choice field"+(sim.index===i&&fieldMode===sim.mode?" on":""))
- }).join("")+'</div>'+actions(button("skills",I("flag")+" Solo skills"),button("teamwork",I("controls")+" Teamwork"),button("swarm",I("fleet")+" Swarm Lab · Python"))+'<p class="soft">Choosing a field starts a new flight. Your best results stay in this browser.</p>');
+ }).join("")+'</div>'+""+'<p class="soft">Choosing a field starts a new flight. Your best results stay in this browser.</p>');
  fields.forEach((_,i)=>{
    const v=new Camera($("thumb"+i)),s=new Flight(i);
    s.p.z=1.4;v.paint(s,0,false);
@@ -3861,9 +4327,10 @@ function cameraMenu(){
 }
 function menu(name){
  clearKeys();page=name;
+ if(sim.pick&&pickMenu(name))return;
  switch(name){
  case "controls":controlsPage();break;
- case "fields":fieldMode=sim.guide||sim.swarm?"practice":sim.mode;fieldsPage();break;
+ case "fields":fieldMode=sim.guide||sim.swarm||sim.pick?"practice":sim.mode;fieldsPage();break;
  case "lessons":lessonMenu();break;
  case "skills":skillsMenu();break;
  case "views":cameraMenu();break;
@@ -3909,6 +4376,7 @@ function menu(name){
 }
 function act(a){
  if(review)return reviewCommand(a);
+ if(pickAction(a))return;
  if(skillsAction(a))return;
  if(a==="teamwork"){location.assign("teamwork/");return}
  if(swarmAction(a))return;
@@ -3996,34 +4464,47 @@ function followsHeading(code,s){
 }
 function colorStarter(s,challenge=false){
  const led=challenge?'# TODO: Replace the three zeroes with RGB readings.\ndrone.set_drone_LED(0, 0, 0, 100)':'drone.set_drone_LED(r, g, b, 100)';
- const route=challenge?`# TODO: Add two branches for red (left) and blue (right).
-# Each outside lane is 3.5 m from the center.
-if color == "green":
-    drone.move_distance(4, 0, 0, 0.9)`:`if color == "red":
+ const route=challenge?`if color == "red":
+    drone.takeoff()
     drone.move_distance(4, 3.5, 0, 0.9)
-elif color == "blue":
-    drone.move_distance(4, -3.5, 0, 0.9)
+    drone.land()
+# TODO Add elif for green. Collect the crate 4 m ahead.
+# From there C is 4 m forward and 3.5 m right.
+else:
+    pass`:`if color == "red":
+    drone.takeoff()
+    drone.move_distance(4, 3.5, 0, 0.9)
+    drone.land()
 elif color == "green":
-    drone.move_distance(4, 0, 0, 0.9)`;
+    drone.takeoff()
+    drone.set_magnet(boost)
+    drone.move_forward(4, "m", 0.9)
+    drone.hover(0.5)
+    if drone.sim_loaded():
+        drone.move_distance(4, -3.5, 0, 0.9)
+        drone.hover(0.5)
+        drone.set_magnet(off)
+        drone.hover(0.7)
+    drone.land()
+else:
+    pass  # No flight for blue or an unrecognized tile.`;
  const shift=challenge?'# TODO: Compute the shift from pickup to delivery.\n    shift = 0':'shift = lane[back] - lane[front]';
  const code={
- match:`# Compare the front sensor on the tile and in the air.
+ match:`# Read the sensor while grounded.
 name = drone.get_front_color()
 r, g, b = drone.get_front_color("rgb")
 print("On H", name, r, g, b)
 ${led}
 time.sleep(1)
 drone.takeoff()
-print("In flight", drone.get_front_color())
+print("Saved color", name)
 drone.hover(1)`,
- route:`# Try New tile. Does the same code reach each pad?
+ route:`# Try New tile. One reading decides the entire mission.
 color = drone.get_front_color()
 print("Launch", color)
-drone.takeoff()
 
 # X is forward. Positive Y is left, in meters.
-${route}
-drone.hover(0.5)`,
+${route}`,
  dispatch:`# Front picks the crate. Back selects the delivery pad.
 front, back = drone.get_colors()
 print("Pick up", front, "Deliver to", back)
@@ -4031,20 +4512,21 @@ lane = {"red": 3.5, "green": 0, "blue": -3.5}
 drone.takeoff()
 drone.move_upward(20, "cm")
 
-# sim_ commands control the virtual hook.
-drone.sim_hook()
+drone.set_hook(hold)
 drone.move_distance(4, lane[front], 0, 1)
 drone.hover(0.4)
 if drone.sim_loaded():
     ${shift}
     drone.move_distance(4, shift, 0, 1)
     drone.hover(0.5)
-    drone.sim_drop()
+    drone.set_hook(drop)
     drone.hover(0.7)`
  };
+ if(s.sensorLesson==="route")return pyStart+"\n"+code.route+'\nprint("Decision complete", color)\ndrone.close()\n';
  return pyStart+"\n"+code[s.sensorLesson]+'\ndrone.land()\nprint("Touchdown", drone.get_colors())\ndrone.close()\n'
 }
 function activityStarter(s){
+ if(s.pick)return pickStarter(s);
  if(s.sensorLesson)return colorStarter(s);
  const moves=[
    "drone.hover(3.2)",
@@ -4195,12 +4677,51 @@ function sampleFor(i,s){
 function programTip(s,desc){
  if(s.autonomous)return desc;
  if(s.done)return s.success?"Complete. Check your readings.":"Time expired.";
+ if(s.sensorLesson==="route")return desc;
  if(s.sensorLesson)return ({matchLED:"Use set_drone_LED(r, g, b, 100) with the front RGB values.",colorLoad:"Extend with sim_hook(). Check sim_loaded() before moving.",colorDrop:"Brake and use sim_drop() at the back color.",colorLand:"Land and check drone.get_colors() on the pad.",tileHome:"Compare the reading in flight with the one after landing."})[s.objective]||desc;
  const notes={mapCheck:"drone.sim_check_map()",lockCheck:"drone.sim_lock()",onCheck:"drone.sim_power()",slowCheck:"drone.speed_change(1)",fly:"drone.takeoff()",home:"Land inside H with drone.land().",pad:"Use drone.land() over the target.",ground:"Use drone.land() on clear floor.",front:'drone.sim_camera("front")',down:'drone.sim_camera("down")',hover:"Hold with drone.hover(3).",hook:"drone.sim_hook()",drop:"Use drone.sim_drop() over gold.",east:"Turn right 90°. Check get_angle_z().",north:"Return to 0° and hold.",return:"Move left and land on H."};
  if(notes[s.objective])return notes[s.objective];
  if(s.skills&&s.task==="red")return ({0:"Pitch forward",90:"Move left",180:"Move backward",270:"Move right"}[s.startDegrees]||"Combine forward and left axes")+" to fly north. Check Guide for X and Y.";
  if(s.skills&&s.lifted&&s.stage==="ready")return "Run again to try another path.";
  return desc.replace(/press Drop/i,"use drone.sim_drop()").replace("with W ","").replace("with Hook","with sim_hook()")
+}
+
+// The only relative horizontal origin is the selected launch platform.
+function pickStarter(s){
+ const h=s.home,m=s.module;
+ const item=s.cargo.find(o=>o.color===h.color&&o.ball===!!m&&o.x*h.x>0);
+ const dest=pickGoals.find(g=>g.kind===(m?"pole":"platform")&&g.color===h.color);
+ const way=(o,z)=>[(o.y-h.y),(h.x-o.x),z-h.z-airSize.feet].map(v=>v.toFixed(3)).join(", ");
+ const high=h.z+.84;
+ return pyStart+`
+# ${h.label} · ${m?"Hook an orbit ball":"Lift a cargo plate"}
+# Waypoints in meters from launch. X forward, Y left.
+# Negative Z goes below the raised launch platform.
+above_load = [${way(item,high)}]
+pickup = [${way(item,pickTarget(s,item)+.012)}]
+above_goal = [${way(dest,high)}]
+release = [${way(dest,dest.z+(m?.405:.265))}]
+
+drone.takeoff()
+drone.goto_waypoint(above_load, 0.8)
+drone.${m?"set_hook(hold)":"set_magnet(boost)"}
+drone.goto_waypoint(pickup, 0.5)
+drone.hover(0.25)
+print("Loaded", drone.sim_loaded())
+drone.goto_waypoint(above_load, 0.7)
+
+if drone.sim_loaded():
+    drone.goto_waypoint(above_goal, 0.8)
+    drone.goto_waypoint(release, 0.6)
+    drone.hover(0.3)
+    drone.${m?"set_hook(drop)":"set_magnet(off)"}
+    drone.hover(0.6)
+    drone.goto_waypoint(above_goal, 0.7)
+
+drone.goto_waypoint([0, 0, 0.8], 0.9)
+drone.land()
+drone.close()
+`
 }
 
 
@@ -4268,12 +4789,12 @@ function updateSensors(){
 }
 function coordinateList(){
  const s=sim,f=s.field,u=unitsOf(s),o=s.startPad||s.home;
- const points=s.skills?[["Red arch",course.red],["Green keyhole",course.green],["Red cube",course.cube],
+ const points=s.pick?[...pickPads.map(g=>[g.label,g]),...pickGoals.map(g=>[g.label,g]),...pickRings.map((g,i)=>["Ring "+(i+1),g]),...s.cargo.map(c=>[(c.ball?"Ball ":"Cargo ")+(c.i+1)+" · "+c.color,{x:c.ox,y:c.oy,z:pickTarget({module:c.ball},c)}])]:s.skills?[["Red arch",course.red],["Green keyhole",course.green],["Red cube",course.cube],
    ...[1,2,3].map(i=>["Mini "+i,course["m"+i]]),["Blue arch",course.blue],["Yellow keyhole",course.yellow],["Tunnel",course.tube],["Blue cube",course.small],["Landing pad",course.pad]]:
    [...f.gates.map((g,i)=>["Gate "+(i+1),g]),...(s.sensorLesson?[["Tile H",s.home]]:[]),...(f.pads||[]).map(p=>["Pad "+p.label+(p.color?" · "+p.color:""),p]),...s.cargo.map((c,i)=>["Load "+(i+1)+(c.color?" · "+c.color:""),{x:c.ox,y:c.oy}]),...(f.target?[["Drop zone",f.target]]:[])];
  return '<table class="targets"><thead><tr><th>Target</th><th>X</th><th>Y</th><th>Z</th></tr></thead><tbody>'+points.map(([name,g])=>{
    const [x,y]=frameAxes((g.x-o.x)*u,(g.y-o.y)*u,o.yaw||0);
-   const z=g.h?g.h*u:g.z?(g.z-s.restHeight)*u:0;
+   const z=s.pick?g.z:g.h?g.h*u:g.z?(g.z-s.restHeight)*u:0;
    return '<tr><td>'+name+'</td><td>'+Math.round(x*100)+'</td><td>'+Math.round(y*100)+'</td><td>'+Math.round(z*100)+'</td></tr>'
  }).join("")+"</tbody></table>"
 }
@@ -4283,32 +4804,34 @@ function renderGuide(){
  const guides=[
   ["Start and land","drone = Drone()\ndrone.pair()\ndrone.takeoff()\ndrone.hover(2)\ndrone.land()\ndrone.close()",sim.autonomous?"Use Reset drone to reposition between programs. Your score carries over. Only the last landing counts.":"Run resets the field. Stop ends the simulation. Save your .py file before changing devices."],
   ["Move and turn",'drone.move_forward(75, "cm", 0.5)\ndrone.turn_right(90)\ndrone.move_left(2, "ft", 0.4)\ndrone.move_upward(20)\ndrone.move_distance(1, -0.5, 0, 0.6)',"Distances default to cm. Speed is in m/s. move_distance takes meters forward, left, up, then speed. A right turn produces negative yaw."],
+  ["Magnet and hook","drone.module.hold_payload()\nprint(drone.module.is_holding())\nprint(drone.sim_loaded())\ndrone.module.drop_payload()\n\n# Shortcuts for the fitted module\ndrone.set_magnet(boost)\ndrone.set_magnet(off)\n# Or use the hook\ndrone.set_hook(hold)\ndrone.set_hook(drop)","Fit one module before Run. is_holding() checks its hold setting. sim_loaded() checks for an attached load. These are Flight Lab simulations."],
   ["Power and braking","drone.set_pitch(25)\ndrone.set_roll(0)\ndrone.set_yaw(0)\ndrone.set_throttle(0)\ndrone.move(1)\ndrone.hover(0.6)","Use −100 to 100. Positive pitch moves forward. Positive roll moves right. Release early to allow for momentum. Compare the stopping distance at two powers."],
   ["Range and position",'h = drone.get_height()\nif h != 999.99:\n    print(h)\nprint(drone.get_front_range())\nprint(drone.get_pos_x("m"))\nprint(drone.get_position_data())',"Height and bottom range return 999.99 beyond 160 cm. Front returns 999 beyond 150 cm. Position data gives seconds, then X, Y, Z in meters. The get_pos methods default to cm."],
   ["Motion and environment","print(drone.get_angle_z())\nprint(drone.get_accel_z())\nprint(drone.get_angular_speed_x())\nprint(drone.get_flow_velocity_x())\nprint(drone.get_pressure())\nprint(drone.get_elevation())\nprint(drone.get_temperature())\nprint(drone.get_battery())","Use get_motion_data() for time, three accelerations, three angular speeds, then roll, pitch and yaw."],
-  ["Colors, lights and sounds",'print(drone.get_colors())\nprint(drone.get_back_color("rgb"))\ndrone.set_drone_LED(255, 0, 0, 80)\ndrone.drone_buzzer(Note.A4, 300)\ndrone.controller_buzzer(660, 250)',"Choose a launch tile in Sensors. Set a different back half to compare sensors. Read both colors within 4 cm of the surface. Brightness is 0 to 100. Notes take milliseconds."],
+  ["Colors, lights and sounds",'print(drone.get_colors())\nprint(drone.get_back_color("rgb"))\ndrone.set_drone_LED(255, 0, 0, 80)\ndrone.drone_buzzer(Note.A4, 300)\ndrone.controller_buzzer(660, 250)',"Choose a launch tile in Sensors. Set a different back half to compare sensors. Read the colors while grounded. Brightness is 0 to 100. Notes take milliseconds."],
   ["Loops and feedback","from simple_pid import PID\nimport time, random\nend = time.monotonic() + 3\nwhile time.monotonic() < end:\n    print(drone.get_height())\n    time.sleep(0.1)","Try the PID height hold example. Sample the sensor each cycle, reject invalid heights and use a timeout. The clock follows simulated time."],
   ["Flight speed","drone.speed_change(1)\nprint(drone.get_control_speed())","Try 1 for Precision, 2 for Normal or 3 for Sport. Choose a starting speed before Run, or set it in your program."],
   ["Controller input","print(drone.get_joystick_data())\nprint(drone.get_button_data())\nif drone.l1_pressed():\n    print('L1')","While running in Chrome, click the field first. W/S and A/D drive the left stick. The arrow keys drive the right. Q, E, U, I represent L1, L2, R1, R2. Xbox uses A, B, RB, LB. Use the input menu for a physical controller. On browsers without live worker input, readings stay at launch values."],
   ["Simulator only",'drone.sim_check_map()\ndrone.sim_lock()\ndrone.sim_power()\ndrone.sim_module("hook")\ndrone.sim_camera("down")\ndrone.sim_hook()\nprint(drone.sim_loaded())\ndrone.sim_drop()', "Use sim_ methods for lesson checks, cameras and payloads. Remove them before transferring code. Call sim_hook() during flight to toggle the hook."]
  ];
  const g=$("guidePane");
- g.innerHTML='<h3>'+ (sim.guide?.name||sim.field.name)+'</h3><p>Start with <code>from codrone_edu.drone import *</code>. Open Examples for a complete program.</p><details open><summary>Field coordinates · cm</summary><p>'+(sim.skills?'Start · '+(sim.customStart?((sim.home.x-SX).toFixed(2)+' ft east, '+(sim.home.y-SY).toFixed(2)+' ft north'):(sim.from===1?laneNames[sim.slot]:'Phase '+sim.from))+' · '+deg3(sim.startPad.yaw)+'. ':'')+'Measured from launch. +X is forward, +Y left, +Z up. Z marks a ring center, a box top, a suggested arch crossing or the floor.</p>'+coordinateList()+'</details>'+
+ g.innerHTML='<h3>'+ (sim.guide?.name||sim.field.name)+'</h3><p>Start with <code>from codrone_edu.drone import *</code>. Open Examples for a complete program.</p><details open><summary>Field coordinates · cm</summary><p>'+(sim.skills?'Start · '+(sim.customStart?((sim.home.x-SX).toFixed(2)+' ft east, '+(sim.home.y-SY).toFixed(2)+' ft north'):(sim.from===1?laneNames[sim.slot]:'Phase '+sim.from))+' · '+deg3(sim.startPad.yaw)+'. ':'')+'Measured from launch. +X is forward, +Y left, +Z up. '+(sim.pick?'Z is above the floor for goals, launch pads, tunnel centers and pickup heights.':'Z marks a ring center, a box top, a suggested arch crossing or the floor.')+'</p>'+coordinateList()+'</details>'+
  guides.map(([name,code,desc])=>'<details><summary>'+name+'</summary><pre></pre><p>'+desc+'</p></details>').join("")+
  '<p>Simulated CoDrone EDU classroom commands. No physical aircraft connection. Range, optical flow, motion, color, pressure and battery values are models. Expect variation on hardware. '+(sim.autonomous&&sim.limit?'The 3-minute match clock includes edits and resets.':'Five minutes per program.')+'</p>';
  g.querySelectorAll("pre").forEach((e,i)=>e.textContent=guides[i][1]);
+ if(sim.pick)g.querySelector("p").innerHTML=pickGuide();
  if(sim.sensorLesson)g.querySelector("p").innerHTML=tileGuide();
  if(location.protocol!=="file:"){
    const link=document.createElement("a");
    link.className="shareProgram";link.target="_blank";link.rel="noopener";
-   link.href=location.href.split("#")[0]+(sim.autonomous?(sim.limit?"#skills-auto":"#skills-auto-practice"):"#program-"+(sim.guide?"lesson-"+flightNumber(sim.lesson):sim.index+1));
+   link.href=location.href.split("#")[0]+(sim.pick?"#pick-auto":sim.autonomous?(sim.limit?"#skills-auto":"#skills-auto-practice"):"#program-"+(sim.guide?"lesson-"+flightNumber(sim.lesson):sim.index+1));
    link.textContent=sim.autonomous&&sim.limit?"Open match link":sim.guide?"Open lesson link":"Open practice link";
    g.querySelector("h3").append(link)
  }
 }
 
 // Keep the tile fixed across Run, Stop and mode switches. Only New tile advances it.
-const tileIndex={match:0,route:0,dispatch:0};
+const tileIndex={match:Math.floor(Math.random()*3),route:Math.floor(Math.random()*3),dispatch:Math.floor(Math.random()*6)};
 function configureTile(){
  const lab=sim.sensorLesson;
  $("tileDock").hidden=!lab;
@@ -4326,10 +4849,12 @@ function tileAction(action){
  if(!lab||programWorker)return;
  if(action==="next"){
    if(!programMode&&sim.active)return;
-   tileIndex[lab]=(tileIndex[lab]+1)%(sim.backCard?tilePairs.length:tileColors.length);
+   const n=sim.backCard?tilePairs.length:tileColors.length;
+   tileIndex[lab]=(tileIndex[lab]+1+Math.floor(Math.random()*(n-1)))%n;
    goField(sim.index,sim.mode,sim.lesson);return
  }
  if(programMode||sim.done||sim.active)return;
+ if(action==="stay")sim.stayPut();
  if(action==="scan")sim.scanTile(readInstruments(sim).colors);
  if(sim.objective==="matchLED"&&tileColors.includes(action)){
    sim.light={rgb:palette[action],level:1,mode:"solid",speed:1,start:sim.clock};
@@ -4345,20 +4870,21 @@ function refreshTile(){
  const s=sim,d=readInstruments(s),show=!!s.step||!!s.tileReads;
  let tools="",reading="";
  for(const [i,side] of ["Front","Back"].entries()){
-   const col=show?d.colors[i]:"Ready";
-   const values=s.sensorLesson==="match"&&show&&col!=="Unknown"?'<div class="rgbLine">'+d.rgb[i].join(" ")+'</div>':"";
-   reading+='<div><small>'+side+'</small><b>'+tileChip(col)+'</b>'+values+'</div>'
+   const col=show?(s.active?(i&&s.backCard||s.card):d.colors[i]):"Ready";
+   const values=s.sensorLesson==="match"&&!s.active&&show&&col!=="Unknown"?'<div class="rgbLine">'+d.rgb[i].join(" ")+'</div>':"";
+   reading+='<div><small>'+(s.active?'Saved ':'')+side+'</small><b>'+tileChip(col)+'</b>'+values+'</div>'
  }
  if(s.sensorLesson==="match"&&s.light){
    reading+='<div><small>LED</small><b><i style="--chip:'+ledHex(d.led)+'"></i>RGB</b></div>'
  }
  if(!programMode&&s.objective==="matchLED"){
    tools=tileColors.map(n=>button("tile-"+n,tileChip(n),"",'aria-label="Set LED to '+n+'"')).join("")
+ }else if(!programMode&&s.objective==="stay"){tools=button("tile-stay","Stay grounded","tileScan")
  }else if(!programMode&&!s.step){
    tools=button("tile-scan","Read tile","tileScan")
  }else if(!show){
    tools='<span>Run to read</span>'
- }else if(s.started||s.active){
+ }else if(s.started||s.active||s.tileReads){
    tools='<span>Launch</span><b>'+tileChip(s.card)+'</b>'+(s.backCard?'<span>→</span><b>'+tileChip(s.backCard)+'</b>':"")
  }
  if(!programWorker&&(programMode||(!s.active&&!s.done&&s.objective!=="matchLED")))tools+=button("tile-next","New tile","");
@@ -4370,11 +4896,11 @@ function tileResult(){
 }
 function tileGuide(){
  const task={
-   match:'Use <code>get_front_color("rgb")</code> to set the LED. Compare the name before takeoff, in flight and after landing. Which RGB value is largest?',
-   route:'Read the front sensor on H and use <code>if</code> and <code>elif</code> to pick a pad. Red goes to A, green to B, blue to C. After landing, print whether the two readings agree.',
-   dispatch:'Use <code>front, back = drone.get_colors()</code>. Front selects load 1, 2 or 3. Back chooses pad A, B or C. Lower the virtual hook with <code>sim_hook()</code>. Check <code>sim_loaded()</code> before flying to the pad. Hover, then call <code>sim_drop()</code>.'
+   match:'Use <code>get_front_color("rgb")</code> to set the LED. Keep the RGB values from H. Which RGB value is largest?',
+   route:'Save <code>color = drone.get_front_color()</code> on H. <b>if red</b> fly to A and land. <b>elif green</b> switch on with <code>drone.set_magnet(boost)</code>, collect the crate, fly to C, release with <code>drone.set_magnet(off)</code> and land. <b>else</b> use <code>pass</code> to stay on H.',
+   dispatch:'Use <code>front, back = drone.get_colors()</code>. Front selects load 1, 2 or 3. Back chooses pad A, B or C. Lower the virtual hook with <code>drone.set_hook(hold)</code>. Check <code>sim_loaded()</code> before flying to the pad. Hover, then call <code>drone.set_hook(drop)</code>.'
  };
- return task[sim.sensorLesson]+'<br><br>Save the reading on the ground. Both downward sensors report <code>Unknown</code> above 4 cm in this simulator. Select <b>New tile</b> to test the same program with different colors.<br><br>Choose <b>Examples → Student challenge</b> to finish the missing code. Choose <b>Level starter</b> for the worked example.'
+ return task[sim.sensorLesson]+'<br><br>Save the reading on the ground. Both downward sensors report <code>Unknown</code> during flight. Select <b>New tile</b> to test the same program with different colors.<br><br>Choose <b>Examples → Student challenge</b> to finish the missing code. Choose <b>Level starter</b> for the worked example.'
 }
 
 // Store one draft per lesson or field. Switching modes resets flight state only.
@@ -4412,6 +4938,7 @@ function toggleConsole(open){
  $("runLog").hidden=!open;editor?.refresh()
 }
 function configureLab(){
+ document.body.classList.toggle("pickLab",!!sim.pick);
  configureSwarm();
  configureTile();
  $("matchTools").hidden=!sim.autonomous;
@@ -4426,7 +4953,7 @@ function configureLab(){
  if(!programMode){
    sim.origin={...sim.p};sim.airtime=0;sim.launches=0;sim.landings=0;return
  }
- const key="owlflight.py.v1."+(sim.guide?"lesson."+sim.lesson:sim.index+"."+(sim.from||1));
+ const key="owlflight.py.v1."+(sim.pick?"pick."+sim.module+"."+sim.side:sim.sensorLesson?"grounded."+sim.sensorLesson:sim.guide?"lesson."+sim.lesson:sim.index+"."+(sim.from||1));
  if(key!==draftKey){
    storeDraft();draftKey=key;
    let code=localDrafts.get(key);
@@ -4447,6 +4974,7 @@ function configureLab(){
  statusLab("Ready");renderGuide();updateSensors();dirty=true
 }
 function setProgramMode(on,f=sim.index,m=sim.mode,l=sim.lesson,phase=1){
+ if(f===6&&on)m="pickSkills";
  const same=f===sim.index&&l===sim.lesson,cam=view;
  storeDraft();stopRun();programMode=on;
  document.body.classList.toggle("program",on);
@@ -4563,12 +5091,12 @@ function playNote(channel,hz){
 }
 function muteNotes(){voices.forEach((v,k)=>{if(v)playNote(k,0)})}
 function flightOptions(){
- return {pads:sim.pads,field:sim.index,mode:sim.mode,spot:sim.autonomous?{x:sim.home.x,y:sim.home.y}:null,lesson:sim.lesson,module:sim.module,phase:sim.from||1,slot:sim.slot,startDegrees:sim.startDegrees,headless:sim.headless,
+ return {pads:sim.pads,side:sim.side,system:sim.system,field:sim.index,mode:sim.mode,spot:sim.autonomous?{x:sim.home.x,y:sim.home.y}:null,lesson:sim.lesson,module:sim.module,phase:sim.from||1,slot:sim.slot,startDegrees:sim.startDegrees,headless:sim.headless,
    slow:sim.slow,fast:sim.fast,station:sim.stationMode,card:sim.sensorLesson?sim.card:$("colorTile").value,backCard:sim.sensorLesson?sim.backCard:$("backTile").value,view,
    sticks:axes(),buttons:buttonBits()}
 }
 function stopRun(){
- if(sim.autonomous&&skillStart)clearCount();
+ if((sim.autonomous||sim.pick)&&skillStart)clearCount();
  if(programWorker)programWorker.terminate();
  programWorker=null;runSession=null;muteNotes();
  const btn=$("runCode");btn.innerHTML="<span>▶</span> Run";btn.classList.remove("running");
@@ -4595,6 +5123,7 @@ function endRun(err,line){
    if(sim.done)return completeAuto(!!sim.success);
    if(needsPlacement)logText("Reset drone to reposition. Run again from the same spot for a quick reset.");
  }else if(sim.done)remember();
+ if(sim.pick&&!err)logText("System A · "+sim.score+" pts · "+sim.count+" goals · "+sim.passes+" passes. Open the mission panel for the breakdown.");
  refresh();updateSensors()
 }
 function runOrStop(){
@@ -4621,7 +5150,7 @@ function runOrStop(){
  $("samples").disabled=$("programFiles").disabled=$("colorTile").disabled=$("backTile").disabled=true;
  if(editor)editor.setOption("readOnly",true);else $("pythonSource").readOnly=true;
  try{
-   const w=programWorker=new Worker("lab-worker.js?v=color-lab1");
+   const w=programWorker=new Worker("lab-worker.js?v=pick1");
    const run=runSession={t:0,lightStart:performance.now(),acked:-1,queue:[],tones:[0,0],workerView:view,loading:true,idle:0};
    w.onerror=e=>{if(programWorker===w)endRun(e.message||"Python failed to start. Reload the site and try Run again.")};
    w.onmessage=({data})=>{
@@ -4640,7 +5169,7 @@ function runOrStop(){
          }
          run.loading=false;run.idle=0;w.postMessage(opts);statusLab("Running")
        };
-       if(sim.autonomous&&!sim.started)beginCount(launch);
+       if((sim.autonomous||sim.pick)&&!sim.started)beginCount(launch);
        else launch();
        return
      }
@@ -5459,7 +5988,7 @@ function runCount(elapsed){
      clearCount();dirty=true;refresh();return
    }
    countDigit(0);goUntil=last+680;
-   soloTape=new SkillsTape(sim);c.start();
+   if(!sim.pick)soloTape=new SkillsTape(sim);c.start();
    dirty=true;refresh()
  }else countDigit(n)
 }
@@ -5485,7 +6014,7 @@ function skillsAction(a){
  return false
 }
 function skillCues(){
- if(!sim.skills)return;
+ if(!sim.skills&&!sim.pick)return;
  if(goUntil&&performance.now()>=goUntil)clearCount();
  const remaining=sim.limit&&sim.started?Math.ceil(sim.limit-sim.time-1e-8):Infinity;
  $("timer").classList.toggle("lastTen",remaining<=10&&!sim.done);
@@ -5787,13 +6316,413 @@ function skillsPath(c,X,Y,r,large){
  c.restore()
 }
 
+// Project the measured field in the same camera as Flight Lab's other levels.
+// All paint is procedural so student devices do not need the STEP assembly or WebGL.
+const pickInk={red:"#fa475c",blue:"#3895ff",white:"#e2eaf5"};
+function paintPick(v,s,view,reticle){
+ const p=s.p,c=v.ctx,W=v.w,H=v.h,a=s.target;
+ v.sim=s;v.view=view;v.isDusk=false;v.bay=true;
+ let angle=p.yaw,tilt=.48,back=.91,up=.62;
+ v.lens=Math.min(W*.87,H*.95);
+ if(view===1){up=.015;back=-.074;tilt=.14;v.lens*=.83}
+ if(view===2){up=Math.max(.05,.55-p.z);back=0;tilt=PI/2;v.lens*=.78}
+ v.ex=p.x-back*sin(angle);v.ey=p.y-back*cos(angle);v.ez=p.z+up;
+ if(view===3){
+   angle=0;v.ex=0;v.ey=-1.64;v.ez=4.1;
+   tilt=.89;v.lens=Math.min(W*.845,H*1.25)
+ }
+ if(view===4){
+   v.ex=v.pilotSpot===1?-1.65:v.pilotSpot===2?1.65:(s.side?1.1:-1.1);v.ey=-.92;v.ez=1.52;
+   const x=p.x-v.ex,y=p.y-v.ey;
+   angle=heading(x,y)*.88;tilt=Math.atan2(v.ez-p.z,hypot(x,y))*.86;v.lens*=1.12
+ }
+ v.cx=W*.5;v.cy=H*(view===3?.45:view===0?.45:.49);
+ v.st=sin(tilt);v.ct=cos(tilt);v.cs=cos(angle);v.sn=sin(angle);
+ c.save();c.fillStyle=v.grad(0,H,"#0a192a","#263e53","#112535");c.fillRect(0,0,W,H);
+ const line=(u,b,col,w=1)=>v.line(u,b,col,w),rect=(...u)=>v.rect(...u);
+ const w=84*inch,d=2*w,edge="#9aaec2",steel="#455566";
+ const diamond=(x,y,r,z,col,stroke=null,lw=1)=>v.poly([[x+r,y,z],[x,y+r,z],[x-r,y,z],[x,y-r,z]],col,stroke,lw);
+ // Walls of a small indoor gym, with high windows and a safety strip.
+ rect(0,w,8,8,-.025,"#20364b");
+ for(let i=0;i<4;i++){
+   const A=i*PI/2,T=(u,z)=>[cos(A)*u+sin(A)*4.5,w-sin(A)*u+cos(A)*4.5,z];
+   if(v.ex*sin(A)+(v.ey-w)*cos(A)>=4.5)continue;
+   for(let j=-4;j<4;j++){
+     const x=j*1.125,b=x+1.125;
+     v.poly([T(x,0),T(b,0),T(b,4.7),T(x,4.7)],j%2?"#2c4054":"#30455a","#203044");
+     v.poly([T(x+.05,2.5),T(b-.05,2.5),T(b-.05,3.32),T(x+.05,3.32)],"#a6c9d7","#132839",3);
+     line(T(x+.56,2.5),T(x+.56,3.32),steel,2);line(T(x,2.89),T(b,2.89),steel,2);
+     line(T(x,.36),T(b,.36),i%2?"#52e9d5":"#ffb253",4);
+   }
+ }
+ for(let i=-5;i<=5;i++){
+   line([i*.61,-1,0],[i*.61,d+1,0],"#294459");
+   line([-3.1,w+i*.61,0],[3.1,w+i*.61,0],"#294459")
+ }
+ rect(0,w,w+.91,w+.91,-.002,"#142b4233","#5a788c",1.4);
+ rect(0,w,w,w,0,"#8398aa","#dfecf8",2);
+ for(let i=0;i<6;i++)for(let j=0;j<6;j++){
+   let x=(i-2.5)*.6096,y=w+(j-2.5)*.6096;
+   rect(x,y,.3048,.3048,.001,(i+j)%2?"#132536":"#162b3c","#3e5366",1);
+   for(let k=-1;k<2;k++){
+     line([x-.012,y+k*.152,.003],[x+.012,y+k*.152,.003],"#466175");
+     line([x,y+k*.152-.012,.003],[x,y+k*.152+.012,.003],"#466175")
+   }
+ }
+ for(const k of [-1,1]){
+   const col=k<0?pickInk.red:pickInk.blue;
+   rect(k*w/2,.151,w/2-.009,.136,.004,k<0?"#99293e":"#1b61ab");
+   rect(k*w/2,.276,w/2-.009,.012,.005,col);
+   rect(k*1.99,w,.128,w-.33,.004,"#39546a");
+   for(let i=0;i<12;i++)rect(k*1.99,.53+i*.29,.033,.034,.006,col);
+   v.label(k<0?"01    /    RED":"02    /    BLUE",k*.92,.135,.01,.068,"#f5fbff")
+ }
+ for(let i=0;i<28;i++)rect((i-13.5)*.1524,d-.155,.076,.135,.004,i%2?"#eff6ff":"#36495b");
+ const jobs=[],depth=q=>v.tr([q.x,q.y,q.z])[2],queue=(q,draw,bias=0)=>jobs.push([depth(q)+bias,draw]);
+ // The open metal rack rails stay below the loads.
+ for(const [lo,hi,sign,h] of [[-.49,.49,1,.1],[-.89,-.49,-1,.05],[.49,.89,-1,.05]]){
+   const P=(x,b,z)=>[x+b, w+sign*(x-b),z];
+   for(const b of [-.033,.033]){
+     line(P(lo,b,h),P(hi,b,h),"#091422",6);line(P(lo,b,h),P(hi,b,h),"#a6b9cb",2.2);
+     for(const x of [lo,hi])line(P(x,b,.01),P(x,b,h),edge,3)
+   }
+   for(let j=0;j<=4;j++)line(P(lerp(lo,hi,j/4),.033,h),P(lerp(lo,hi,j/4),-.033,h),edge,2)
+ }
+ for(const g of [...pickPads,...pickGoals]){
+   const {x,y,z,r,kind,color}=g,col=pickInk[color];
+   v.disc(x+.03,y,.007,r+.044,r+.043,"#020c1777");
+   queue(g,()=>{
+     if(!kind||kind==="platform"){
+       diamond(x,y,r,.01,"#0f1b2e",col,2);
+       for(const k of [-1,1])for(const b of [-1,1]){
+         let X=x+k*r*.41,Y=y+b*r*.41;
+         v.box(X,Y,0,.013,.013,z,"#728398");
+         line([X,Y,.034],[X,Y,.12],col,3)
+       }
+       diamond(x,y,r,z-.019,"#152232",steel,2);
+       diamond(x,y,r,z,col,"#f8fcff",1.4);
+       diamond(x,y,r*.83,z+.001,"#13243946","#ffffffa0",1);
+       if(kind)v.box(x,y,z,.06,.06,.003,"#354868");
+       else{
+         v.ring(x,y,z+.002,.123,.006,"#ffffff");
+         for(const k of [-.041,.041])rect(x+k,y,.01,.053,z+.003,ice);
+         rect(x,y,.041,.009,z+.003,ice)
+       }
+     }else if(kind==="pole"){
+       v.disc(x,y,.012,.117,.117,col);
+       for(let i=0;i<12;i++){
+         const cone=(j,r,h)=>[x+r*cos(j*PI/6),y+r*sin(j*PI/6),h];
+         v.poly([cone(i,.108,.016),cone(i+1,.108,.016),cone(i+1,.025,.093),cone(i,.025,.093)],mixColor(col,.62+.33*Math.abs(cos(i*PI/9))))
+       }
+       v.box(x,y,.08,.0107,.0107,z-.08,col,ice);
+       v.disc(x,y,z,.014,.014,"white",col,1)
+     }else if(kind==="zone"){
+       rect(x,y,r,.191,.014,"#061324",edge,2);
+       for(let b of [-1,1]){
+         v.box(x+b*r,y,0,.01,.192,z,"#c0d1db");v.box(x,y+.191*b,z-.021,r,.008,.021,ice)
+       }
+       v.poly([[x-r,y-.19,.01],[x+r,y-.19,.01],[x+r,y-.19,z],[x-r,y-.19,z]],"#dbefff3c",ice);
+       v.label("DROP",x,y-.199,.105,.052,ice)
+     }else{
+       v.disc(x,y,.009,r,r,"#061425",col,2);
+       for(let i=0;i<8;i++){
+         const wall=(j,R,h)=>[x+R*cos(j*PI/4),y+R*sin(j*PI/4),h];
+         line(wall(i,.099,0),wall(i,.099,z-.08),col,2);
+         v.poly([wall(i,.099,z-.08),wall(i+1,.099,z-.08),wall(i+1,r,z),wall(i,r,z)],col+"90",col,1)
+       }
+       v.ring(x,y,z,r+.006,.018,col);v.ring(x,y,z,r,.004,ice)
+     }
+   },.023)
+ }
+ for(const r of pickRings){
+   queue(r,()=>{
+     const {x,y,z}=r;
+     const loop=R=>Array.from({length:7},(_,i)=>[x,y+R*1.15*cos(i*PI/3),z+R*sin(i*PI/3)]);
+     const col=x<0?pickInk.red:pickInk.blue;
+     const left=loop(.195).map(([X,Y,Z])=>[X-.01,Y,Z]),right=left.map(([X,Y,Z])=>[X+.02,Y,Z]);
+     for(let i=0;i<6;i++)v.poly([left[i],left[i+1],right[i+1],right[i]],mixColor(col,i%3===1?1:.7));
+     v.poly(loop(.195).concat(loop(.174).reverse()),col,"#f9feff88",.9);
+     for(const b of [-1,1])v.box(x,y+b*.09,.005,.028,.02,.018,col)
+   })
+ }
+ for(const o of s.cargo){
+   if(o.state==="removed"||view===2&&o===s.load)continue;
+   const {x,y,z,r}=o,col=pickInk[o.color];
+   if(o.state==="waiting")v.disc(x+.006,y,.009,r*1.18,r,"#04091199",null,1,10);
+   queue(o,()=>{
+     if(!o.ball){
+       const h=o.state==="waiting"?.008:.058,Z=o.state==="waiting"?o.base+.005:z-r;
+       v.box(x,y,Z,r,r,h,col);
+       rect(x,y,r*.62,r*.62,Z+h+.001,"#d7e5eb",col,.8);rect(x,y,r*.23,r*.23,Z+h+.002,col)
+     }else{
+       for(let j=0;j<3;j++){
+         const arc=R=>Array.from({length:17},(_,i)=>{
+           const m=cos(i*PI/8)*R,n=sin(i*PI/8)*R;
+           return [x+(j===1?0:m),y+(j===1?m:j===0?n:0),z+(j===0?0:n)]
+         });
+         v.poly(arc(r).concat(arc(.696*r).reverse()),col,mixColor(col,.79),.6)
+       }
+     }
+   },-.065)
+ }
+ if(a&&!s.done){
+   const z=a.base??a.z;
+   const radius=a.r===undefined?.1:a.kind==="pole"?.097:a.r+.032;
+   v.ring(a.x,a.y,z+.005,Math.max(.084,radius),.008,gold);
+   if(view!==2&&s.active){
+     const q=v.point(a.x,a.y,z+.125);
+     if(q){c.fillStyle=gold;c.beginPath();c.moveTo(q[0],q[1]+4);c.lineTo(q[0]-6,q[1]-5);c.lineTo(q[0]+6,q[1]-5);c.fill()}
+   }
+ }
+ for(const d of [s,s.buddy]){
+   if(!d)continue;
+   const t=d.p;
+   const q=pickSurface(t)+.009;
+   v.disc(t.x,t.y,q,.109,.092,"#01081284");
+   if(d===s&&s.active&&view!==1){
+     queue({x:t.x,y:t.y,z:q},()=>{
+       if(view===3||view===4){c.save();c.setLineDash([4,5]);line([t.x,t.y,t.z],[t.x,t.y,q+.004],"#8dfff1aa",1.4);c.restore()}
+       v.ring(t.x,t.y,q+.001,.089,.008,cyan)
+     },-.12)
+   }
+   if(d===s&&(view===1||view===2))continue;
+   queue(t,()=>{
+     v.sim=d;v.drone();v.sim=s;
+     if(d!==s)v.label("P2",t.x,t.y,t.z+.115,.056,ice)
+   },-.1)
+ }
+ jobs.sort((a,b)=>b[0]-a[0]).forEach(j=>j[1]());
+ const q=v.point(p.x,p.y,p.z);
+ if(view===2||view===1&&reticle){
+   const x=v.cx,y=v.cy;
+   c.strokeStyle=cyan;c.lineWidth=2;c.beginPath();c.arc(x,y,15,0,TAU);
+   for(let i of [-1,1]){c.moveTo(x+7*i,y);c.lineTo(x+25*i,y);c.moveTo(x,y+7*i);c.lineTo(x,y+25*i)}c.stroke()
+ }else if(q&&(view===4||view===3)){
+   const size=Math.max(16,.146*v.lens/depth(p));c.strokeStyle=cyan;c.lineWidth=2;
+   for(let i of [-1,1])for(let j of [-1,1]){
+     const x=q[0]+i*size,y=q[1]+j*size*.78;
+     c.beginPath();c.moveTo(x-i*7,y);c.lineTo(x,y);c.lineTo(x,y-j*7);c.stroke()
+   }
+ }
+ c.restore()
+}
+function pickMap(canvas,s,large){
+ const c=canvas.getContext("2d"),w=canvas.width,h=canvas.height,b=Math.min(w,h),k=.91*b/s.field.d;
+ c.fillStyle="#0c1a2b";c.fillRect(0,0,w,h);
+ c.save();c.translate(w/2,h/2+b*.455);c.scale(k,-k);
+ const box=(x,y,u,r,col)=>{c.fillStyle=col;c.fillRect(x-u,y-r,2*u,2*r)};
+ const dot=(o,r,col)=>{c.fillStyle=col;c.beginPath();c.arc(o.x,o.y,r,0,TAU);c.fill()};
+ const W=s.field.w;
+ box(0,W,W,W,"#1c3349");
+ for(let i=0;i<7;i++){box((i-3)*.6096,W,.006,1.83,"#375069");box(0,W+(i-3)*.6096,1.83,.006,"#375069")}
+ for(const g of [...pickPads,...pickGoals]){
+   const col=pickInk[g.color],r=Math.max(.11,g.r);
+   if(g.kind==="tower"||g.kind==="pole"){dot(g,r,col);dot(g,.055,"#14293b")}
+   else box(g.x,g.y,r,g.d||r,col);
+   if(large){c.save();c.translate(g.x,g.y+.3);c.scale(1/k,-1/k);c.textAlign="center";c.fillStyle=ice;c.font="bold "+b*.032+"px Arial";c.fillText(g.kind||"Launch",0,0);c.restore()}
+ }
+ for(const r of pickRings)box(r.x,r.y,.035,.165,gold);
+ for(const o of s.cargo)if(o.state==="waiting")dot(o,.05,pickInk[o.color]);
+ for(const d of [s,s.buddy])if(d){
+   const p=d.p;c.save();c.translate(p.x,p.y);c.rotate(-p.yaw);
+   c.beginPath();c.moveTo(0,.22);c.lineTo(.124,-.13);c.lineTo(0,-.08);c.lineTo(-.124,-.13);c.closePath();c.fillStyle=d===s?cyan:gold;c.fill();c.strokeStyle="#051426";c.lineWidth=.027;c.stroke();c.restore()
+ }
+ c.restore()
+}
+
+// Field launcher and competition preflight.
+let pickConfig={module:0,side:0,system:"?"};
+function cardArt(key){
+ const unit=(x,y,r,color)=>'<g transform="translate('+x+' '+y+') scale('+r+')"><path stroke="#9ab7cb" stroke-width="6" d="M-17 -13L17 13M-17 13L17 -13"/>'+[-17,17].flatMap(u=>[-13,13].map(v=>'<circle cx="'+u+'" cy="'+v+'" r="10" fill="#0c1c32" stroke="'+color+'" stroke-width="2.5"/><circle cx="'+u+'" cy="'+v+'" r="4" fill="'+color+'"/>')).join("")+'<path fill="#f6fbff" d="M0 -22L9 -10V13L0 18L-9 13V-10Z"/><path fill="'+color+'" d="M0 -15L6 -6H-6Z"/></g>';
+ const cool="#59f5d8",blue="#58aaff",red="#ff6270",amber="#ffc161";
+ const hoop=(x,y,r,col)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="none" stroke="'+col+'" stroke-width="5"/>';
+ let art="";
+ if(key==="swarm")art=[[34,54],[64,35],[95,16],[126,35],[156,54]].map(([x,y],i)=>unit(x,y,.49,[cool,blue,"#b49dff",blue,cool][i])).join("");
+ if(key==="skills")art=hoop(58,40,27,red)+hoop(118,39,17,amber)+hoop(151,39,11,cool)+unit(72,43,.77,cool);
+ if(key==="teamwork")art=unit(48,24,.73,red)+unit(142,24,.73,blue)+'<path d="M22 57H168" stroke="#648298" stroke-width="3"/>'+[57,82,108,133].map((x,i)=>'<circle cx="'+x+'" cy="53" r="8" fill="'+(i<2?red:blue)+'"/>').join("");
+ if(key==="pick-teamwork")art=unit(48,24,.76,red)+unit(142,24,.76,blue)+'<path d="M48 41V50M142 41V51" stroke="#ebf5f9" stroke-width="2"/><rect x="38" y="49" width="20" height="16" rx="3" fill="'+red+'"/>'+hoop(142,57,8,blue);
+ if(key==="pick-skills")art='<path d="M56 66V13M36 66H76" stroke="#6799ce" stroke-width="5"/>'+hoop(55,43,15,blue)+unit(117,21,.72,cool)+'<path d="M117 37V53q0 6 7 1" stroke="#ffffff" stroke-width="2" fill="none"/>'+hoop(115,56,11,red);
+ if(key==="pick-color")art=[red,cool,blue].map((color,i)=>'<path fill="'+color+'" d="M'+(19+i*53)+' 49l24 -12 24 12-24 12Z"/>').join("")+unit(96,20,.66,cool);
+ return '<svg viewBox="0 0 190 76" aria-hidden="true">'+art+'</svg>'
+}
+function pickCards(){
+ const items=[
+   ["teamwork","Fast Track","Teamwork","Two pilots · 1:30"],["skills","Fast Track","Skills","Pilot or Python"],["swarm","Python","Swarm Lab","2 to 10 drones"],
+   ["pick-teamwork","Pick & Drop","Teamwork","AI partner · 3:00"],["pick-skills","Pick & Drop","Skills","Pilot or Python · 1:30"],["pick-color","Color sensors","Color routes","If / elif / else"]
+ ];
+ return '<div class="fieldTiles">'+items.map(([key,series,name,detail])=>button(key,cardArt(key)+'<span>'+series+'</span><b>'+name+'</b><small>'+detail+'</small>',"activityTile")).join("")+'</div>'
+}
+function openPick(key){
+ const team=key==="teamwork";
+ pickConfig={module:0,side:0,system:team?"?":"A"};
+ setProgramMode(key==="auto",6,team?"pickTeam":"pickSkills",-1);
+ menu("pickSetup")
+}
+function pickGuide(){
+ return 'Start on '+sim.home.label+'. Choose the module in the mission panel before pressing Run. '+(sim.module?'Lower with <code>drone.set_hook(hold)</code> and release with <code>drone.set_hook(drop)</code>.':'Use <code>drone.set_magnet(boost)</code> and <code>drone.set_magnet(off)</code>.')+' Use <code>drone.sim_loaded()</code> to check the load. The match lasts 90 seconds. Land and let the program finish for an early stop. X and Y are from launch. For a launch-relative waypoint, subtract 84.2 cm from the listed Z, then divide all coordinates by 100.'
+}
+function pickRules(s){
+ const column=pickSystems.indexOf(s.system)+1;
+ const row=(u,j)=>'<tr>'+u.map((k,i)=>'<td class="'+(i===column?"selectedRate":"")+'">'+k+'</td>').join("")+'</tr>';
+ return '<details class="pickBook"><summary>Scoring table and rules · v1.2</summary>'+
+ '<table><thead>'+row(["Action",...pickSystems])+'</thead><tbody>'+pickPoints.map(row).join("")+'</tbody></table>'+
+ '<p><b>Teamwork</b> · Two drones share a score for 3 minutes. Random draws a system before launch. Choose a letter to practice a specific system. <b>Skills</b> · One pilot or a Python program, 90 seconds, System A.</p>'+
+ '<p><b>Delivery</b> · White matches both colors. Thread a ball over the pole or drop it partly below a funnel rim. Rest cargo on a cargo platform or scored cargo. At the buzzer, loose objects settle before scoring. Each occupied goal earns one bonus. There are seven goals.</p>'+
+ '<p><b>Flight</b> · Pass through all four rings in order, either direction, without touching the floor. Two passes count per match. Land with four feet on a clear launch platform and no load. Start landing before time runs out. Each landing paired with a tunnel pass earns an obstacle bonus.</p>'+
+ '<p><b>Recovery</b> · Land and lock before handling. Reposition on a launch platform. A carried object leaves play on recovery. The first joint lock pauses Teamwork for up to 60 seconds. Skills has no timeout. The Finish button serves as your declared stop signal after locking on a platform. Remaining whole seconds break ties only.</p>'+
+ '<p>Classroom simulation · Manual v1.2, SC1–13, GG11–12 and DSC5–8. One load at a time. Pickups, stacking, contact and the partner route are approximations.</p></details>'
+}
+function pickSetup(){
+ const s=sim;
+ const title=s.pickTeam?"Teamwork":"Skills",team=s.pickTeam;
+ const side=pickConfig.side,mod=pickConfig.module;
+ const desc=team?"Your AI partner launches from the opposite platform with the other module. You share one score.":"Fly one drone. Choose Pilot for controls or Python to run your code. Both use System A.";
+ frame("Pick & Drop · "+title,
+   '<div class="pickIntro"><div><canvas id="pickPlan" width="560" height="560" aria-label="Pick and Drop field plan"></canvas></div><div>'+
+   '<div class="eyebrow">'+(team?"2 DRONES · 3:00":"1 DRONE · 1:30")+'</div><p>'+desc+'</p>'+
+   (team?"":options([["pdPilot","Pilot",!programMode],["pdAuto","Python",programMode]]))+
+   box("Start platform")+options([["pdRed","Red · left",!side],["pdBlue","Blue · right",side]])+
+   box("Payload module")+options([["pdMagnet",I("magnet")+" Magnet",!mod],["pdHook",I("motor")+" Hook",mod]])+
+   '<p class="pdBrief">'+(mod?"Lower the hook over an orbit ball. Deliver to a pole, tower or the shared drop zone.":"Activate the magnet above a flat plate. Deliver cargo to a platform on the middle row.")+'</p></div></div>'+
+   (team?box("Scoring system · "+s.system)+options(["?",...pickSystems].map(k=>["pdRate"+k,k==="?"?"Random":k,pickConfig.system===k])):"")+
+   actions(button("pdReady",programMode?"Open Python":"Enter field","primary"),button("fields","All fields"))+
+   '<p class="soft">'+(programMode?"Run starts the countdown. Choose Examples → Level starter to reload the route.":"Power on, then Take off starts the countdown. G toggles your module. F releases. Use C for Down view.")+'</p>'+pickRules(s));
+ pickMap($("pickPlan"),s,true)
+}
+function savePickScore(){
+ const key=(programMode?"py.":"")+sim.mode+"."+sim.system;
+ saved[key]=Math.max(saved[key]||0,sim.score);
+ try{localStorage.setItem("owlflight.scores.v1",JSON.stringify(saved))}catch{}
+}
+function pickBreakdown(s){
+ const r=pickTally(s);
+ return '<div class="result"><div>System '+s.system+'<strong>'+r.total+' pts</strong></div><div>Goals<strong>'+r.n[7]+' / 7</strong></div><div>Passes<strong>'+r.n[8]+' / 2</strong></div><div>Landed<strong>'+r.n[9]+'</strong></div></div>'+
+ '<table class="pdCounts">'+r.n.map((n,i)=>n?'<tr><td>'+pickPoints[i][0]+'</td><td>× '+n+'</td><td>'+r.pts[i]+' pts</td></tr>':"").join("")+'</table>'+
+ (s.done&&!s.pickTeam?'<p>Skills stop time · '+s.stopTime+' s</p>':"")
+}
+let panelSignature="";
+function updatePickPanel(){
+ const s=sim;
+ const sig=[s.score,s.count,s.passes,s.stage,s.done,s.buddy?.active,Math.ceil(s.timeout||s.limit-s.time)].join();
+ if(sig===panelSignature)return;
+ panelSignature=sig;
+ const el=$("pdLive");
+ if(!el)return;
+ if(el.dataset.state!==s.stage+!!s.buddy?.active+s.done){
+   const wasOpen=content.querySelector(".pickBook")?.open;
+   pickMenu(s.done&&!programMode?"result":"pickScore");
+   if(wasOpen)content.querySelector(".pickBook").open=true
+ }else el.innerHTML=livePickScore(s)
+}
+function livePickScore(s){
+ return (!s.done?'<div class="eyebrow">'+(s.timeout?"Team timeout · ":"Time left · ")+formatTime(s.timeout||s.limit-s.time)+'</div>':"")+pickBreakdown(s)
+}
+function pickMenu(name){
+ const s=sim;
+ if(name==="pickSetup"){pickSetup();return true}
+ if(name==="map"){
+   frame("Field plan",'<canvas id="bigMap" width="600" height="600"></canvas><p>You are teal. The gold arrow marks your teammate. The four gold bars form the ring tunnel.</p>'+actions(button("close","Return to field","primary")),true);
+   pickMap($("bigMap"),s,true);return true
+ }
+ if(name==="result"||name==="pickScore"){
+   const locked=s.stage==="locked"&&!s.buddy?.active,canFinish=!s.active&&locked&&s.started&&(s.pickTeam||pickLanded(s));
+   const mode=s.pickTeam?"Teamwork":programMode?"Autonomous Skills":"Piloting Skills";
+   frame(mode+(s.done?" · Final":" · Live"),
+     '<div id="pdLive" data-state="'+s.stage+!!s.buddy?.active+s.done+'">'+livePickScore(s)+'</div>'+
+     (s.done?actions(button("pdReplay","Fly again","primary"),button("fields","All fields")):
+     actions(button("close","Return to field","primary"),button("map","Field plan")))+
+     (!s.done&&!programMode&&s.started?(
+       s.active?"<p>Land, then lock to recover or finish.</p>":
+       s.stage!=="locked"?actions(button("lock","Lock propellers")):
+       !locked?"<p>Waiting for your partner to return and lock.</p>":
+       (canFinish?actions(button("pdFinish","Finish now","primary")):"")+
+       actions(button("pdRecover","Recover on "+s.home.color),...(!s.pickTeam?[button("pdOther","Other platform")]:[]),button("pdSwap","Recover with "+(s.module?"magnet":"hook")))):"")+
+     (s.pickTeam?'<p class="soft">Partner · '+s.buddy.deliveries+' drops · '+(s.buddy.active?"flying":s.buddy.stage)+'</p>':"")+
+     pickRules(s));
+   return true
+ }
+ if(name==="gear"){
+   const m=s.module,edit=!s.started&&!programWorker;
+   frame("Flight settings",box("Payload module")+(edit?options([["pdMagnet","Magnet",!m],["pdHook","Hook",m]]):'<p>'+(m?"Hook":"Magnet")+' fitted. Recover under propeller lock to change.</p>')+
+   box("Flight speed")+options([["precise","S1 Precision",s.slow],["normal","S2 Normal",!s.slow&&!s.fast],["sport","S3 Sport",s.fast]])+
+   box("Steering")+options([["relative","Nose relative",!s.headless],["headless","Headless",s.headless]])+
+   actions(button("close","Return","primary"),button("pdScore","Score & rules"))+
+   (edit?actions(button("pickSetupMenu","Match setup")):""),true);
+   return true
+ }
+ if(name==="pause"&&s.started&&!s.done){page="pickScore";return pickMenu("pickScore")}
+ return false
+}
+function refreshPick(){
+ const s=sim,team=s.pickTeam;
+ setText("eventMode",(team?"Teamwork":programMode?"Autonomous":"Skills")+" · "+("System "+s.system));
+ setText("progressText",s.count+"/7");setText("modLabel",s.module?"Hook":"Magnet");
+ $("mission").classList.add("lesson");
+ $("mission").title=s.started?"View score, recovery and rules":"Match setup and rules";
+ $("quickStart").hidden=s.started||s.active||s.stage==="locked"||!!skillStart;
+ $("hook").hidden=!s.active||!!s.load;
+ $("drop").hidden=!s.load||!s.active;
+ html("hook",(s.module?(s.hook?"Raise hook":"Lower hook"):(s.magnetOn?"Magnet off":"Magnet on"))+(device<3?" <kbd>"+["G","LB","↑"][device]+"</kbd>":""));
+ $("finish").hidden=!s.started||s.active||!!skillStart;
+ html("finish",s.stage==="locked"?"Score & reset":"Lock");
+ const t=s.target;
+ const msg=[s.load?(s.load.color+" "+(s.load.ball?"ball":"cargo")+" attached"):s.active?(s.module?"Hook":"Magnet")+(s.engaged?" on":" off"):"",
+  s.active&&t&&t.i!=null?Math.round(distance(s.p,t)*100)+" cm away":"",s.headless?"Headless":"",team&&s.started?"P2 · "+s.buddy.deliveries+" drops":"",s.started?s.passes+"/2 passes":""].filter(Boolean).join(" · ");
+ $("cargoState").hidden=!msg;setText("cargoState",msg);
+ if(programMode){setText("progressText",s.score+" pts");if(!s.started){setText("eventTitle",s.module?"Hook mission":"Magnet mission");setText("detail","Run starts the countdown. Select here for setup.")}}
+ if(s.timeout){setText("timerLabel","TIMEOUT");setText("timer",formatTime(s.timeout))}
+ if(s.stage==="locked"&&s.started&&!pickPads.some(g=>pickInside(s.p,g)&&Math.abs(s.p.z-g.z-s.restHeight)<.01)){
+   $("finish").hidden=true;html("go","Recover drone")
+ }
+ if(s.stage==="ready"&&!s.started&&!skillStart)html("go",I("take")+"Start & lift"+(device===0?" <kbd>T</kbd>":""))
+}
+function pickAction(a){
+ if(a==="pick-teamwork"||a==="pick-skills"){openPick(a.slice(5));return true}
+ if(a==="pick-color"){setProgramMode(true,3,"lesson",24);return true}
+ if(!sim.pick)return false;
+ if(!programMode&&sim.started&&sim.stage==="locked"&&["go","power","powerSlow"].includes(a)&&!pickPads.some(g=>pickInside(sim.p,g)&&Math.abs(sim.p.z-g.z-sim.restHeight)<.01)){menu("pickScore");return true}
+ if(a==="pdReplay"){setProgramMode(programMode,6,sim.mode,-1);menu("pickSetup");return true}
+ if(a==="mission"||a==="pdScore"||a==="pickSetupMenu"){menu(sim.started||programWorker?"pickScore":"pickSetup");return true}
+ if(a==="pdReady"){closeMenu();return true}
+ if(a==="pdAuto"||a==="pdPilot"||a==="pdRed"||a==="pdBlue"||a==="pdMagnet"||a==="pdHook"||a.startsWith("pdRate")){
+   if(programWorker||sim.started)return true;
+   const gear=page==="gear";
+   if(a.startsWith("pdRate"))pickConfig.system=a.at(-1);
+   if(a==="pdRed"||a==="pdBlue")pickConfig.side=Number(a==="pdBlue");
+   if(a==="pdMagnet"||a==="pdHook")pickConfig.module=Number(a==="pdHook");
+   const current=sim.system,shuffle=sim.shuffle;
+   setProgramMode(a==="pdAuto"||a!=="pdPilot"&&programMode,6,sim.mode,-1);
+   if(shuffle&&sim.pickTeam&&!a.startsWith("pdRate"))sim.system=current;
+   menu(gear?"gear":"pickSetup");return true
+ }
+ if(a==="pdFinish"){if(sim.stage==="locked"&&!sim.buddy?.active&&(sim.pickTeam||pickLanded(sim))){sim.end(true);remember();menu("result")}return true}
+ if(["pdRecover","pdOther","pdSwap"].includes(a)){
+   sim.recover(a==="pdOther"?1-sim.side:sim.side,a==="pdSwap"?1-sim.module:sim.module);
+   closeMenu();return true
+ }
+ if(a==="finish"&&!programMode){
+   if(sim.stage==="locked")menu("pickScore");else sim.action("lock");
+   dirty=true;refresh();return true
+ }
+ if(skillStart&&["arm","power","land","go","take","lock"].includes(a))return true;
+ if(!programMode&&!sim.started&&sim.stage==="ready"&&(a==="take"||a==="go")){
+   beginCount(()=>sim.action("take"));return true
+ }
+ if(programMode&&["magnet","motor"].includes(a))return true;
+ if(!programMode&&!sim.started&&["magnet","motor","left","right"].includes(a)){
+   pickConfig.module=Number(a==="motor"||a==="right");
+   sim.selectModule(pickConfig.module);dirty=true;refresh();return true
+ }
+ return false
+}
+
 let last=performance.now(),accumulator=0,lastUI=0,batch=0,frames=0,fps=0;
 const dt=1/100;
 let renderedAt=last;
 // Count stick motion between frames, including short taps on slower computers.
 function advance(){
  if(review)return;
- const t=performance.now(),elapsed=clamp((t-last)/1000,0,1);last=t;
+ const t=performance.now(),elapsed=clamp((t-last)/1000,0,sim.pick&&sim.started?245:1);last=t;
  if(skillStart){
    if(!dialog.open&&!document.hidden)runCount(elapsed);
    return
@@ -5802,11 +6731,12 @@ function advance(){
    if(!syncAutoClock()||document.hidden)return;
    playTimeline(elapsed);if(!sim.done)soloTape?.capture(sim);return
  }
- if(dialog.open||document.hidden)return;
+ const obscured=dialog.open||document.hidden;
+ if(obscured&&!(sim.pick&&sim.started))return;
  if(programMode){playTimeline(elapsed);if(sim.autonomous&&!sim.done)soloTape?.capture(sim);return}
  if(sim.done)return;
- const input=axes();sim.cameraMode=view;accumulator+=elapsed;
- if(sim.skills&&!sim.started&&sim.armed&&input[1]>.12){
+ const input=obscured||elapsed>.65?zeroAxes:axes();sim.cameraMode=view;accumulator+=elapsed;
+ if((sim.skills||sim.pick)&&!sim.started&&sim.armed&&input[1]>.12){
    beginCount(()=>sim.action("quickLift"),true);return
  }
  while(accumulator>=dt&&!sim.done){
@@ -5832,7 +6762,11 @@ function update(now,fallback=false){
  if(device===1||page==="controls")pollGamepad();
  pollShoulder();
  if(dialog.open){
-   if(sim.autonomous&&sim.limit&&sim.started&&!sim.done)advance();
+   if((sim.autonomous||sim.pick)&&sim.limit&&sim.started&&!sim.done){
+     advance();
+     if(sim.pick&&sim.done&&!programMode){remember();menu("result");return}
+     if(sim.pick&&page==="pickScore")updatePickPanel()
+   }
    if(now-lastUI>100){liveInput();if(sim.autonomous)refreshMatchDialog();lastUI=now}
  }else{
    const wasMoving=sim.swarm?!!programWorker:sim.active||sim.armed||sim.stage==="falling"||sim.engine>.002||sim.cargo.some(c=>c.state==="falling");
@@ -5846,7 +6780,7 @@ function update(now,fallback=false){
    }else if(camera.quality<1){
      camera.quality=1;camera.resize();dirty=true;batch=0;frames=0;
    }
-   if(dirty||wasMoving||sim.active||sim.done){camera.paint(sim,view,reticle);dirty=false}
+   if(dirty||wasMoving||sim.active||sim.done||sim.buddy?.active){camera.paint(sim,view,reticle);dirty=false}
    if(now-lastUI>52||(!programMode&&sim.done)){refresh();updateSensors();lastUI=now}
    if(!programMode&&sim.done){saveSkillsReplay();remember();menu("result")}
  }
@@ -5868,6 +6802,8 @@ function fit(){
 window.addEventListener("resize",fit);document.addEventListener("fullscreenchange",()=>{$("fullIcon").innerHTML=icon(document.fullscreenElement?"small":"full");fit()});
 function deepLink(){
  if(review)exitReview();
+ if(location.hash==="#fields")return menu("fields");
+ if(["#pick-teamwork","#pick-skills","#pick-auto"].includes(location.hash))return openPick(location.hash.slice(6));
  if(location.hash==="#teamwork")return location.replace("teamwork/");
  if(location.hash==="#swarm"||location.hash==="#program-6")return beginSwarm();
  if(location.hash==="#skills-auto")return setProgramMode(true,4,"timed",-1);
@@ -5878,7 +6814,7 @@ function deepLink(){
    if(codeLink[1]&&lessons[syllabus[id]-1])return setProgramMode(true,lessons[syllabus[id]-1].field,"lesson",syllabus[id]-1);
    return setProgramMode(true,id>=0&&id<=4?id:0,id===4?"timed":"practice",-1)
  }
- if(programMode&&location.hash)setProgramMode(false,sim.swarm?0:sim.index);
+ if(programMode&&location.hash)setProgramMode(false,sim.swarm||sim.pick?0:sim.index);
  if(location.hash==="#lessons")return menu("lessons");
  if(location.hash==="#skills")return menu("skills");
  if(location.hash==="#skills-practice")return goField(4,"practice");
@@ -5899,6 +6835,9 @@ setInterval(()=>{
  if(sim.autonomous&&sim.started&&sim.limit&&(dialog.open||document.hidden)){
    if(syncAutoClock()&&!document.hidden&&performance.now()-last>25)advance();
    return
+ }
+ if(sim.pick&&sim.started&&!sim.done&&(dialog.open||document.hidden)){
+   if(performance.now()-last>25){advance();if(sim.done&&!programMode){remember();menu("result")}}return
  }
  if(dialog.open||document.hidden||!sim.started)return;
  const now=performance.now();

@@ -33,6 +33,7 @@ function toggleConsole(open){
  $("runLog").hidden=!open;editor?.refresh()
 }
 function configureLab(){
+ document.body.classList.toggle("pickLab",!!sim.pick);
  configureSwarm();
  configureTile();
  $("matchTools").hidden=!sim.autonomous;
@@ -47,7 +48,7 @@ function configureLab(){
  if(!programMode){
    sim.origin={...sim.p};sim.airtime=0;sim.launches=0;sim.landings=0;return
  }
- const key="owlflight.py.v1."+(sim.guide?"lesson."+sim.lesson:sim.index+"."+(sim.from||1));
+ const key="owlflight.py.v1."+(sim.pick?"pick."+sim.module+"."+sim.side:sim.sensorLesson?"grounded."+sim.sensorLesson:sim.guide?"lesson."+sim.lesson:sim.index+"."+(sim.from||1));
  if(key!==draftKey){
    storeDraft();draftKey=key;
    let code=localDrafts.get(key);
@@ -68,6 +69,7 @@ function configureLab(){
  statusLab("Ready");renderGuide();updateSensors();dirty=true
 }
 function setProgramMode(on,f=sim.index,m=sim.mode,l=sim.lesson,phase=1){
+ if(f===6&&on)m="pickSkills";
  const same=f===sim.index&&l===sim.lesson,cam=view;
  storeDraft();stopRun();programMode=on;
  document.body.classList.toggle("program",on);

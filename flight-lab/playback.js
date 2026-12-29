@@ -23,12 +23,12 @@ function playNote(channel,hz){
 }
 function muteNotes(){voices.forEach((v,k)=>{if(v)playNote(k,0)})}
 function flightOptions(){
- return {pads:sim.pads,field:sim.index,mode:sim.mode,spot:sim.autonomous?{x:sim.home.x,y:sim.home.y}:null,lesson:sim.lesson,module:sim.module,phase:sim.from||1,slot:sim.slot,startDegrees:sim.startDegrees,headless:sim.headless,
+ return {pads:sim.pads,side:sim.side,system:sim.system,field:sim.index,mode:sim.mode,spot:sim.autonomous?{x:sim.home.x,y:sim.home.y}:null,lesson:sim.lesson,module:sim.module,phase:sim.from||1,slot:sim.slot,startDegrees:sim.startDegrees,headless:sim.headless,
    slow:sim.slow,fast:sim.fast,station:sim.stationMode,card:sim.sensorLesson?sim.card:$("colorTile").value,backCard:sim.sensorLesson?sim.backCard:$("backTile").value,view,
    sticks:axes(),buttons:buttonBits()}
 }
 function stopRun(){
- if(sim.autonomous&&skillStart)clearCount();
+ if((sim.autonomous||sim.pick)&&skillStart)clearCount();
  if(programWorker)programWorker.terminate();
  programWorker=null;runSession=null;muteNotes();
  const btn=$("runCode");btn.innerHTML="<span>▶</span> Run";btn.classList.remove("running");
@@ -55,6 +55,7 @@ function endRun(err,line){
    if(sim.done)return completeAuto(!!sim.success);
    if(needsPlacement)logText("Reset drone to reposition. Run again from the same spot for a quick reset.");
  }else if(sim.done)remember();
+ if(sim.pick&&!err)logText("System A · "+sim.score+" pts · "+sim.count+" goals · "+sim.passes+" passes. Open the mission panel for the breakdown.");
  refresh();updateSensors()
 }
 function runOrStop(){
@@ -81,7 +82,7 @@ function runOrStop(){
  $("samples").disabled=$("programFiles").disabled=$("colorTile").disabled=$("backTile").disabled=true;
  if(editor)editor.setOption("readOnly",true);else $("pythonSource").readOnly=true;
  try{
-   const w=programWorker=new Worker("lab-worker.js?v=color-lab1");
+   const w=programWorker=new Worker("lab-worker.js?v=pick1");
    const run=runSession={t:0,lightStart:performance.now(),acked:-1,queue:[],tones:[0,0],workerView:view,loading:true,idle:0};
    w.onerror=e=>{if(programWorker===w)endRun(e.message||"Python failed to start. Reload the site and try Run again.")};
    w.onmessage=({data})=>{
@@ -100,7 +101,7 @@ function runOrStop(){
          }
          run.loading=false;run.idle=0;w.postMessage(opts);statusLab("Running")
        };
-       if(sim.autonomous&&!sim.started)beginCount(launch);
+       if((sim.autonomous||sim.pick)&&!sim.started)beginCount(launch);
        else launch();
        return
      }

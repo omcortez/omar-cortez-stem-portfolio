@@ -49,6 +49,8 @@ async function run(opts){
  capture();flush();
  py.globals.set("_student_code",opts.code);
  const result=JSON.parse(await py.runPythonAsync("_run_flight(_student_code)"));
+ if(radio.s?.pick&&radio.s.done){result.error=null;output("Time up. Scoring the field at 90 seconds.")}
+ if(!result.error&&radio.s?.objective==="stay")radio.s.stayPut();
  if(!self.swarmMode&&radio.s.autonomous){
    // Keep rendering a hard landing if the student's last command struck a gate.
    while(radio.s.stage==="falling"&&!radio.s.done&&radio.step<radio.max)radio.tick();
@@ -59,6 +61,11 @@ async function run(opts){
  }else if(radio.s.active&&!radio.s.done&&radio.step<29980){
    output("Simulator landing. Add drone.land() before closing.");
    try{radio.land()}catch(e){if(!result.error)result.error=e.message}
+ }
+ if(radio.s?.pick&&!radio.s.done&&!result.error){
+   // Program completion serves as the declared stop signal after a valid landing.
+   if(!radio.s.active)radio.s.action("lock");
+   radio.s.end(true);
  }
  // Ending one Python file leaves the skills match open for further resets.
  radio.tones=[0,0];capture();flush();

@@ -14,6 +14,7 @@ function ledAt(light,t){
 }
 const unitsOf=s=>s.skills?.3048:1,rad2deg=180/PI;
 function groundColor(s,x,y,z){
+ if(s.pick)return pickPads.find(g=>pickInside({x,y},g))?.color||"black";
  if(s.card&&distance(s.startPad||s.home,{x,y})<(s.skills?.49:.55)){
    const o=s.startPad||s.home,forward=(x-o.x)*sin(o.yaw||0)+(y-o.y)*cos(o.yaw||0);
    return forward<0&&s.backCard?s.backCard:s.card
@@ -34,6 +35,7 @@ function groundColor(s,x,y,z){
 }
 // Intersect a ToF beam with the actual frame, not a filled bounding box across the opening.
 function beamHit(s,x,y,z){
+ if(s.pick)return pickBeam(x,y,z);
  const f=s.field;
  if(Math.abs(x)>=f.w||y<=0||y>=f.d||z<0)return true;
  if(!s.skills){
@@ -67,7 +69,7 @@ function ranges(s){
  const p=s.p,m=unitsOf(s),dx=sin(p.yaw)/m,dy=cos(p.yaw)/m;
  let front=999,bottom=(p.z-s.restHeight)*m,step=s.skills?.008:.015;
  // The range finder sits at the nose. Distance to the floor comes from the underside.
- const offset=s.skills||s.member!=null?.069:.34;
+ const offset=s.pick?.092:s.skills||s.member!=null?.069:.34;
  for(let a=0;a<=1.500001;a+=step){
    if(beamHit(s,p.x+dx*(offset+a),p.y+dy*(offset+a),p.z)){front=Math.round(a*1000)/10;break}
  }
@@ -90,7 +92,7 @@ function readInstruments(s){
  const round=(v,n=2)=>Number(v.toFixed(n)),cs=[];
  for(const k of [1,-1]){
    const u=k*.032/m;
-   cs.push(height<=4?groundColor(s,p.x+u*sin(p.yaw),p.y+u*cos(p.yaw),p.z):"Unknown")
+   cs.push(!s.active&&height<=4?groundColor(s,p.x+u*sin(p.yaw),p.y+u*cos(p.yaw),p.z):"Unknown")
  }
  // Track barometric elevation separately from optical height over an object.
  const alt=z+.005*sin(.54*s.clock),press=101325-100*alt/9.34;

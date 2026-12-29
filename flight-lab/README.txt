@@ -96,8 +96,8 @@ Select a row to fly or the PDF beside it to open a fillable worksheet. The combi
 Under Lessons, use Motorized hook for lesson 21 (#lesson-8) or Triple hook run (#lesson-22). G extends the hook. Hover within 2 ft at 2.5 to 4.5 ft high. F drops the load and retracts the hook.
 
 Color sensors
-24 Color match. Read the front sensor on the launch tile and set the drone LED. Compare RGB on the mat with Unknown in flight. Land in the center of H.
-25 Color routes. Read before takeoff. Red selects pad A on the left, green B straight ahead, blue C on the right.
+24 Color match. Read the front sensor on the launch tile and set the drone LED. Save the RGB values before lift. Land in the center of H.
+25 Color routes. Save the randomized ground reading. Red flies to A. Green picks up the cargo plate, delivers to C, then lands there. The else branch stays on H.
 26 Hook dispatch. Front selects load 1, 2 or 3 by color. Back sets the delivery pad. Hook, deliver and land. Six color pairs are available.
 In Pilot, press Read tile. In Program, Run uses a worked example. Choose Examples > Student challenge for an unfinished program. Try New tile to change the input without changing code. To repeat an input, restart or run again. The Guide lists pad coordinates and the PDF includes a trial log.
 
@@ -157,3 +157,12 @@ PeerJS 1.5.5 is served from teamwork/peerjs.min.js with its MIT license. Online 
 The model approximates track bends, gate offsets, airflow, switches, contact and ball motion. It does not simulate referee decisions or fouls. Practice scoring follows section 5 of https://games.recf.org/adc/2.0. Check the event manual for competition decisions.
 
 To rebuild, retain the PeerJS bundle and license under dist/flight-lab/teamwork/ and run python3 flight-lab/build.py. Run node flight-lab/team.test.cjs for scoring, crew, switch, crash, timing, replay and room tests.
+
+Pick & Drop and activity tiles
+Open #fields for Fast Track Teamwork and Skills, Swarm Lab, Pick & Drop Teamwork and Skills, Color routes, and the four training fields.
+#pick-teamwork starts a 3-minute shared match with an AI teammate on the opposite platform. Choose A through F to practice or draw a random system before the countdown.
+#pick-skills opens solo piloting and #pick-auto opens Python. Both use 90 seconds and System A. Choose a module and platform before entering. The mission panel shows the live points and the rules table from the supplied v1.2 manual. Lock after a valid landing and select Finish to record a whole-second stop time. In Python the equivalent signal is program completion after landing.
+The new field uses a 14 ft square, 36 interior tiles, 20 orbit balls, 18 cargo pieces, 7 goals, 2 launch platforms and 4 tunnel rings. Positions were measured from the supplied 737-9525 STEP assembly. The virtual airframe is 220 mm wide by 190 mm long. The projected view, gravity, pickup assist, stacking, obstacle contact and computer teammate approximate the game. This is an independent practice environment. The simulation represents one load per active module. SG3 does not impose a competition limit.
+For piloting, power on, then take off. G toggles the fitted module and F releases. Xbox uses LB/RB, the CoDrone uses up or R2 to engage and R1 to release. C cycles views. In Down view, center on a plate or ball, engage, descend slowly until attached and lift. White payloads match both colors. Land and lock for recovery. The first joint lock pauses Teamwork for up to a minute. Skills recovery uses match time.
+Use drone.module.hold_payload() and drone.module.drop_payload() with either fitted module. drone.module.get_type() and drone.module.is_holding() report the module and hold setting. Flight Lab also accepts drone.set_magnet(boost), drone.set_magnet(off), drone.set_hook(hold) and drone.set_hook(drop). Use drone.sim_loaded() to test attachment. These controls run in the browser only. Compare https://api.vex.com/air/home/python/Module.html for the VEX AIR interface.
+Test with node pick.test.cjs and node examples.test.cjs after python3 build.py.

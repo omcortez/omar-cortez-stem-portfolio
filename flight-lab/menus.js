@@ -24,17 +24,18 @@ function goField(f,m="practice",l=-1,phase=1){
  autoStart=null;needsPlacement=false;
  resetSkillsSession();
  const mod=sim.module,Course=programMode?AutonomousFlight:SkillsRound;
- sim=f===SWARM_FIELD?swarmStage(swarmPads):f===4?new Course(m,phase,startChoices[m==="timed"?1:phase]):l>=0?new SchoolFlight(l,mod):new Flight(f,m,l,mod);fps=0;batch=0;frames=0;
+ sim=f===6?new PickFlight(m,pickConfig.module,pickConfig):f===SWARM_FIELD?swarmStage(swarmPads):f===4?new Course(m,phase,startChoices[m==="timed"?1:phase]):l>=0?new SchoolFlight(l,mod):new Flight(f,m,l,mod);fps=0;batch=0;frames=0;
  if(sim.skills&&station)sim.setStation(station);
  if(!sim.guide)sim.headless=headless;
  if(keepSpeed)sim.setSpeed(level);
- view=sim.skills||educationPilot?4:sim.sensorLesson?3:0;page="";clean=false;document.body.classList.remove("clean");$("showHUD").hidden=true;
+ view=sim.pick?3:sim.skills||educationPilot?4:sim.sensorLesson?3:0;page="";clean=false;document.body.classList.remove("clean");$("showHUD").hidden=true;
  configureLab();
  closeMenu();fieldMode=sim.guide?"practice":sim.mode;camera.resize();dirty=true;refresh()
 }
 function progressKey(){return sim.autonomous?"autonomous4":sim.guide?"lesson"+sim.lesson:sim.mode+sim.index}
 function best(key){if(programMode)key="py."+key;return Number.isFinite(saved[key])?saved[key]:null}
 function remember(){
+ if(sim.pick){savePickScore();return}
  if(sim.skills&&sim.mode==="practice"||sim.autonomous&&!sim.eligible)return;
  let id=progressKey(),old=best(id);if(programMode)id="py."+id;
  if(sim.mode==="timed")saved[id]=Math.max(old||0,sim.score);
@@ -63,10 +64,10 @@ function controlsPage(){
 }
 function fieldsPage(){
  let pref=fieldMode==="timed"?"Score 100 per objective and 50 for returning home. Each contact costs 10 points. Finish before time runs out.":fieldMode==="free"?"Practice without a finish line. Explore each field at your own pace.":"Complete each objective in order and land on H to finish. The clock starts at takeoff.";
- frame("Choose a field",options(Object.entries(modes).map(([k,v])=>["mode-"+k,v,k===fieldMode]))+"<p>"+pref+'</p><div class="grid">'+fields.map((f,i)=>{
+ frame("Choose a field",pickCards()+box("Training fields")+options(Object.entries(modes).map(([k,v])=>["mode-"+k,v,k===fieldMode]))+"<p>"+pref+'</p><div class="grid">'+fields.map((f,i)=>{
    let b=best(fieldMode+i);
    return button("field-"+i,'<canvas aria-hidden="true" id="thumb'+i+'"></canvas><span class="copy"><b>'+f.name+'</b><small>'+f.desc+'</small>'+(b!=null?'<small>Best here · '+(fieldMode==="timed"?b+" pts":formatTime(b))+'</small>':"")+'</span>',"choice field"+(sim.index===i&&fieldMode===sim.mode?" on":""))
- }).join("")+'</div>'+actions(button("skills",I("flag")+" Solo skills"),button("teamwork",I("controls")+" Teamwork"),button("swarm",I("fleet")+" Swarm Lab · Python"))+'<p class="soft">Choosing a field starts a new flight. Your best results stay in this browser.</p>');
+ }).join("")+'</div>'+""+'<p class="soft">Choosing a field starts a new flight. Your best results stay in this browser.</p>');
  fields.forEach((_,i)=>{
    const v=new Camera($("thumb"+i)),s=new Flight(i);
    s.p.z=1.4;v.paint(s,0,false);
@@ -84,9 +85,10 @@ function cameraMenu(){
 }
 function menu(name){
  clearKeys();page=name;
+ if(sim.pick&&pickMenu(name))return;
  switch(name){
  case "controls":controlsPage();break;
- case "fields":fieldMode=sim.guide||sim.swarm?"practice":sim.mode;fieldsPage();break;
+ case "fields":fieldMode=sim.guide||sim.swarm||sim.pick?"practice":sim.mode;fieldsPage();break;
  case "lessons":lessonMenu();break;
  case "skills":skillsMenu();break;
  case "views":cameraMenu();break;
@@ -132,6 +134,7 @@ function menu(name){
 }
 function act(a){
  if(review)return reviewCommand(a);
+ if(pickAction(a))return;
  if(skillsAction(a))return;
  if(a==="teamwork"){location.assign("teamwork/");return}
  if(swarmAction(a))return;

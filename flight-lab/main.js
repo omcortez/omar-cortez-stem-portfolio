@@ -4,7 +4,7 @@ let renderedAt=last;
 // Count stick motion between frames, including short taps on slower computers.
 function advance(){
  if(review)return;
- const t=performance.now(),elapsed=clamp((t-last)/1000,0,1);last=t;
+ const t=performance.now(),elapsed=clamp((t-last)/1000,0,sim.pick&&sim.started?245:1);last=t;
  if(skillStart){
    if(!dialog.open&&!document.hidden)runCount(elapsed);
    return
@@ -13,11 +13,12 @@ function advance(){
    if(!syncAutoClock()||document.hidden)return;
    playTimeline(elapsed);if(!sim.done)soloTape?.capture(sim);return
  }
- if(dialog.open||document.hidden)return;
+ const obscured=dialog.open||document.hidden;
+ if(obscured&&!(sim.pick&&sim.started))return;
  if(programMode){playTimeline(elapsed);if(sim.autonomous&&!sim.done)soloTape?.capture(sim);return}
  if(sim.done)return;
- const input=axes();sim.cameraMode=view;accumulator+=elapsed;
- if(sim.skills&&!sim.started&&sim.armed&&input[1]>.12){
+ const input=obscured||elapsed>.65?zeroAxes:axes();sim.cameraMode=view;accumulator+=elapsed;
+ if((sim.skills||sim.pick)&&!sim.started&&sim.armed&&input[1]>.12){
    beginCount(()=>sim.action("quickLift"),true);return
  }
  while(accumulator>=dt&&!sim.done){
@@ -43,7 +44,11 @@ function update(now,fallback=false){
  if(device===1||page==="controls")pollGamepad();
  pollShoulder();
  if(dialog.open){
-   if(sim.autonomous&&sim.limit&&sim.started&&!sim.done)advance();
+   if((sim.autonomous||sim.pick)&&sim.limit&&sim.started&&!sim.done){
+     advance();
+     if(sim.pick&&sim.done&&!programMode){remember();menu("result");return}
+     if(sim.pick&&page==="pickScore")updatePickPanel()
+   }
    if(now-lastUI>100){liveInput();if(sim.autonomous)refreshMatchDialog();lastUI=now}
  }else{
    const wasMoving=sim.swarm?!!programWorker:sim.active||sim.armed||sim.stage==="falling"||sim.engine>.002||sim.cargo.some(c=>c.state==="falling");
@@ -57,7 +62,7 @@ function update(now,fallback=false){
    }else if(camera.quality<1){
      camera.quality=1;camera.resize();dirty=true;batch=0;frames=0;
    }
-   if(dirty||wasMoving||sim.active||sim.done){camera.paint(sim,view,reticle);dirty=false}
+   if(dirty||wasMoving||sim.active||sim.done||sim.buddy?.active){camera.paint(sim,view,reticle);dirty=false}
    if(now-lastUI>52||(!programMode&&sim.done)){refresh();updateSensors();lastUI=now}
    if(!programMode&&sim.done){saveSkillsReplay();remember();menu("result")}
  }
@@ -79,6 +84,8 @@ function fit(){
 window.addEventListener("resize",fit);document.addEventListener("fullscreenchange",()=>{$("fullIcon").innerHTML=icon(document.fullscreenElement?"small":"full");fit()});
 function deepLink(){
  if(review)exitReview();
+ if(location.hash==="#fields")return menu("fields");
+ if(["#pick-teamwork","#pick-skills","#pick-auto"].includes(location.hash))return openPick(location.hash.slice(6));
  if(location.hash==="#teamwork")return location.replace("teamwork/");
  if(location.hash==="#swarm"||location.hash==="#program-6")return beginSwarm();
  if(location.hash==="#skills-auto")return setProgramMode(true,4,"timed",-1);
@@ -89,7 +96,7 @@ function deepLink(){
    if(codeLink[1]&&lessons[syllabus[id]-1])return setProgramMode(true,lessons[syllabus[id]-1].field,"lesson",syllabus[id]-1);
    return setProgramMode(true,id>=0&&id<=4?id:0,id===4?"timed":"practice",-1)
  }
- if(programMode&&location.hash)setProgramMode(false,sim.swarm?0:sim.index);
+ if(programMode&&location.hash)setProgramMode(false,sim.swarm||sim.pick?0:sim.index);
  if(location.hash==="#lessons")return menu("lessons");
  if(location.hash==="#skills")return menu("skills");
  if(location.hash==="#skills-practice")return goField(4,"practice");
@@ -110,6 +117,9 @@ setInterval(()=>{
  if(sim.autonomous&&sim.started&&sim.limit&&(dialog.open||document.hidden)){
    if(syncAutoClock()&&!document.hidden&&performance.now()-last>25)advance();
    return
+ }
+ if(sim.pick&&sim.started&&!sim.done&&(dialog.open||document.hidden)){
+   if(performance.now()-last>25){advance();if(sim.done&&!programMode){remember();menu("result")}}return
  }
  if(dialog.open||document.hidden||!sim.started)return;
  const now=performance.now();
