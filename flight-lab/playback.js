@@ -28,6 +28,7 @@ function flightOptions(){
    sticks:axes(),buttons:buttonBits()}
 }
 function stopRun(){
+ if(sim.autonomous&&skillStart)clearCount();
  if(programWorker)programWorker.terminate();
  programWorker=null;runSession=null;muteNotes();
  const btn=$("runCode");btn.innerHTML="<span>▶</span> Run";btn.classList.remove("running");
@@ -79,22 +80,28 @@ function runOrStop(){
  $("samples").disabled=$("programFiles").disabled=$("colorTile").disabled=$("backTile").disabled=true;
  if(editor)editor.setOption("readOnly",true);else $("pythonSource").readOnly=true;
  try{
-   const w=programWorker=new Worker("lab-worker.js?v=swarm1");
+   const w=programWorker=new Worker("lab-worker.js?v=skills-replay1");
    const run=runSession={t:0,lightStart:performance.now(),acked:-1,queue:[],tones:[0,0],workerView:view,loading:true,idle:0};
    w.onerror=e=>{if(programWorker===w)endRun(e.message||"Python failed to start. Reload the site and try Run again.")};
    w.onmessage=({data})=>{
      if(w!==programWorker)return;
      if(data.kind==="failed")return endRun(data.message);
      if(data.kind==="ready"){
-       if(sim.autonomous){
-         if(!syncAutoClock())return;
-         if(autoStart===null)autoStart=performance.now();
-         sim.started=needsPlacement=true;
-         if(!legalStrip(sim.p))sim.openRun=true;
-         opts.record=sim.record();
-         logText((sim.eligible?"Match":sim.limit?"Open practice":"Practice")+" · "+autoTime()+" · "+sim.score+" pts")
-       }
-       run.loading=false;run.idle=0;w.postMessage(opts);statusLab("Running");return
+       const launch=()=>{
+         if(w!==programWorker)return;
+         if(sim.autonomous){
+           if(!syncAutoClock())return;
+           if(autoStart===null)autoStart=performance.now();
+           sim.started=needsPlacement=true;
+           if(!legalStrip(sim.p))sim.openRun=true;
+           opts.record=sim.record();
+           logText((sim.eligible?"Match":sim.limit?"Open practice":"Practice")+" · "+autoTime()+" · "+sim.score+" pts")
+         }
+         run.loading=false;run.idle=0;w.postMessage(opts);statusLab("Running")
+       };
+       if(sim.autonomous&&!sim.started)beginCount(launch);
+       else launch();
+       return
      }
      if(data.kind==="batch")run.queue.push(...data.frames);
      if(data.kind==="end")run.queue.push(data);
@@ -127,6 +134,7 @@ function playTimeline(elapsed){
      const station=sim.stationMode,elapsedMatch=sim.time;
      Object.assign(sim,f.state);
      if(sim.autonomous&&sim.limit)sim.time=elapsedMatch;
+     if(sim.autonomous)soloTape?.capture(sim);
      if(sim.autonomous&&sim.done)return completeAuto(!!sim.success);
      sim.load=sim.cargo[f.load]||null;
      if(sim.skills&&station!==sim.stationMode)sim.setStation(station);

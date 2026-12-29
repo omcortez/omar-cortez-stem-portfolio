@@ -139,7 +139,7 @@ function refresh(){
  $("extra").hidden=!extra;
  if(extra)html("extra",(sim.skills?"North ":"Forward ")+units(p.y-sim.home.y).toFixed(1)+" ft &nbsp; "+(sim.skills?"East ":"Right ")+units(p.x-sim.home.x).toFixed(1)+" ft<br>Climb "+units(p.vz).toFixed(1)+" ft/s &nbsp; Heading "+deg3(p.yaw)+"<br>"+sim.score+" pts · "+(sim.slow?"Precision":sim.fast?"Sport":"Normal")+" · "+fps+" FPS");
  $("startSetup").hidden=!allowSetup()||!!sim.autonomous;
- $("quickStart").hidden=programMode||flight||sim.stage==="locked";
+ $("quickStart").hidden=programMode||flight||sim.stage==="locked"||!!skillStart||!!sim.down;
  $("quickStart").classList.toggle("spinning",sim.armed);
  $("quickStart").title=sim.armed?"Stop the motors":device===0?"Start motors, then hold W to climb":"Start motors, then raise the left stick";
  html("quickStart",(sim.armed?"Motors off":"Quick Start")+(device===0?" <kbd>Q</kbd>":""));
@@ -149,12 +149,14 @@ function refresh(){
  const locked=sim.stage==="locked",landing=sim.stage==="landing",command=flight?"land":locked?"power":"take";
  const text=flight?(landing?"Landing…":"Land"):locked?"Power on":"Take off";
  const key=device===3?"":flight?["L","B","Hold L1"][device]:locked?["P","Y","H"][device]:["T","A","Hold L1"][device];
- actionsBtn.classList.toggle("airborne",flight);actionsBtn.disabled=landing;
- html("go",I(command)+text+(key?"<kbd>"+key+"</kbd>":""));
+ actionsBtn.hidden=sim.stage==="flipped";
+ $("finish").classList.toggle("recover",actionsBtn.hidden);
+ actionsBtn.classList.toggle("airborne",flight);actionsBtn.disabled=landing||!!skillStart||!!sim.down;
+ html("go",skillStart?"Starting…":sim.down?(sim.stage==="falling"?"Falling…":"Flipped"):I(command)+text+(key?"<kbd>"+key+"</kbd>":""));
  $("hook").hidden=!sim.module;$("drop").hidden=!sim.load;
  html("hook",(sim.hook?"Raise hook":"Lower hook")+(device<3?" <kbd>"+["G","LB","↑"][device]+"</kbd>":""));
  html("drop","Drop"+(device<3?" <kbd>"+["F","RB","R1"][device]+"</kbd>":""));
- $("finish").hidden=!(sim.skills&&sim.lifted&&!flight);
+ $("finish").hidden=!(sim.skills&&sim.lifted&&!flight&&sim.stage!=="falling");
  let status=[sim.load?"Load attached":sim.hook?"Hook extended":"",sim.headless?"Headless "+deg3(sim.active?sim.launchHeading:p.yaw):"",sim.armed?(device===0?"Hold W to lift":"Left stick ↑ to lift"):"",g&&sim.objective==="hover"&&sim.hold>0?(3-sim.hold).toFixed(1)+" s":"",programMode&&left&&!sim.autonomous?sim.score+" pts":""].filter(Boolean).join("  ·  ");
  $("cargoState").hidden=!status||!!sim.autonomous;setText("cargoState",status);
  let msg=sim.armed?"Motors spinning · "+(device===0?"Hold W to climb":"Raise the left stick to climb"):sim.clock<sim.until?sim.banner:"";
@@ -170,6 +172,8 @@ function refresh(){
    if(Math.abs(delta)>.87)msg=(delta<0?"↶ Turn left":"Turn right ↷")+"  ·  "+Math.round(Math.abs(delta)*180/PI)+"°";
    else if(sim.field.type==="race"&&goal.z&&Math.abs(diff)>2)msg=(diff>0?"Climb ":"Descend ")+Math.abs(diff).toFixed(1)+" ft";
  }
+ if(skillStart?.quick)msg=device===0?"Hold W through GO":"Hold throttle up through GO";
+ if(sim.down||sim.stage==="ready"&&sim.clock-sim.recoveredAt<4&&!sim.armed)msg="";
  setText("notice",msg);$("notice").hidden=!$("phaseAlert").hidden;
  if(!clean){tape();if(device!==3)drawMap($("mini"))}
 }

@@ -1,0 +1,37 @@
+#skillCount,#skillImpact{position:absolute;z-index:15;pointer-events:none;left:50%;transform:translate(-50%,-50%);
+ background:#061622ed;border:2px solid var(--a);box-shadow:0 5px 25px #0209136b;text-align:center}
+#skillCount{top:47%;border-radius:50%;width:clamp(88px,17vmin,150px);aspect-ratio:1;display:grid;place-items:center;
+ font-size:clamp(54px,11vmin,88px);font-weight:800;line-height:1;color:#fff}
+#skillCount.goNow{color:var(--a);top:32%;font-size:clamp(26px,5.2vmin,40px);width:clamp(72px,12vmin,105px)}
+#skillImpact{top:32%;padding:10px 16px;font-size:clamp(13px,1.4vw,18px);color:#ffce9f;border-color:#faac6b;
+ border-radius:12px;font-weight:750;max-width:92%;width:max-content}
+#skillImpact.upright{color:var(--a);border-color:currentColor}
+#finish.recover{border-color:var(--a);color:var(--a);min-width:145px}
+#timer.lastTen{color:#ffbd67}
+.actions .reviewLink{background:#113e45;border-color:#337575;color:#76ffea}
+.actions .reviewLink:hover{background:#165659}
+#skillsCinema{inset:0;margin:0;border:none;border-radius:0;max-width:none;max-height:none;width:100%;height:100dvh;overflow:hidden;
+ background:#091827;--border:1px solid #88acbf50;--foot:env(safe-area-inset-bottom,0px)}
+#cinemaHead{height:45px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;
+ font-size:15px;letter-spacing:.1px;background:#0a1622;border-bottom:var(--border)}
+#screenBox{position:absolute;inset:45px 0 0}
+#film{position:absolute;width:100%;height:100%;inset:0;display:block}
+#review{--left:max(var(--pad),env(safe-area-inset-left));--right:max(var(--pad),env(safe-area-inset-right))}
+#cinemaHead button,#reviewActions button,#skillsCinema select,#eventList button{
+ display:inline-flex;align-items:center;justify-content:center;font-weight:650;gap:7px;min-width:0;
+ border:var(--border);background:#152b3e;color:#edf8ff;border-radius:9px;cursor:pointer}
+#cinemaHead button,#soloView{height:34px;padding:0 11px;font-size:14px}
+#cinemaHead button{color:var(--a)}
+#cinemaHead i,#prevPlay i{transform:rotate(180deg)}
+#reviewActions button:hover,#cinemaHead button:hover{background:#254762}
+#reviewActions #playToggle{background:var(--a);color:#002222}
+#skillsCinema select{font-family:inherit}
+#reviewScore small,#eventPanel small,#reviewChart small{text-transform:uppercase;letter-spacing:1px;font-weight:700}
+#focusPilot{color:var(--a)}
+#skillsCinema #reviewChart p{color:var(--muted)}
+@media(max-width:620px),(max-height:500px){
+ #cinemaHead{height:38px;font-size:14px;padding:0 8px}
+ #screenBox{top:38px}
+ #cinemaHead button,#soloView{height:30px;font-size:12px;padding:0 6px}
+ #skillImpact{top:37%}
+}

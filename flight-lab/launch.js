@@ -11,7 +11,7 @@ try{
  }
 }catch{}
 function allowSetup(){
- return sim.skills&&!programWorker&&(programMode||(!sim.started&&!sim.active&&!sim.armed))
+ return sim.skills&&!skillStart&&!programWorker&&(programMode||(!sim.started&&!sim.active&&!sim.armed))
 }
 function showSetup(){
  if(!allowSetup())return;

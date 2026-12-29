@@ -14,7 +14,7 @@ function syncAutoClock(){
 function completeAuto(early){
  stopRun();autoStart=null;sim.finish(early);
  if(!early&&sim.limit)sim.time=sim.limit;
- remember();statusLab(early?"Match finished":"Time expired");
+ saveSkillsReplay();skillCues();remember();statusLab(early?"Match finished":"Time expired");
  logText("Final score · "+sim.score+" pts · "+resetCount(sim.resets));
  refresh();updateSensors();scoreAuto()
 }
@@ -59,7 +59,7 @@ function scoreAuto(){
  frame(sim.done?"Final score · "+sim.score+" pts":"Autonomous scorecard",
    matchReadout()+box(kind)+(sim.done?
      '<p>'+(sim.eligible?"Device best · "+(top||0)+" pts":"Practice scores stay separate from match bests.")+'</p>'+
-     actions(button("close","Review code"),button("restart","New match","primary")):
+     replayLink()+actions(button("close","Review code"),button("restart","New match","primary")):
      '<p>'+(timed?sim.started?"The clock keeps running during edits and resets. ":"Press Run to start the 3-minute clock. ":"")+
      'Tasks count in any order. A reset or another task breaks the spiral sequence. Only the last landing counts.</p>'+
      actions(button("close","Back to code","primary"),button("placeDrone","Reset drone"),sim.started?button("endAuto","Finish"):""))+
@@ -78,6 +78,7 @@ function resetAuto(placement){
  const params={...prefs,record,...placement};
  stopRun();needsPlacement=false;
  sim=prepEducation(new AutonomousFlight(s.mode,s.from,params),params);
+ if(record.started)soloTape?.capture(sim,true,true);
  last=performance.now();dirty=true;
  if(placement&&followsHeading(sourceText(),s)&&sourceText()!==activityStarter(sim)){
    writeSource(activityStarter(sim));storeDraft()

@@ -702,6 +702,202 @@ body:not(.showStage) #stageRun{display:none}
  #swSelect button{height:28px}
  #swarmHUD .plate{height:33px}
 }
+
+#skillCount,#skillImpact{position:absolute;z-index:15;pointer-events:none;left:50%;transform:translate(-50%,-50%);
+ background:#061622ed;border:2px solid var(--a);box-shadow:0 5px 25px #0209136b;text-align:center}
+#skillCount{top:47%;border-radius:50%;width:clamp(88px,17vmin,150px);aspect-ratio:1;display:grid;place-items:center;
+ font-size:clamp(54px,11vmin,88px);font-weight:800;line-height:1;color:#fff}
+#skillCount.goNow{color:var(--a);top:32%;font-size:clamp(26px,5.2vmin,40px);width:clamp(72px,12vmin,105px)}
+#skillImpact{top:32%;padding:10px 16px;font-size:clamp(13px,1.4vw,18px);color:#ffce9f;border-color:#faac6b;
+ border-radius:12px;font-weight:750;max-width:92%;width:max-content}
+#skillImpact.upright{color:var(--a);border-color:currentColor}
+#finish.recover{border-color:var(--a);color:var(--a);min-width:145px}
+#timer.lastTen{color:#ffbd67}
+.actions .reviewLink{background:#113e45;border-color:#337575;color:#76ffea}
+.actions .reviewLink:hover{background:#165659}
+#skillsCinema{inset:0;margin:0;border:none;border-radius:0;max-width:none;max-height:none;width:100%;height:100dvh;overflow:hidden;
+ background:#091827;--border:1px solid #88acbf50;--foot:env(safe-area-inset-bottom,0px)}
+#cinemaHead{height:45px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;
+ font-size:15px;letter-spacing:.1px;background:#0a1622;border-bottom:var(--border)}
+#screenBox{position:absolute;inset:45px 0 0}
+#film{position:absolute;width:100%;height:100%;inset:0;display:block}
+#review{--left:max(var(--pad),env(safe-area-inset-left));--right:max(var(--pad),env(safe-area-inset-right))}
+#cinemaHead button,#reviewActions button,#skillsCinema select,#eventList button{
+ display:inline-flex;align-items:center;justify-content:center;font-weight:650;gap:7px;min-width:0;
+ border:var(--border);background:#152b3e;color:#edf8ff;border-radius:9px;cursor:pointer}
+#cinemaHead button,#soloView{height:34px;padding:0 11px;font-size:14px}
+#cinemaHead button{color:var(--a)}
+#cinemaHead i,#prevPlay i{transform:rotate(180deg)}
+#reviewActions button:hover,#cinemaHead button:hover{background:#254762}
+#reviewActions #playToggle{background:var(--a);color:#002222}
+#skillsCinema select{font-family:inherit}
+#reviewScore small,#eventPanel small,#reviewChart small{text-transform:uppercase;letter-spacing:1px;font-weight:700}
+#focusPilot{color:var(--a)}
+#skillsCinema #reviewChart p{color:var(--muted)}
+@media(max-width:620px),(max-height:500px){
+ #cinemaHead{height:38px;font-size:14px;padding:0 8px}
+ #screenBox{top:38px}
+ #cinemaHead button,#soloView{height:30px;font-size:12px;padding:0 6px}
+ #skillImpact{top:37%}
+}
+
+#review{
+ --barH:115px;--pad:clamp(9px,1.25vw,20px);
+ position:absolute;inset:0;user-select:none;font-variant-numeric:tabular-nums;
+ background:linear-gradient(to bottom,#07152238,transparent 25%,transparent 70%,#04111d7d)
+}
+#review.overhead{background:radial-gradient(ellipse at center,#17344a,#06111e 76%)}
+#reviewViews,#reviewScore,#reviewInfo,#deckBar,#routeMap{
+ position:absolute;box-shadow:0 4px 22px #05111d42;background:#081929f5;border:var(--border);border-radius:13px
+}
+#reviewViews,#reviewScore,#reviewInfo,#reviewLine,#replayTag,#reviewActions,#transport,#jumpGroup,#reviewInfo span{
+ display:flex;align-items:center;gap:8px
+}
+#reviewViews,#reviewScore{top:var(--pad)}
+#reviewViews,#reviewInfo{left:var(--left)}
+#reviewViews{padding:4px;gap:3px}
+#reviewViews button{border-color:transparent;background:none;font-size:14px;min-height:36px;gap:7px;padding:0 13px}
+#reviewViews button:hover{background:#1b3448}
+#reviewViews button[aria-pressed=true]{background:#284258;border-color:#558299}
+#reviewViews button:not(:last-child) i{width:9px;height:9px;background:#ff6479;border-radius:50%}
+#reviewViews button[data-do=blue] i{background:#5ab1ff}
+#reviewViews i svg,#reviewInfo i svg{width:16px;height:16px}
+#reviewInfo{top:calc(var(--pad) + 54px);padding:9px 14px;gap:14px;font-size:13px;font-weight:700}
+#reviewInfo span{gap:5px}
+#reviewInfo i,#replayTag,#reviewScore div:first-child b{color:var(--a)}
+#reviewScore{right:var(--right);gap:17px;padding:10px 17px}
+#reviewScore div+div{border-left:var(--border);padding-left:17px}
+#reviewScore small{display:block;color:#bdd0df;font-size:10px}
+#reviewScore b{font-size:23px;letter-spacing:-.6px;line-height:1.14}
+#routeMap{bottom:calc(var(--barH) + var(--pad)*2 + var(--foot));left:var(--left);width:clamp(145px,17vw,210px);padding:0;display:block;overflow:hidden}
+#routeMap canvas{display:block;width:100%;height:auto}
+#routeMap i{position:absolute;right:6px;bottom:5px;color:#bdcfe3}
+.overhead #routeMap{
+ --mapTop:calc(var(--pad) + 98px);
+ top:var(--mapTop);bottom:auto;left:0;right:0;margin:0 auto;
+ width:96vw;height:calc(100% - var(--mapTop) - var(--barH) - var(--pad) - 9px - var(--foot));
+ box-shadow:none;background:none;border:none
+}
+.overhead #routeMap canvas{width:100%;height:100%;object-fit:contain}
+.overhead #routeMap i{display:none}
+#deckBar{
+ bottom:calc(var(--pad) + var(--foot));left:var(--left);right:var(--right);margin:0 auto;
+ height:var(--barH);max-width:965px;padding:11px 20px 14px;
+ display:flex;flex-direction:column;justify-content:space-between
+}
+#reviewLine{gap:13px;font-size:14px;font-weight:650}
+#reviewLine #playLength{color:#b3c8d8}
+#replayTag{font-size:11px;font-weight:800;letter-spacing:1.6px;text-transform:uppercase}
+#replayTag i svg{width:16px}
+#trackLine{flex:1;position:relative;height:40px}
+#playhead{display:block;cursor:pointer;appearance:none;-webkit-appearance:none;margin:0;border:0;border-radius:4px;width:100%;height:40px;min-height:0;padding:0;touch-action:none;background:none;accent-color:var(--a)}
+#playhead::-webkit-slider-runnable-track{height:6px;border-radius:4px;background:linear-gradient(to right,var(--a) var(--played),#37546a var(--played))}
+#playhead::-webkit-slider-thumb{appearance:none;width:16px;height:16px;border-radius:50%;background:#efffff;margin-top:-5px;box-shadow:0 0 0 3px #56f3d646,0 0 5px #071b24}
+#playhead::-moz-range-track{height:6px;border-radius:4px;background:#37546a}
+#playhead::-moz-range-progress{height:6px;background:var(--a)}
+#playhead::-moz-range-thumb{width:16px;height:16px;background:white;border-radius:50%;border:0}
+#cueMarks{position:absolute;pointer-events:none;inset:2px 8px auto}
+#cueMarks i{position:absolute;top:2px;transform:translateX(-50%);width:3px;height:8px;border-radius:3px;background:#b7d7f0}
+#cueMarks [data-kind=score]{background:var(--a)}
+#cueMarks [data-kind=crash]{background:#ff7784;width:6px}
+#cueMarks [data-kind=contact],#cueMarks [data-kind=clock]{background:#ffc067}
+#reviewActions{justify-content:space-between}
+#reviewActions button,#reviewActions select{font-size:14px;min-height:41px;padding:0 12px}
+#reviewActions select{height:41px}
+#playToggle{min-width:55px}
+#reviewActions #rate{margin-left:5px;padding:0 6px;width:84px}
+#jumpGroup{min-width:0;width:400px;gap:6px}
+#jumpGroup button{padding:0 9px}
+#jumpPlay{flex:1;background:#11283a;text-overflow:ellipsis}
+#jumpPlay[data-kind=crash]{color:#ff9ca5}
+#jumpPlay[data-kind=score]{color:#68ebd7}
+#jumpPlay[data-kind=clock],#jumpPlay[data-kind=contact]{color:#ffcb85}
+#jumpPlay option{color:#f2f7ff}
+@media(min-width:980px) and (min-height:540px){
+ .overhead #routeMap{--mapTop:var(--pad);max-width:calc(100vw - 570px)}
+ .overhead #reviewInfo{align-items:flex-start;flex-direction:column;gap:9px}
+}
+@media(max-width:815px),(max-height:530px){
+ #review{--barH:94px;--pad:8px}
+ #deckBar{padding:3px 10px 8px}
+ #reviewLine{gap:8px;font-size:13px}
+ #reviewActions button,#reviewActions select{font-size:12px;min-height:36px;padding:0 9px;height:36px}
+ #reviewActions #rate{margin:0;width:68px}
+ #reviewActions #playToggle{min-width:40px}
+ #reviewViews button{padding:0 9px;min-height:32px;font-size:13px}
+ #reviewInfo{top:calc(var(--pad) + 46px);font-size:12px;gap:9px;padding:7px 10px}
+ #reviewScore{padding:6px 10px;gap:10px}
+ #reviewScore div+div{padding-left:10px}
+ #reviewScore b{font-size:18px}
+ #reviewScore small{font-size:9px;letter-spacing:.5px}
+ #transport,#jumpGroup{gap:4px}
+ #review:not(.overhead) #routeMap{display:none}
+}
+@media(max-height:530px) and (min-width:620px){
+ #review{--barH:81px}
+ #reviewLine{height:36px}
+ .overhead #routeMap{--mapTop:var(--pad);max-width:calc(100vw - 455px)}
+ .overhead #reviewInfo{flex-direction:column;align-items:flex-start;gap:4px}
+}
+@media(max-width:619px){
+ #review{--barH:137px}
+ #reviewViews{gap:0;left:7px;padding:2px}
+ #reviewViews button{font-size:12px;padding:0 7px;gap:4px}
+ #reviewScore{right:7px;gap:6px;padding:4px 7px}
+ #reviewScore div+div{padding-left:6px}
+ #reviewScore b{font-size:16px}
+ #reviewScore small{font-size:8px}
+ #reviewInfo{left:7px;right:7px;justify-content:space-between;gap:3px;top:52px;padding:6px 9px}
+ #reviewActions{flex-direction:column;gap:5px}
+ #reviewActions #transport{width:100%;justify-content:space-evenly}
+ #transport button{flex:1}
+ #jumpGroup{width:100%}
+ #reviewActions #jumpPlay{padding:0 6px}
+ #replayTag{display:none}
+ #reviewLine{height:39px}
+ #deckBar{left:9px;right:9px}
+ .overhead #routeMap{--mapTop:88px}
+ .reviewing #crumb{display:flex;font-size:0;color:var(--a)}
+ .reviewing #crumb i{display:none}
+ .reviewing #crumb:after{content:"Replay";font-size:13px}
+}
+@media(max-width:380px){
+ #reviewViews i,#reviewInfo i{display:none}
+ #reviewInfo{font-size:11px}
+ #reviewViews button{padding:0 6px}
+}
+#eventPanel,#reviewChart{display:none}
+@media(pointer:fine){
+ #cueMarks i{cursor:pointer;pointer-events:auto}
+ #cueMarks i:before{content:"";position:absolute;inset:-4px -3px -1px}
+ #cueMarks i:hover{outline:2px solid #fff}
+}
+@media(min-width:980px) and (min-height:540px){
+ .overhead #eventPanel,.overhead #reviewChart{
+   position:absolute;border-radius:13px;border:var(--border);width:240px;padding:13px;
+   background:#0a1b2bf2;display:flex;flex-direction:column;gap:8px
+ }
+ .overhead #eventPanel{right:var(--right);top:calc(var(--pad) + 74px);bottom:calc(var(--pad) + var(--barH) + 10px + var(--foot))}
+ #eventPanel small,#chartTitle{color:#b4cddf}
+ #eventList{position:relative;overflow:auto;scrollbar-width:thin;scrollbar-color:#3c637a transparent}
+ #eventList button{
+   font-size:12px;background:transparent;border:1px solid transparent;white-space:normal;
+   width:100%;padding:6px 5px;justify-content:flex-start;text-align:left;min-height:36px;line-height:1.3
+ }
+ #eventList time{color:#a7c6de;font-size:11px;font-weight:500}
+ #eventList button[data-kind=crash]{color:#ff9ca5}
+ #eventList button[data-kind=contact],#eventList button[data-kind=clock]{color:#ffcb85}
+ #eventList button[data-kind=score]{color:#65f5d9}
+ #eventList button:hover{background:#172f43}
+ #eventList button[aria-current]{background:#1e3f56;border-color:#497289}
+ .overhead #reviewChart{left:var(--left);top:calc(var(--pad) + 188px);gap:6px;font-size:12px}
+ #reviewChart div{display:flex;justify-content:space-between}
+ #reviewChart p{font-size:12px;margin:2px 0 0;line-height:1.4}
+ .chartPlot{position:relative;background:#102739;border-radius:3px;overflow:hidden}
+ .chartPlot canvas{width:100%;display:block}
+ .chartPlot:after{content:"";position:absolute;left:clamp(0px,var(--progress),calc(100% - 2px));top:0;bottom:0;width:2px;background:#eaf3ff}
+}
+@media(max-height:650px){.overhead #reviewChart{display:none}}
 </style>
 </head>
 <body>
@@ -767,6 +963,8 @@ body:not(.showStage) #stageRun{display:none}
  </div>
 </aside>
 <main id="stage" aria-label="Flight simulator">
+ <div id="skillCount" hidden role="status" aria-live="assertive"></div>
+ <div id="skillImpact" hidden role="status"></div>
  <canvas id="world" role="img" aria-label="Practice field and drone"></canvas>
  <div id="swarmHUD" hidden>
   <div class="swTop">
@@ -838,6 +1036,61 @@ body:not(.showStage) #stageRun{display:none}
   <i data-icon="speed"></i>
  </button>
 </main>
+<dialog id="skillsCinema" aria-label="Skills replay">
+ <div id="cinemaHead"><b id="filmTitle">Skills replay</b><button data-do="return"><i data-icon="next"></i> Back</button></div>
+ <div id="screenBox">
+  <canvas id="film" aria-label="Recorded flight"></canvas>
+  <div id="review" role="region" aria-label="Playback controls" hidden>
+   <div id="reviewViews" role="group" aria-label="Replay camera">
+    <select id="soloView" aria-label="Flight camera"></select>
+    <button data-do="mapZoom" id="mapZoom"><i data-icon="map"></i> Map</button>
+   </div>
+  <div id="reviewScore"><div><small>Alliance</small><b id="replayPts"></b></div><div><small>Time left</small><b id="replayLeft"></b></div></div>
+  <div id="reviewInfo">
+   <span id="focusPilot"></span><span><i data-icon="alt"></i><b id="replayAlt"></b></span>
+   <span><i data-icon="speed"></i><b id="replaySpeed"></b></span><span><i data-icon="impact"></i><b id="replayHits"></b></span>
+  </div>
+  <button id="routeMap" data-do="mapZoom" title="Show flight paths" aria-label="Expand flight paths">
+   <canvas width="960" height="960" id="reviewRadar"></canvas><i data-icon="expand"></i>
+  </button>
+  <div id="reviewChart">
+   <small id="chartTitle"></small>
+   <div><span>Altitude</span><b id="peakAlt"></b></div>
+   <div class="chartPlot"><canvas width="440" height="98" id="heightPlot" aria-label="Altitude over time"></canvas></div>
+   <div><span>Speed</span><b id="peakSpeed"></b></div>
+   <div class="chartPlot"><canvas width="440" height="98" id="speedPlot" aria-label="Speed over time"></canvas></div>
+   <p>Bright lines show the last 5 seconds of each flight path.</p>
+  </div>
+  <aside id="eventPanel" aria-label="Key plays"><small>Key plays</small><div id="eventList"></div></aside>
+  <div id="deckBar">
+   <div id="reviewLine">
+    <span id="replayTag"><i data-icon="reset"></i>Replay</span>
+    <span id="playTime"></span>
+    <div id="trackLine">
+     <div id="cueMarks" aria-hidden="true"></div>
+     <input type="range" id="playhead" min="0" step="0.01" value="0" max="90" aria-label="Elapsed replay time">
+    </div>
+    <span id="playLength"></span>
+   </div>
+   <div id="reviewActions">
+    <div id="transport">
+     <button data-do="rewind" title="Back 5 seconds (←)" aria-label="Back 5 seconds">−5s</button>
+     <button id="playToggle" class="primary" data-do="playback" aria-label="Pause replay"><i data-icon="pause"></i></button>
+     <button data-do="forward" title="Forward 5 seconds (→)" aria-label="Forward 5 seconds">+5s</button>
+     <select id="rate" aria-label="Playback speed">
+      <option value="0.25">0.25×</option><option value="0.5">0.5×</option><option selected value="1">1×</option><option value="2">2×</option>
+     </select>
+    </div>
+    <div id="jumpGroup">
+     <button id="prevPlay" data-do="previous" title="Previous event" aria-label="Previous event"><i data-icon="next"></i></button>
+     <select id="jumpPlay" aria-label="Jump to a play"></select>
+     <button id="nextPlay" data-do="next" title="Next event" aria-label="Next event"><i data-icon="next"></i></button>
+    </div>
+   </div>
+  </div>
+  </div>
+ </div>
+</dialog>
 <dialog id="dialog" aria-labelledby="dialogName"><div class="head"><h1 id="dialogName"></h1><button class="icon" data-do="close" aria-label="Close dialog"><i data-icon="x"></i></button></div><div id="content"></div></dialog>
 <script src="editor/codemirror.js"></script>
 <script src="editor/python.js"></script>
@@ -1410,6 +1663,8 @@ function clearance(o,p){
  }
  return Math.max(z-o.z-halfHeight,hypot(x,y)-.035-eduExtent(p.yaw-heading(x,y)+PI/2));
 }
+// Use the velocity into the surface, in ft/s. A fast sideways graze still bounces.
+const hardImpact=(speed,nz)=>speed>=(Math.abs(nz)>.8?2.15:3.15),flipChance=.2;
 class SkillsFlight extends Flight{
  constructor(mode="timed",phase=1,setup={}){
    super(0,mode);this.skills=true;this.index=4;this.field=skillField;this.home=course.start;
@@ -1426,6 +1681,38 @@ class SkillsFlight extends Flight{
    this.home=start;
    Object.assign(this.p,start,{z:this.restHeight,yaw:this.startDegrees*PI/180});
    this.launchHeading=this.p.yaw;this.setStation(0);
+ }
+ get down(){return this.stage==="falling"||this.stage==="flipped"}
+ fall(flip){
+   if(!this.active)return;
+   const p=this.p;
+   this.stage="falling";this.crashes++;this.armed=false;this.engine=0;
+   this.contacts.length=0;this.pending=null;this.impact=.38;
+   this.fallTime=0;this.invert=flip;this.bank=p.roll;this.tilt=p.pitch;
+   p.vx*=.28;p.vy*=.28;p.vz=Math.min(0,p.vz);p.turn=0;
+   this.dropTo=this.surface(p)+halfHeight;
+   this.duration=Math.max(.18,(p.vz+Math.sqrt(p.vz*p.vz+64.348*Math.max(0,p.z-this.dropTo)))/32.174)
+ }
+ advanceFall(dt,south=0,north=this.field.d){
+   this.clock+=dt;this.cool-=dt;this.impact=Math.max(0,this.impact-dt);
+   if(this.stage==="flipped")return;
+   const p=this.p;
+   this.fallTime+=dt;
+   const t=Math.min(1,this.fallTime/this.duration);
+   p.roll=lerp(this.bank,this.invert?PI:0,t)+.5*sin(PI*t);
+   p.pitch=this.tilt*(1-t)+.24*sin(PI*t);
+   p.vz-=32.174*dt;
+   p.x=clamp(p.x+dt*p.vx,-this.field.w+eduReach,this.field.w-eduReach);
+   p.y=clamp(p.y+dt*p.vy,south+eduReach,north-eduReach);
+   this.dropTo=Math.min(this.dropTo,this.surface(p)+halfHeight);
+   p.z=Math.max(this.dropTo,p.z+p.vz*dt);
+   const landed=t===1&&p.z<=this.dropTo;
+   if(landed){
+     p.vx=p.vy=p.vz=p.pitch=0;p.roll=this.invert?PI:0;
+     this.stage=this.invert?"flipped":"ready";this.recoveredAt=this.clock;
+     this.inwardTime=0;this.ignoreCorners=false;
+   }
+   return landed
  }
  setStation(mode){
    this.stationMode=mode; // 0 follows the drone, other presets are fixed distances along the mat.
@@ -1592,6 +1879,46 @@ class SkillsFlight extends Flight{
  }
 }
 
+// Solo piloting and the Python radio share the same crash and recovery model.
+// The Teamwork subclass has its own AI fall decisions and field boundaries.
+class SkillsRound extends SkillsFlight{
+ constructor(mode,phase,setup={}){
+   super(mode,phase,setup);
+   this.random=setup.random||Math.random;this.crashes=setup.record?.crashes||0;
+   this.recoveredAt=-Infinity
+ }
+ action(a){if(!this.down)super.action(a)}
+ deflect(o,old){
+   this.itemContact=true;
+   super.deflect(o,old);
+   this.itemContact=false
+ }
+ rebound(nx,ny,nz,depth,blocked){
+   const p=this.p,speed=-(p.vx*nx+p.vy*ny+p.vz*nz);
+   const deck=nz===1&&soloCubes.some(b=>Math.abs(p.z-halfHeight-b.h)<.08&&
+     Math.max(Math.abs(p.x-b.x),Math.abs(p.y-b.y))<=b.b+.09);
+   super.rebound(nx,ny,nz,depth,blocked);
+   if(this.active&&(this.itemContact||deck)&&hardImpact(speed,nz)){
+     this.inBox=false;this.tubeEntry=false;this.spiralStep=0;this.phaseNotice=null;
+     this.fall(this.random()<flipChance);
+     this.say("Hard hit · Falling",1)
+   }
+ }
+ tick(dt,axes=zeroAxes){
+   if(this.done)return;
+   if(!this.down)return super.tick(dt,axes);
+   if(this.started)this.time+=dt;
+   if(this.limit&&this.time>=this.limit-1e-8){this.time=this.limit;this.finish(false);return}
+   const landed=this.advanceFall(dt);
+   // A fall never scores a landing or a checkpoint.
+   if(landed){
+     this.say(this.down?(this.autonomous?"Flipped · Reset drone":"Flipped · Finish run"):
+       this.autonomous?"Upright · Ready for takeoff":"Upright · Take off to continue",4)
+   }
+   if(landed!==undefined)this.skillsTick(dt,false)
+ }
+}
+
 // RECF Fast Track v1.2, section 4.2. The two blue directions share a cap.
 // These values drive the in-flight score, scorecard and final total.
 const autoTasks={
@@ -1612,7 +1939,7 @@ function clearPlacement(p){
  return Number.isFinite(p.x+p.y+p.yaw)&&Math.abs(p.x)<=f.w-eduReach&&p.y>=eduReach&&p.y<=f.d-eduReach&&
    soloObstacles.every(o=>clearance(o,p)>=0);
 }
-class AutonomousFlight extends SkillsFlight{
+class AutonomousFlight extends SkillsRound{
  constructor(mode="practice",phase=1,config={}){
    super(mode,phase,config);
    this.programMode=this.autonomous=true;
@@ -1634,7 +1961,7 @@ class AutonomousFlight extends SkillsFlight{
  // Carry only completed work. Position, motion, partial crossings, provisional
  // landing and the spiral sequence belong to the previous launch.
  record(){
-   return {counts:{...this.counts},lifted:this.lifted,hits:this.hits,time:this.time,
+   return {counts:{...this.counts},lifted:this.lifted,hits:this.hits,crashes:this.crashes,time:this.time,
      started:this.started,resets:this.resets,openRun:this.openRun}
  }
  get eligible(){return this.mode==="timed"&&!this.openRun}
@@ -2634,7 +2961,7 @@ Camera.prototype.skillScene=function(reticle){
  }
  if(s.impact>0){c.strokeStyle="rgba(255,106,65,"+s.impact*2+")";c.lineWidth=12;c.strokeRect(0,0,this.w,this.h)}
 };
-function skillsMap(canvas,s,large){
+function skillsMap(canvas,s,large,replay=null){
  const c=canvas.getContext("2d"),w=canvas.width,h=canvas.height;
  c.fillStyle="#0b1c2b";c.fillRect(0,0,w,h);
  let zoom=Math.min(w/17,h/18.6);
@@ -2674,6 +3001,7 @@ function skillsMap(canvas,s,large){
    label(course.yellow,"Yellow ↑",.01,-1.56);label(course.m2,"Spiral 1 · 2 · 3",-1.17,1.22);label(course.start,s.from===1?"Start · "+s.startDegrees+"°":"Start zone",2.18,0)
  }
  const a=s.target;if(a){c.lineWidth=3;c.strokeStyle=cyan;c.beginPath();c.arc(X(a.x),Y(a.y),large?15:12,0,TAU);c.stroke()}
+ if(replay)skillsPath(c,X,Y,replay,large);
  const p=s.p;c.save();c.translate(X(p.x),Y(p.y));c.rotate(p.yaw);
  c.beginPath();c.moveTo(0,-14);c.lineTo(10,10);c.lineTo(0,6);c.lineTo(-10,10);c.closePath();c.strokeStyle="#001527";c.stroke();c.fillStyle=ice;c.fill();c.restore()
 }
@@ -2937,6 +3265,7 @@ async function connectEdu(){
 }
 function bindInputs(){
  window.addEventListener("keydown",e=>{
+   if(review){reviewKey(e);return}
    if(e.metaKey||e.ctrlKey||e.altKey||e.target?.closest?.('input,select,textarea,.CodeMirror,[contenteditable]'))return;
    if(e.code==="Escape"){
      e.preventDefault();if(!e.repeat){if(dialog.open)closeMenu();else if(clean)act("hide");else menu("pause")}return;
@@ -2952,7 +3281,12 @@ function bindInputs(){
    let a=keymap[e.code];if(a){e.preventDefault();if(!e.repeat)act(a)}
  });
  window.addEventListener("keyup",e=>{if(keys.has(e.code)){advance();keys.delete(e.code)}});
- function blur(){clearKeys();if(sim.armed)sim.action("land");if(sim.active&&!dialog.open&&!sim.done&&!(sim.autonomous&&sim.limit))menu("pause")}
+ function blur(){
+   clearKeys();
+   if(review){review.playing=false;changed=true;return}
+   if(sim.armed)sim.action("land");
+   if((sim.active||sim.stage==="falling"||skillStart)&&!dialog.open&&!sim.done&&!(sim.autonomous&&sim.limit&&sim.started))menu("pause")
+ }
  window.addEventListener("blur",blur);
  document.addEventListener("visibilitychange",()=>{if(document.hidden)blur()});
  bindTouchSticks()
@@ -3128,7 +3462,7 @@ function refresh(){
  $("extra").hidden=!extra;
  if(extra)html("extra",(sim.skills?"North ":"Forward ")+units(p.y-sim.home.y).toFixed(1)+" ft &nbsp; "+(sim.skills?"East ":"Right ")+units(p.x-sim.home.x).toFixed(1)+" ft<br>Climb "+units(p.vz).toFixed(1)+" ft/s &nbsp; Heading "+deg3(p.yaw)+"<br>"+sim.score+" pts · "+(sim.slow?"Precision":sim.fast?"Sport":"Normal")+" · "+fps+" FPS");
  $("startSetup").hidden=!allowSetup()||!!sim.autonomous;
- $("quickStart").hidden=programMode||flight||sim.stage==="locked";
+ $("quickStart").hidden=programMode||flight||sim.stage==="locked"||!!skillStart||!!sim.down;
  $("quickStart").classList.toggle("spinning",sim.armed);
  $("quickStart").title=sim.armed?"Stop the motors":device===0?"Start motors, then hold W to climb":"Start motors, then raise the left stick";
  html("quickStart",(sim.armed?"Motors off":"Quick Start")+(device===0?" <kbd>Q</kbd>":""));
@@ -3138,12 +3472,14 @@ function refresh(){
  const locked=sim.stage==="locked",landing=sim.stage==="landing",command=flight?"land":locked?"power":"take";
  const text=flight?(landing?"Landing…":"Land"):locked?"Power on":"Take off";
  const key=device===3?"":flight?["L","B","Hold L1"][device]:locked?["P","Y","H"][device]:["T","A","Hold L1"][device];
- actionsBtn.classList.toggle("airborne",flight);actionsBtn.disabled=landing;
- html("go",I(command)+text+(key?"<kbd>"+key+"</kbd>":""));
+ actionsBtn.hidden=sim.stage==="flipped";
+ $("finish").classList.toggle("recover",actionsBtn.hidden);
+ actionsBtn.classList.toggle("airborne",flight);actionsBtn.disabled=landing||!!skillStart||!!sim.down;
+ html("go",skillStart?"Starting…":sim.down?(sim.stage==="falling"?"Falling…":"Flipped"):I(command)+text+(key?"<kbd>"+key+"</kbd>":""));
  $("hook").hidden=!sim.module;$("drop").hidden=!sim.load;
  html("hook",(sim.hook?"Raise hook":"Lower hook")+(device<3?" <kbd>"+["G","LB","↑"][device]+"</kbd>":""));
  html("drop","Drop"+(device<3?" <kbd>"+["F","RB","R1"][device]+"</kbd>":""));
- $("finish").hidden=!(sim.skills&&sim.lifted&&!flight);
+ $("finish").hidden=!(sim.skills&&sim.lifted&&!flight&&sim.stage!=="falling");
  let status=[sim.load?"Load attached":sim.hook?"Hook extended":"",sim.headless?"Headless "+deg3(sim.active?sim.launchHeading:p.yaw):"",sim.armed?(device===0?"Hold W to lift":"Left stick ↑ to lift"):"",g&&sim.objective==="hover"&&sim.hold>0?(3-sim.hold).toFixed(1)+" s":"",programMode&&left&&!sim.autonomous?sim.score+" pts":""].filter(Boolean).join("  ·  ");
  $("cargoState").hidden=!status||!!sim.autonomous;setText("cargoState",status);
  let msg=sim.armed?"Motors spinning · "+(device===0?"Hold W to climb":"Raise the left stick to climb"):sim.clock<sim.until?sim.banner:"";
@@ -3159,6 +3495,8 @@ function refresh(){
    if(Math.abs(delta)>.87)msg=(delta<0?"↶ Turn left":"Turn right ↷")+"  ·  "+Math.round(Math.abs(delta)*180/PI)+"°";
    else if(sim.field.type==="race"&&goal.z&&Math.abs(diff)>2)msg=(diff>0?"Climb ":"Descend ")+Math.abs(diff).toFixed(1)+" ft";
  }
+ if(skillStart?.quick)msg=device===0?"Hold W through GO":"Hold throttle up through GO";
+ if(sim.down||sim.stage==="ready"&&sim.clock-sim.recoveredAt<4&&!sim.armed)msg="";
  setText("notice",msg);$("notice").hidden=!$("phaseAlert").hidden;
  if(!clean){tape();if(device!==3)drawMap($("mini"))}
 }
@@ -3176,7 +3514,7 @@ try{
  }
 }catch{}
 function allowSetup(){
- return sim.skills&&!programWorker&&(programMode||(!sim.started&&!sim.active&&!sim.armed))
+ return sim.skills&&!skillStart&&!programWorker&&(programMode||(!sim.started&&!sim.active&&!sim.armed))
 }
 function showSetup(){
  if(!allowSetup())return;
@@ -3274,24 +3612,24 @@ function skillsMenu(auto=programMode){
  if(auto){
    frame("Fast Track",tabs+'<div class="brief"><canvas id="fieldPlan" width="640" height="600" aria-label="Fast Track skills field"></canvas><div>'+
      box("Autonomous · Python")+'<p>Run your code for up to 3 minutes. Score tasks in any order, twice each. One pass through yellow counts. Fly mini 1, 2 and 3 in order without interruption for the spiral bonus.</p>'+
-     '<p>Reset as often as you like. The clock keeps running while you edit code. Restart inside the green strip for a match score. Choose any other clear spot for practice.</p>'+
+     '<p>The countdown runs once, before your first program. Reset as often as you like. The clock keeps running while you edit code. Restart inside the green strip for a match score. Choose any other clear spot for practice.</p>'+
      '<b>'+(top==null?"Maximum · "+autoMax+" pts":"Best on this device · "+top+" pts")+'</b></div></div>'+
-     actions(button("startAuto","Start challenge","primary"),button("practiceAuto","Untimed practice"),skillSheet())+
+     actions(button("startAuto","Start challenge","primary"),button("practiceAuto","Untimed practice"),skillSheet())+replayLink(true)+
      box("Autonomous scoring")+autoTable()+
      '<p class="soft">Takeoff and the final landing count once. Only completed tasks carry through a reset. See <a href="https://games.recf.org/adc/1.2" target="_blank" rel="noopener">Fast Track v1.2, section 4</a>.</p>');
    skillsMap($("fieldPlan"),new AutonomousFlight("timed",1,startChoices[1]),true);return
  }
  const rows=["Red arch, green ring, large cube","Mini hoops 1, 2, 3 from low to high","East under blue, north through yellow, loop over, repeat, tunnel down, west under blue","Repeat the spiral in the same order"];
  frame("Fast Track",tabs+'<div class="brief"><canvas id="fieldPlan" width="640" height="600" aria-label="Top view of the L-shaped solo field"></canvas><div>'+box("Solo piloting · 60 seconds")+'<p>Use Start setup to choose a lane and heading. Face north to pitch straight under red, or east to roll left. Takeoff earns 5 points. Finish phases 1–4 in order for 5, 10, 15 and 10 points. After Phase 4, the lap number goes up and the four checkmarks clear. Your points carry over. Fly over red toward the start, then back under it.</p><p>Land on the pad for 5, either cube for 10 or the bullseye for 15. Only the final landing counts.</p><b>'+(top!=null?"Best on this device · "+top+" pts":"One lap + bullseye · 60 pts")+'</b></div></div>'+
- actions(button("startPilot","Start challenge","primary"),button("practicePilot","Practice field"),skillSheet())+
- '<p class="soft">Pilot view follows the drone along the blue strip. Choose a fixed spot under Pilot or press C for Chase. Select Headless in Settings to keep forward aligned with launch. Press Q for Quick Start, then hold W to lift. Tap M to cycle speeds. The clock starts at takeoff. Practice has no time limit.</p>'+
+ actions(button("startPilot","Start challenge","primary"),button("practicePilot","Practice field"),skillSheet())+replayLink(false)+
+ '<p class="soft">Pilot view follows the drone along the blue strip. Choose a fixed spot under Pilot or press C for Chase. Select Headless in Settings to keep forward aligned with launch. Press Q for Quick Start, then hold W to lift. Tap M to cycle speeds. Hold throttle through GO for Quick Start. The first takeoff starts a 3, 2, 1 countdown. The clock starts on GO. Practice has no time limit.</p>'+
  box("Practice a section")+list(rows.map((d,i)=>choice("drill-"+(i+1),null,phaseNames[i]+" · "+[5,10,15,10][i]+" pts",d,false,numbered(i+1))))+
  '<details><summary>Field dimensions and scoring model</summary><p>Three 96 × 42 in mats form an L with a 16 ft long leg and an 8 ft extension. Red sits 2 ft from the start. Blue sits 7 ft from the far end. The bottoms of green, yellow and the tunnel sit 42, 19 and 29 in above the mat. Spiral brackets sit at 24, 34 and 44 in.</p><p>The simulated <a href="https://docs.robolink.com/assets/files/cde_technical_specifications_v_1_1-f30e6119adce4bd8ca75457bc7515ce9.pdf#page=2" target="_blank" rel="noopener">CoDrone EDU</a> measures 5.46 × 5.45 × 1.37 in. Green and yellow each have a 24 in opening. The model uses rounded prop guards, simplified collisions, approximate mount offsets and an estimated 18 in clear opening for mini hoops. The classroom timer pauses in menus. Contact adds a hit without deducting points.</p><p>Based on the <a href="https://games.recf.org/adc/documents" target="_blank" rel="noopener">RECF Fast Track v1.2 manual and setup drawings</a>. Use current event rules for competition.</p></details>');
  skillsMap($("fieldPlan"),s,true)
 }
 function skillsResult(){
  let timed=sim.mode==="timed",entries=["Takeoff",...phaseNames,sim.landedName].map((a,i)=>'<tr><td>'+a+'</td><td>'+[sim.lifted?5:0,...sim.legs,sim.landing][i]+' pts</td></tr>').join("");
- frame(timed?"Solo skills score":"Practice score",'<div class="result">'+[[sim.score,"Points"],[sim.laps,"Phase 4 clears"],[sim.hits,"Contacts"],[formatTime(sim.time),"Time"]].map(([n,l])=>'<div><strong>'+n+'</strong>'+l+'</div>').join("")+'</div><table><tbody>'+entries+'</tbody></table><p>'+(timed?"Device best · "+best("timed4")+" pts":"Untimed practice · Starts in phase "+sim.from)+'</p>'+actions(button("restart","Fly again","primary"),button("skills","Skills menu"))+actions(button("fields","Other fields"),skillSheet()),true);
+ frame(timed?"Solo skills score":"Practice score",'<div class="result">'+[[sim.score,"Points"],[sim.laps,"Phase 4 clears"],[sim.hits,"Contacts"],[formatTime(sim.time),"Time"]].map(([n,l])=>'<div><strong>'+n+'</strong>'+l+'</div>').join("")+'</div><table><tbody>'+entries+'</tbody></table><p>'+(timed?"Device best · "+best("timed4")+" pts":"Untimed practice · Starts in phase "+sim.from)+'</p>'+replayLink()+actions(button("restart","Fly again","primary"),button("skills","Skills menu"))+actions(button("fields","Other fields"),skillSheet()),true);
 }
 
 function button(key,label,cls="secondary",attrs=""){return '<button class="'+cls+'" data-do="'+key+'" '+attrs+'>'+label+'</button>'}
@@ -3318,7 +3656,8 @@ function goField(f,m="practice",l=-1,phase=1){
  const keepSpeed=!sim.guide&&l<0&&programMode===!!sim.programMode,level=sim.speedLevel;
  const station=sim.stationMode,headless=sim.headless&&!sim.guide;
  autoStart=null;needsPlacement=false;
- const mod=sim.module,Course=programMode?AutonomousFlight:SkillsFlight;
+ resetSkillsSession();
+ const mod=sim.module,Course=programMode?AutonomousFlight:SkillsRound;
  sim=f===SWARM_FIELD?swarmStage(swarmPads):f===4?new Course(m,phase,startChoices[m==="timed"?1:phase]):l>=0?new SchoolFlight(l,mod):new Flight(f,m,l,mod);fps=0;batch=0;frames=0;
  if(sim.skills&&station)sim.setStation(station);
  if(!sim.guide)sim.headless=headless;
@@ -3386,12 +3725,13 @@ function menu(name){
  case "skills":skillsMenu();break;
  case "views":cameraMenu();break;
  case "gear":
-  frame("Flight settings",(sim.skills?'<p>Use Precision near hoops and cube openings. Altitude tracks the center of the drone in feet.</p>':box("Payload module")+'<p>Change modules on the ground. Use Freight Yard for cargo practice.</p>'+
+  frame("Flight settings",(sim.skills?'<p>Use S1 near hoops and cubes. A hard hit drops the drone. After an upright landing, take off again. A flip requires '+(sim.autonomous?'Reset drone':'a new flight')+'. Timed runs beep during the final 10 seconds.</p>':box("Payload module")+'<p>Change modules on the ground. Use Freight Yard for cargo practice.</p>'+
   list([choice("magnet","magnet","Magnet","Automatic pickup while hovering low.",!sim.module),choice("motor","motor","Motorized hook","Extend to collect, raise to carry, drop to release.",!!sim.module)])+
   "")+box("Flight speed · "+sim.percent+"%")+options([["precise","S1 Precision",sim.slow],["normal","S2 Normal",!sim.slow&&!sim.fast],["sport","S3 Sport",sim.fast]])+
   (!sim.guide?box("Steering")+options([["relative","Nose relative",!sim.headless],["headless","Headless",sim.headless]])+
   '<p class="steeringHelp">'+(sim.headless?'Forward stays at your takeoff heading ('+deg3(sim.active?sim.launchHeading:sim.p.yaw)+') even after you turn. Each takeoff sets a new heading.':'Forward follows the nose. Choose Headless to keep forward aligned with the takeoff direction.')+'</p>':"")+
   (allowSetup()&&!sim.done?actions(button("start",(sim.autonomous?"Reset drone · ":"Start setup · ")+deg3(sim.startDegrees*PI/180))):"")+
+  (sim.skills?actions(button("timerSound","Timer sounds · "+(skillSounds?"On":"Off"),"secondary",'aria-pressed="'+skillSounds+'"')):"")+
   actions(button("lock",sim.stage==="locked"?"Power on":"Lock propellers"),button("preflight","Preflight check"))+
   actions(button("telemetry",extra?"Fewer readings":"More readings"),button("close","Done","primary"))+
   (sim.index!==2?actions(button("yard","Start cargo practice in Freight Yard")):""),true);break;
@@ -3408,7 +3748,7 @@ function menu(name){
  case "pause":
   if(sim.swarm){frame("Swarm paused",actions(button("close","Resume","primary"),button("restart","Reset drones")),true);break}
   if(sim.autonomous&&sim.limit){scoreAuto();break}
-  frame("Flight paused",'<p>'+sim.field.name+" · "+(sim.autonomous?"Autonomous practice":sim.guide?.name||modes[sim.mode])+'</p>'+list([choice("close","play","Resume","Continue from the same position."),choice("controls","controls","Controls","Choose your input and see the button map."),choice("gear","settings","Flight settings","Change speed, instruments or module."),choice("restart","reset","Restart","Return to the launch pad.")]),true);break;
+  frame("Flight paused",'<p>'+sim.field.name+" · "+(sim.autonomous?"Autonomous practice":sim.guide?.name||modes[sim.mode])+'</p>'+list([choice("close","play","Resume","Continue from the same position."),choice("controls","controls","Controls","Choose your input and see the button map."),choice("gear","settings","Flight settings","Change speed, instruments or module."),choice("restart","reset","Restart","Return to the launch pad.")])+replayLink(),true);break;
  case "reset":
   if(sim.swarm){goField(SWARM_FIELD,"free");return}
   if(sim.autonomous){newAutoPrompt();break}
@@ -3424,6 +3764,8 @@ function menu(name){
  }
 }
 function act(a){
+ if(review)return reviewCommand(a);
+ if(skillsAction(a))return;
  if(a==="teamwork"){location.assign("teamwork/");return}
  if(swarmAction(a))return;
  if(matchAction(a))return;
@@ -3438,7 +3780,7 @@ function act(a){
  if(kind==="skills"){menu("skills");return}
  if(kind==="drill"){if(programMode)setProgramMode(false,4,"practice",-1,i);else goField(4,"practice",-1,i);return}
  if(a==="runSkills"){goField(4,"timed");return}
- if(a==="finish"&&sim.skills&&!sim.active&&sim.lifted){sim.finish(true);return}
+ if(a==="finish"&&sim.skills&&!sim.active&&sim.stage!=="falling"&&sim.lifted){sim.finish(true);return}
  if(kind==="input"){selectDevice(i);controlsPage();return}
  if(kind==="field"){goField(i,fieldMode);return}
  if(kind==="lesson"){goField(lessons[i].field,"lesson",i);return}
@@ -3950,6 +4292,7 @@ function flightOptions(){
    sticks:axes(),buttons:buttonBits()}
 }
 function stopRun(){
+ if(sim.autonomous&&skillStart)clearCount();
  if(programWorker)programWorker.terminate();
  programWorker=null;runSession=null;muteNotes();
  const btn=$("runCode");btn.innerHTML="<span>▶</span> Run";btn.classList.remove("running");
@@ -4001,22 +4344,28 @@ function runOrStop(){
  $("samples").disabled=$("programFiles").disabled=$("colorTile").disabled=$("backTile").disabled=true;
  if(editor)editor.setOption("readOnly",true);else $("pythonSource").readOnly=true;
  try{
-   const w=programWorker=new Worker("lab-worker.js?v=swarm1");
+   const w=programWorker=new Worker("lab-worker.js?v=skills-replay1");
    const run=runSession={t:0,lightStart:performance.now(),acked:-1,queue:[],tones:[0,0],workerView:view,loading:true,idle:0};
    w.onerror=e=>{if(programWorker===w)endRun(e.message||"Python failed to start. Reload the site and try Run again.")};
    w.onmessage=({data})=>{
      if(w!==programWorker)return;
      if(data.kind==="failed")return endRun(data.message);
      if(data.kind==="ready"){
-       if(sim.autonomous){
-         if(!syncAutoClock())return;
-         if(autoStart===null)autoStart=performance.now();
-         sim.started=needsPlacement=true;
-         if(!legalStrip(sim.p))sim.openRun=true;
-         opts.record=sim.record();
-         logText((sim.eligible?"Match":sim.limit?"Open practice":"Practice")+" · "+autoTime()+" · "+sim.score+" pts")
-       }
-       run.loading=false;run.idle=0;w.postMessage(opts);statusLab("Running");return
+       const launch=()=>{
+         if(w!==programWorker)return;
+         if(sim.autonomous){
+           if(!syncAutoClock())return;
+           if(autoStart===null)autoStart=performance.now();
+           sim.started=needsPlacement=true;
+           if(!legalStrip(sim.p))sim.openRun=true;
+           opts.record=sim.record();
+           logText((sim.eligible?"Match":sim.limit?"Open practice":"Practice")+" · "+autoTime()+" · "+sim.score+" pts")
+         }
+         run.loading=false;run.idle=0;w.postMessage(opts);statusLab("Running")
+       };
+       if(sim.autonomous&&!sim.started)beginCount(launch);
+       else launch();
+       return
      }
      if(data.kind==="batch")run.queue.push(...data.frames);
      if(data.kind==="end")run.queue.push(data);
@@ -4049,6 +4398,7 @@ function playTimeline(elapsed){
      const station=sim.stationMode,elapsedMatch=sim.time;
      Object.assign(sim,f.state);
      if(sim.autonomous&&sim.limit)sim.time=elapsedMatch;
+     if(sim.autonomous)soloTape?.capture(sim);
      if(sim.autonomous&&sim.done)return completeAuto(!!sim.success);
      sim.load=sim.cargo[f.load]||null;
      if(sim.skills&&station!==sim.stationMode)sim.setStation(station);
@@ -4080,7 +4430,7 @@ function syncAutoClock(){
 function completeAuto(early){
  stopRun();autoStart=null;sim.finish(early);
  if(!early&&sim.limit)sim.time=sim.limit;
- remember();statusLab(early?"Match finished":"Time expired");
+ saveSkillsReplay();skillCues();remember();statusLab(early?"Match finished":"Time expired");
  logText("Final score · "+sim.score+" pts · "+resetCount(sim.resets));
  refresh();updateSensors();scoreAuto()
 }
@@ -4125,7 +4475,7 @@ function scoreAuto(){
  frame(sim.done?"Final score · "+sim.score+" pts":"Autonomous scorecard",
    matchReadout()+box(kind)+(sim.done?
      '<p>'+(sim.eligible?"Device best · "+(top||0)+" pts":"Practice scores stay separate from match bests.")+'</p>'+
-     actions(button("close","Review code"),button("restart","New match","primary")):
+     replayLink()+actions(button("close","Review code"),button("restart","New match","primary")):
      '<p>'+(timed?sim.started?"The clock keeps running during edits and resets. ":"Press Run to start the 3-minute clock. ":"")+
      'Tasks count in any order. A reset or another task breaks the spiral sequence. Only the last landing counts.</p>'+
      actions(button("close","Back to code","primary"),button("placeDrone","Reset drone"),sim.started?button("endAuto","Finish"):""))+
@@ -4144,6 +4494,7 @@ function resetAuto(placement){
  const params={...prefs,record,...placement};
  stopRun();needsPlacement=false;
  sim=prepEducation(new AutonomousFlight(s.mode,s.from,params),params);
+ if(record.started)soloTape?.capture(sim,true,true);
  last=performance.now();dirty=true;
  if(placement&&followsHeading(sourceText(),s)&&sourceText()!==activityStarter(sim)){
    writeSource(activityStarter(sim));storeDraft()
@@ -4785,24 +5136,407 @@ function swarmGuide(){
  g.querySelectorAll("pre").forEach((el,i)=>el.textContent=refs[i][2])
 }
 
+// The launch sequence runs before either official clock. Drone resets do not
+// reset this state, so a Python match has one countdown and one final cue.
+let skillStart=null,goUntil=0,finishTick=Infinity,skillSounds=true;
+try{skillSounds=localStorage.getItem("owlflight.skillSounds")!=="off"}catch{}
+function skillBeep(hz,duration){
+ if(!skillSounds||!soundOn||!speaker||document.hidden)return;
+ const t=speaker.currentTime,osc=speaker.createOscillator(),gain=speaker.createGain();
+ osc.frequency.value=hz;gain.gain.value=0;
+ gain.gain.linearRampToValueAtTime(.095,t+.009);
+ gain.gain.setValueAtTime(.095,t+duration*.6);
+ gain.gain.exponentialRampToValueAtTime(.0001,t+duration);
+ osc.connect(gain).connect(speaker.destination);osc.start();osc.stop(t+duration+.01)
+}
+function clearCount(){
+ skillStart=null;goUntil=0;$("skillCount").hidden=true
+}
+function resetSkillsSession(){
+ clearCount();finishTick=Infinity;soloTape=null;
+ $("skillImpact").hidden=true;$("timer").classList.remove("lastTen")
+}
+function countDigit(n){
+ setText("skillCount",n||"GO");$("skillCount").hidden=false;
+ $("skillCount").classList.toggle("goNow",!n);
+ if(sim.autonomous)statusLab(n?"Starting in "+n:"GO");
+ skillBeep(n?540:1020,n?.115:.28)
+}
+function beginCount(start,quick=false){
+ if(skillStart)return;
+ if(skillSounds)initSound();
+ skillStart={start,seconds:0,digit:3,quick};
+ last=performance.now();accumulator=0;
+ countDigit(3);dirty=true;refresh()
+}
+function runCount(elapsed){
+ const c=skillStart;
+ if(c.quick&&sim.armed)sim.blades+=elapsed*26;
+ c.seconds+=elapsed;
+ const n=Math.max(0,3-Math.floor(c.seconds));
+ if(n===c.digit)return;
+ c.digit=n;
+ if(n===0){
+   skillStart=null;last=performance.now();accumulator=0;
+   if(c.quick&&(!sim.armed||axes()[1]<=.12)){
+     clearCount();dirty=true;refresh();return
+   }
+   countDigit(0);goUntil=last+680;
+   soloTape=new SkillsTape(sim);c.start();
+   dirty=true;refresh()
+ }else countDigit(n)
+}
+function skillsAction(a){
+ if(a==="reviewSkills"){openReview(soloTape);return true}
+ if(a==="lastPilot"||a==="lastAuto"){openReview(lastSkills[+(a==="lastAuto")]);return true}
+ if(!sim.skills)return false;
+ if(a==="timerSound"){
+   skillSounds=!skillSounds;
+   try{localStorage.setItem("owlflight.skillSounds",skillSounds?"on":"off")}catch{}
+   if(skillSounds)initSound();
+   menu("gear");return true
+ }
+ if(programMode)return false;
+ if(skillStart&&["take","go","arm","power","powerSlow","land","lock","finish"].includes(a)){
+   if(["land","lock","arm"].includes(a)){clearCount();sim.action("land");dirty=true;refresh()}
+   return true
+ }
+ if(!sim.started&&!sim.done&&sim.stage==="ready"&&!dialog.open&&(a==="go"||a==="take")){
+   beginCount(()=>sim.action("take"));return true
+ }
+ if(a==="arm"&&skillSounds)initSound();
+ return false
+}
+function skillCues(){
+ if(!sim.skills)return;
+ if(goUntil&&performance.now()>=goUntil)clearCount();
+ const remaining=sim.limit&&sim.started?Math.ceil(sim.limit-sim.time-1e-8):Infinity;
+ $("timer").classList.toggle("lastTen",remaining<=10&&!sim.done);
+ if(remaining<finishTick&&remaining<=10&&(!sim.done||remaining===0)){
+   finishTick=remaining;
+   skillBeep(remaining===0?415:remaining<=3?930:715,remaining===0?.65:remaining<=3?.15:.085)
+ }
+ const msg=sim.done?"":sim.stage==="falling"?"Hard hit · Falling":
+   sim.stage==="flipped"?(sim.autonomous?"Flipped · Reset drone":"Flipped · Finish run"):
+   sim.stage==="ready"&&!sim.armed&&sim.clock-sim.recoveredAt<4?(sim.autonomous?"Upright · Ready to launch":"Upright · Take off to continue"):"";
+ $("skillImpact").hidden=!msg;
+ if(msg){setText("skillImpact",msg);$("skillImpact").classList.toggle("upright",sim.stage==="ready")}
+}
+// An Xbox or USB controller alone does not grant the browser audio permission.
+function primeSkillsSound(){
+ if(sim.skills&&skillSounds&&(!speaker||speaker.state==="suspended"))initSound()
+}
+window.addEventListener("pointerdown",primeSkillsSound);
+window.addEventListener("keydown",primeSkillsSound)
+
+// Store the displayed flight only. No student code, audio or controller IDs.
+class SkillsTape{
+ constructor(s){
+   this.solo=true;this.mode=s.mode;this.from=s.from;this.limit=s.limit||0;
+   this.autonomous=!!s.autonomous;this.segment=0;this.frames=[];this.events=[];
+   this.interval=.1;this.capture(s,true)
+ }
+ get duration(){return this.frames.at(-1)?.time||0}
+ capture(s,force=false,placement=false){
+   const prev=this.frames.at(-1),time=Math.max(s.time,this.duration);
+   const mark=(kind,label)=>this.events.push({time,kind,label});
+   const before=this.events.length;
+   if(placement){
+     this.segment++;
+     if(s.resets!==prev.resets)mark("setup","Reset "+s.resets)
+   }else if(prev){
+     if(s.crashes>prev.crashes)mark("crash","Hard hit · Falling");
+     else if(s.hits>prev.hits)mark("contact","Contact");
+     if(s.stage!==prev.stage){
+       if(s.stage==="flipped")mark("crash","Flipped");
+       else if(s.stage==="ready"&&prev.stage==="falling")mark("setup","Landed upright");
+       else if(s.stage==="ready"&&prev.stage==="landing")mark("score","Landed · +"+s.landing+" pts");
+       else if(prev.stage==="ready"&&s.active&&prev.lifted)mark("setup","Relaunch")
+     }
+     if(s.lifted&&!prev.lifted)mark("score","Takeoff · +5 pts");
+     if(s.autonomous){
+       if(s.count!==prev.count)for(const k of autoKeys){
+         if(s.counts[k]>prev.counts[k])mark("score",autoTasks[k][0]+" · +"+autoTasks[k][1]+" pts")
+       }
+     }else if(s.count!==prev.count||s.laps!==prev.laps){
+       const n=ftPhase(prev.count),award=s.legs[n-1]-prev.legs[n-1];
+       mark(award?"score":"gate",award?"Lap "+(1+prev.laps)+" · Phase "+n+" · +"+award+" pts":routeSteps[prev.count][1])
+     }else if(prev.returning&&!s.returning)mark("gate","Lap "+s.lap+" · Back over red");
+     if(s.limit&&prev.time<s.limit-10&&time>=s.limit-10)mark("clock","10 seconds left");
+     if(s.done&&!prev.done)mark("clock","Finished · "+s.score+" pts")
+   }
+   const keyed=force||placement||before!==this.events.length||prev?.stage!==s.stage;
+   if(!keyed&&time-this.duration<this.interval-1e-6)return;
+   const {p,station,stationMode,blades,clock,engine,stage,lifted,landing,returning,count,laps,hits,
+     crashes,armed,impact,slot,startDegrees,customStart,flipRoll,flipPitch,resets,done}=s;
+   const frame={time,p:{...p},station,stationMode,blades,clock,engine,stage,lifted,landing,returning,count,
+     laps,hits,crashes,armed,impact,slot,startDegrees,customStart,flipRoll,flipPitch,resets,done,
+     legs:s.legs.slice(),counts:s.counts?{...s.counts}:null,light:s.light?{...s.light}:null,
+     keyed,segment:this.segment,score:s.score};
+   if(prev&&prev.time===time&&prev.segment===this.segment)this.frames.pop();
+   this.frames.push(frame);
+   // Long practice sessions retain event frames, with lower sampling between them.
+   if(this.frames.length>4800&&this.frames.length%300===0){
+     this.frames=this.frames.filter((f,i)=>f.keyed||i%2===0||i===this.frames.length-1);
+     this.interval*=2
+   }
+ }
+}
+class SkillsPlayback{
+ constructor(tape){
+   this.tape=tape;this.rate=1;this.playing=true;this.pilot=0;this.map=false;
+   this.sim=tape.autonomous?new AutonomousFlight(tape.mode):new SkillsRound(tape.mode,tape.from);
+   this.chartName=tape.autonomous?"Autonomous":"Piloting";
+   this.seek(0)
+ }
+ seek(seconds){
+   const {frames,events,duration}=this.tape;
+   this.time=clamp(seconds,0,duration);
+   if(this.time>=duration)this.playing=false;
+   let l=0,h=frames.length;
+   while(l+1<h){const mid=(l+h)>>1;if(frames[mid].time<=this.time)l=mid;else h=mid}
+   this.index=l;this.event=events.findLastIndex(e=>e.time<=this.time);
+   const a=frames[l],b=frames[l+1],s=this.sim;
+   const {score,segment,keyed,p,...state}=a;
+   Object.assign(s,state);s.p={...p};s.time=this.time;
+   if(!b||segment!==b.segment)return;
+   const f=(this.time-a.time)/(b.time-a.time);
+   for(const k of ["station","blades","clock","engine"])s[k]=lerp(a[k],b[k],f);
+   for(const k of ["x","y","z","vx","vy","vz","pitch","roll","turn"])s.p[k]=lerp(p[k],b.p[k],f);
+   const diff=b.p.yaw-p.yaw;
+   s.p.yaw=p.yaw+Math.atan2(sin(diff),cos(diff))*f
+ }
+ advance(dt){if(this.playing)this.seek(this.time+dt*this.rate)}
+ jump(i){
+   const e=this.tape.events[i];if(!e)return;
+   this.playing=false;this.seek(e.time);this.event=i
+ }
+}
+
+const reviewClock=t=>shortTime(Math.floor(t))+"."+Math.floor(t*10+1e-6)%10;
+function setupReview(tape){
+ $("rate").value="1";
+ $("playhead").max=tape.duration;
+ txt("playLength",reviewClock(tape.duration));
+ const marks=$("cueMarks"),jump=$("jumpPlay");
+ const list=$("eventList");
+ marks.replaceChildren();list.replaceChildren();
+ $("eventPanel").hidden=!tape.events.length;
+ jump.replaceChildren(new Option(tape.solo?"Jump to an event":"Jump to a play", "-1"));
+ tape.events.forEach((e,i)=>{
+   const marker=document.createElement("i");
+   marker.dataset.kind=e.kind;marker.style.left=100*e.time/tape.duration+"%";
+   marker.dataset.index=i;marker.title=reviewClock(e.time)+" · "+e.label;
+   marks.append(marker);
+   jump.add(new Option(reviewClock(e.time)+"  ·  "+e.label,i));
+   const entry=document.createElement("button");
+   entry.dataset.kind=e.kind;entry.dataset.do="moment-"+i;
+   const time=document.createElement("time");time.textContent=reviewClock(e.time);
+   entry.append(time,e.label);list.append(entry)
+ });
+ jump.disabled=!tape.events.length;
+ lastFrame=performance.now();changed=true;
+ paintReview();
+ $("playToggle").focus({preventScroll:true})
+}
+function reviewSeek(t){
+ review.playing=false;review.seek(t);changed=true
+}
+function previousEvent(){
+ const i=review.event;
+ return i>=0&&review.time-review.tape.events[i].time<.05?i-1:i
+}
+function reviewCommand(a){
+ const r=review;
+ if(a==="return")return exitReview();
+ if(a==="playback"){
+   if(r.time>=r.tape.duration)r.seek(0);
+   r.playing=!r.playing;lastFrame=performance.now()
+ }else if(a==="forward"||a==="rewind")reviewSeek(r.time+(a==="forward"?5:-5));
+ else if(a==="red"||a==="blue"){r.pilot=a==="red"?0:1;r.map=false}
+ else if(a==="mapZoom")r.map=!r.map;
+ else if(a==="overhead")r.map=true;
+ else if(a.startsWith("moment-"))r.jump(+a.slice(7));
+ else if(a==="previous")r.jump(previousEvent());
+ else if(a==="next")r.jump(r.event+1);
+ changed=true
+}
+function reviewKey(e){
+ if(e.ctrlKey||e.altKey||e.metaKey)return;
+ if(e.code==="Escape"){e.preventDefault();exitReview();return}
+ if(e.target.tagName==="SELECT"||e.code==="Space"&&e.target.closest("button"))return;
+ const action=({Space:"playback",ArrowLeft:"rewind",ArrowRight:"forward",KeyN:"mapZoom"})[e.code];
+ if(action){e.preventDefault();if(!e.repeat||action!=="playback")reviewCommand(action)}
+}
+$("playhead").oninput=e=>reviewSeek(+e.target.value);
+$("cueMarks").onclick=e=>{
+ if(e.target.dataset.index!=null){review.jump(+e.target.dataset.index);changed=true}
+};
+$("rate").onchange=e=>{review.rate=+e.target.value;e.target.blur()};
+$("jumpPlay").onchange=e=>{
+ if(+e.target.value===-1)reviewSeek(0);
+ else review.jump(+e.target.value);
+ changed=true;e.target.blur()
+};
+function paintAnalysis(r){
+ const list=$("eventList"),active=list.children[r.event];
+ if(list.offsetWidth&&r.highlight!==r.event){
+   list.querySelector("[aria-current]")?.removeAttribute("aria-current");
+   if(active){
+     active.setAttribute("aria-current","true");
+     if(active.offsetTop<list.scrollTop||active.offsetTop+active.offsetHeight>list.scrollTop+list.clientHeight)
+       list.scrollTop=active.offsetTop-list.clientHeight*.4
+   }else list.scrollTop=0;
+   r.highlight=r.event
+ }
+ const chart=$("reviewChart");
+ if(!chart.offsetWidth)return;
+ chart.style.setProperty("--progress",100*r.time/r.tape.duration+"%");
+ if(r.plotted===r.pilot)return;
+ r.plotted=r.pilot;
+ txt("chartTitle",r.chartName||(r.pilot?"Blue":"Red")+" flight");
+ for(const speed of [false,true]){
+   const cv=$(speed?"speedPlot":"heightPlot"),c=cv.getContext("2d"),color=speed?cyan:roleColor(r.pilot);
+   const series=r.tape.frames.map(({data,p:solo})=>{
+     if(solo)return speed?hypot(solo.vx,solo.vy,solo.vz):solo.z;
+     const p=data[4][r.pilot];return speed?hypot(p[6],p[7]):Math.max(0,p[2]-halfHeight)
+   });
+   const peak=Math.max(...series),h=cv.height,w=cv.width;
+   txt(speed?"peakSpeed":"peakAlt","Peak "+peak.toFixed(1)+(speed?" ft/s":" ft"));
+   c.clearRect(0,0,w,h);
+   c.beginPath();
+   series.forEach((v,i)=>c.lineTo(w*r.tape.frames[i].time/r.tape.duration,h-3-v*(h-9)/Math.max(peak,1)));
+   c.lineWidth=3;c.strokeStyle=color;c.stroke();
+   c.lineTo(w,h);c.lineTo(0,h);c.closePath();c.fillStyle=color+"29";c.fill()
+ }
+}
+function paintDeck(r){
+ const end=r.time>=r.tape.duration;
+ const shape=r.playing?"pause":end?"reset":"play";
+ const label=(r.playing?"Pause":end?"Restart":"Play")+" replay";
+ html("playToggle",I(shape));
+ $("playToggle").setAttribute("aria-label",label);$("playToggle").title=label+" (Space)";
+ $("review").classList.toggle("overhead",r.map);
+ $("routeMap").setAttribute("aria-label",r.map?"Return to pilot view":"Expand flight paths");
+ $("routeMap").title=r.map?"Return to pilot view":"Show flight paths";
+ txt("playTime",reviewClock(r.time));
+ const range=$("playhead"),jump=$("jumpPlay");
+ range.value=r.time;range.setAttribute("aria-valuetext",reviewClock(r.time)+" elapsed");
+ range.style.setProperty("--played",r.time/r.tape.duration*100+"%");
+ if(jump!==document.activeElement&&jump.selectedIndex!==r.event+1)jump.selectedIndex=r.event+1;
+ jump.dataset.kind=r.tape.events[r.event]?.kind||"";
+ $("prevPlay").disabled=previousEvent()<0;
+ $("nextPlay").disabled=r.event>=r.tape.events.length-1;
+}
+function playbackFrame(now,dt){
+ const moving=review.playing;
+ review.advance(dt);
+ if(changed||moving&&(!review.playing||now-renderAt>=30)){
+   paintReview();changed=false;renderAt=now
+ }
+}
+
+let soloTape=null,review=null,filmCamera=null,changed=false,lastFrame=0,renderAt=0;
+const lastSkills=[null,null],txt=setText,roleColor=()=>gold;
+const shortTime=n=>Math.floor(n/60)+":"+numbered(Math.floor(n%60));
+function saveSkillsReplay(){
+ if(!soloTape||!sim.skills)return;
+ soloTape.capture(sim,true);
+ if(soloTape.duration)lastSkills[+!!sim.autonomous]=soloTape
+}
+function replayLink(lastMode=null){
+ const tape=lastMode==null?soloTape:lastSkills[+lastMode];
+ if(!tape?.duration||sim.autonomous&&sim.limit&&(programWorker||sim.started&&!sim.done))return "";
+ const label=lastMode!=null?"Watch last replay":sim.done?"Watch replay":"Replay so far";
+ return actions(button(lastMode==null?"reviewSkills":lastMode?"lastAuto":"lastPilot",I("play")+label,"secondary reviewLink"))
+}
+function openReview(tape){
+ if(!tape?.duration||sim.autonomous&&sim.limit&&(programWorker||sim.started&&!sim.done))return;
+ clearKeys();muteNotes();review=new SkillsPlayback(tape);
+ $("skillsCinema").showModal();$("review").hidden=false;
+ const choices=$("soloView");
+ choices.replaceChildren(...[4,0,1,2,3,5].map(v=>new Option(views[v],v)));
+ choices.value="4";
+ txt("filmTitle",review.chartName+" · Replay");
+ const labels=$("reviewScore").querySelectorAll("small");
+ labels[0].textContent="Score";labels[1].textContent=tape.limit?"Time left":"Elapsed";
+ $("eventPanel").querySelector("small").textContent="Flight events";
+ $("eventPanel").setAttribute("aria-label","Flight events");
+ filmCamera=new Camera($("film"));filmCamera.quality=camera.quality;filmCamera.resize();
+ setupReview(tape)
+}
+function exitReview(){
+ if(!review)return;
+ review=filmCamera=null;
+ $("review").hidden=true;$("skillsCinema").close();clearKeys();
+ last=renderedAt=performance.now();dirty=true
+}
+$("soloView").onchange=e=>{review.map=false;changed=true;e.target.blur()};
+$("skillsCinema").addEventListener("cancel",e=>{e.preventDefault();exitReview()});
+function paintReview(){
+ const r=review,s=r.sim,p=s.p;
+ paintDeck(r);
+ $("mapZoom").setAttribute("aria-pressed",String(r.map));
+ txt("replayPts",s.score+" pts");
+ txt("replayLeft",formatTime(s.limit?Math.max(0,s.limit-r.time):r.time));
+ txt("focusPilot",s.down?s.stage==="falling"?"Falling":"Flipped":s.stage==="ready"?"Grounded":s.autonomous?"Run "+(s.resets+1):"Lap "+s.lap);
+ txt("replayAlt",p.z.toFixed(1)+" ft");
+ txt("replaySpeed",hypot(p.vx,p.vy,p.vz).toFixed(1)+" ft/s");
+ txt("replayHits",s.hits+(s.hits===1?" hit":" hits"));
+ if(!r.map)filmCamera.paint(s,+$("soloView").value,reticle);
+ else paintAnalysis(r);
+ const cv=$("reviewRadar");
+ if(cv.offsetWidth){
+   const size=r.map?960:400;
+   if(cv.width!==size)cv.width=cv.height=size;
+   skillsMap(cv,s,r.map,r)
+ }
+}
+function skillsPath(c,X,Y,r,large){
+ const list=r.tape.frames;
+ c.save();c.lineJoin="round";c.lineCap="round";
+ for(const recent of [false,true]){
+   c.strokeStyle=recent?"#52ffda":"#94c9d999";c.lineWidth=(large?6:4)*(recent?1:.68);
+   c.beginPath();
+   let start=0;
+   if(recent){start=r.index;while(start>0&&list[start].time>r.time-5)start--}
+   for(let i=start;i<=r.index;i++){
+     const f=list[i];
+     if(i===start||list[i-1].segment!==f.segment)c.moveTo(X(f.p.x),Y(f.p.y));
+     else c.lineTo(X(f.p.x),Y(f.p.y))
+   }
+   c.lineTo(X(r.sim.p.x),Y(r.sim.p.y));c.stroke()
+ }
+ c.restore()
+}
+
 let last=performance.now(),accumulator=0,lastUI=0,batch=0,frames=0,fps=0;
 const dt=1/100;
 let renderedAt=last;
 // Count stick motion between frames, including short taps on slower computers.
 function advance(){
+ if(review)return;
  const t=performance.now(),elapsed=clamp((t-last)/1000,0,1);last=t;
+ if(skillStart){
+   if(!dialog.open&&!document.hidden)runCount(elapsed);
+   return
+ }
  if(sim.autonomous&&sim.limit&&sim.started){
    if(!syncAutoClock()||document.hidden)return;
-   playTimeline(elapsed);return
+   playTimeline(elapsed);if(!sim.done)soloTape?.capture(sim);return
  }
  if(dialog.open||document.hidden)return;
- if(programMode){playTimeline(elapsed);return}
+ if(programMode){playTimeline(elapsed);if(sim.autonomous&&!sim.done)soloTape?.capture(sim);return}
  if(sim.done)return;
  const input=axes();sim.cameraMode=view;accumulator+=elapsed;
+ if(sim.skills&&!sim.started&&sim.armed&&input[1]>.12){
+   beginCount(()=>sim.action("quickLift"),true);return
+ }
  while(accumulator>=dt&&!sim.done){
    const p=sim.p,{vx,vy,vz,pitch,roll}=p,stage=sim.stage;
    if(sim.active)sim.airtime=(sim.airtime||0)+dt;
    sim.tick(dt,input);accumulator-=dt;
+   if(soloTape)soloTape.capture(sim);
    sim.ax=(p.vx-vx)/dt;sim.ay=(p.vy-vy)/dt;sim.az=(p.vz-vz)/dt;
    sim.pitchRate=(p.pitch-pitch)/dt;sim.rollRate=(p.roll-roll)/dt;
    if(stage==="landing"&&sim.stage==="ready")sim.landings=(sim.landings||0)+1;
@@ -4812,6 +5546,10 @@ function advance(){
 }
 function update(now,fallback=false){
  if(!fallback)requestAnimationFrame(update);
+ if(review){
+   const dt=Math.max(0,(now-lastFrame)/1000);lastFrame=now;
+   playbackFrame(now,dt);return
+ }
  if(now<renderedAt+5&&!dirty)return;
  const elapsed=Math.max(0,(now-renderedAt)/1000);renderedAt=now;
  if(device===1||page==="controls")pollGamepad();
@@ -4820,7 +5558,7 @@ function update(now,fallback=false){
    if(sim.autonomous&&sim.limit&&sim.started&&!sim.done)advance();
    if(now-lastUI>100){liveInput();if(sim.autonomous)refreshMatchDialog();lastUI=now}
  }else{
-   const wasMoving=sim.swarm?!!programWorker:sim.active||sim.armed||sim.engine>.002||sim.cargo.some(c=>c.state==="falling");
+   const wasMoving=sim.swarm?!!programWorker:sim.active||sim.armed||sim.stage==="falling"||sim.engine>.002||sim.cargo.some(c=>c.state==="falling");
    advance();
    if(wasMoving){
      batch+=elapsed;frames++;
@@ -4833,8 +5571,9 @@ function update(now,fallback=false){
    }
    if(dirty||wasMoving||sim.active||sim.done){camera.paint(sim,view,reticle);dirty=false}
    if(now-lastUI>52||(!programMode&&sim.done)){refresh();updateSensors();lastUI=now}
-   if(!programMode&&sim.done){remember();menu("result")}
+   if(!programMode&&sim.done){saveSkillsReplay();remember();menu("result")}
  }
+ skillCues()
 }
 document.addEventListener("click",e=>{
  const b=e.target.closest("button[data-do]");
@@ -4845,9 +5584,13 @@ document.addEventListener("click",e=>{
  }
 });
 dialog.addEventListener("cancel",e=>{e.preventDefault();closeMenu()});
-function fit(){camera.resize();camera.paint(sim,view,reticle);dirty=true}
+function fit(){
+ if(review){filmCamera.resize();changed=true}
+ camera.resize();camera.paint(sim,view,reticle);dirty=true
+}
 window.addEventListener("resize",fit);document.addEventListener("fullscreenchange",()=>{$("fullIcon").innerHTML=icon(document.fullscreenElement?"small":"full");fit()});
 function deepLink(){
+ if(review)exitReview();
  if(location.hash==="#teamwork")return location.replace("teamwork/");
  if(location.hash==="#swarm"||location.hash==="#program-6")return beginSwarm();
  if(location.hash==="#skills-auto")return setProgramMode(true,4,"timed",-1);
@@ -4875,6 +5618,7 @@ function deepLink(){
 window.addEventListener("hashchange",deepLink);
 // Some school browsers throttle animation callbacks during screen sharing.
 setInterval(()=>{
+ if(review)return;
  if(sim.autonomous&&sim.started&&sim.limit&&(dialog.open||document.hidden)){
    if(syncAutoClock()&&!document.hidden&&performance.now()-last>25)advance();
    return

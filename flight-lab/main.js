@@ -3,19 +3,28 @@ const dt=1/100;
 let renderedAt=last;
 // Count stick motion between frames, including short taps on slower computers.
 function advance(){
+ if(review)return;
  const t=performance.now(),elapsed=clamp((t-last)/1000,0,1);last=t;
+ if(skillStart){
+   if(!dialog.open&&!document.hidden)runCount(elapsed);
+   return
+ }
  if(sim.autonomous&&sim.limit&&sim.started){
    if(!syncAutoClock()||document.hidden)return;
-   playTimeline(elapsed);return
+   playTimeline(elapsed);if(!sim.done)soloTape?.capture(sim);return
  }
  if(dialog.open||document.hidden)return;
- if(programMode){playTimeline(elapsed);return}
+ if(programMode){playTimeline(elapsed);if(sim.autonomous&&!sim.done)soloTape?.capture(sim);return}
  if(sim.done)return;
  const input=axes();sim.cameraMode=view;accumulator+=elapsed;
+ if(sim.skills&&!sim.started&&sim.armed&&input[1]>.12){
+   beginCount(()=>sim.action("quickLift"),true);return
+ }
  while(accumulator>=dt&&!sim.done){
    const p=sim.p,{vx,vy,vz,pitch,roll}=p,stage=sim.stage;
    if(sim.active)sim.airtime=(sim.airtime||0)+dt;
    sim.tick(dt,input);accumulator-=dt;
+   if(soloTape)soloTape.capture(sim);
    sim.ax=(p.vx-vx)/dt;sim.ay=(p.vy-vy)/dt;sim.az=(p.vz-vz)/dt;
    sim.pitchRate=(p.pitch-pitch)/dt;sim.rollRate=(p.roll-roll)/dt;
    if(stage==="landing"&&sim.stage==="ready")sim.landings=(sim.landings||0)+1;
@@ -25,6 +34,10 @@ function advance(){
 }
 function update(now,fallback=false){
  if(!fallback)requestAnimationFrame(update);
+ if(review){
+   const dt=Math.max(0,(now-lastFrame)/1000);lastFrame=now;
+   playbackFrame(now,dt);return
+ }
  if(now<renderedAt+5&&!dirty)return;
  const elapsed=Math.max(0,(now-renderedAt)/1000);renderedAt=now;
  if(device===1||page==="controls")pollGamepad();
@@ -33,7 +46,7 @@ function update(now,fallback=false){
    if(sim.autonomous&&sim.limit&&sim.started&&!sim.done)advance();
    if(now-lastUI>100){liveInput();if(sim.autonomous)refreshMatchDialog();lastUI=now}
  }else{
-   const wasMoving=sim.swarm?!!programWorker:sim.active||sim.armed||sim.engine>.002||sim.cargo.some(c=>c.state==="falling");
+   const wasMoving=sim.swarm?!!programWorker:sim.active||sim.armed||sim.stage==="falling"||sim.engine>.002||sim.cargo.some(c=>c.state==="falling");
    advance();
    if(wasMoving){
      batch+=elapsed;frames++;
@@ -46,8 +59,9 @@ function update(now,fallback=false){
    }
    if(dirty||wasMoving||sim.active||sim.done){camera.paint(sim,view,reticle);dirty=false}
    if(now-lastUI>52||(!programMode&&sim.done)){refresh();updateSensors();lastUI=now}
-   if(!programMode&&sim.done){remember();menu("result")}
+   if(!programMode&&sim.done){saveSkillsReplay();remember();menu("result")}
  }
+ skillCues()
 }
 document.addEventListener("click",e=>{
  const b=e.target.closest("button[data-do]");
@@ -58,9 +72,13 @@ document.addEventListener("click",e=>{
  }
 });
 dialog.addEventListener("cancel",e=>{e.preventDefault();closeMenu()});
-function fit(){camera.resize();camera.paint(sim,view,reticle);dirty=true}
+function fit(){
+ if(review){filmCamera.resize();changed=true}
+ camera.resize();camera.paint(sim,view,reticle);dirty=true
+}
 window.addEventListener("resize",fit);document.addEventListener("fullscreenchange",()=>{$("fullIcon").innerHTML=icon(document.fullscreenElement?"small":"full");fit()});
 function deepLink(){
+ if(review)exitReview();
  if(location.hash==="#teamwork")return location.replace("teamwork/");
  if(location.hash==="#swarm"||location.hash==="#program-6")return beginSwarm();
  if(location.hash==="#skills-auto")return setProgramMode(true,4,"timed",-1);
@@ -88,6 +106,7 @@ function deepLink(){
 window.addEventListener("hashchange",deepLink);
 // Some school browsers throttle animation callbacks during screen sharing.
 setInterval(()=>{
+ if(review)return;
  if(sim.autonomous&&sim.started&&sim.limit&&(dialog.open||document.hidden)){
    if(syncAutoClock()&&!document.hidden&&performance.now()-last>25)advance();
    return

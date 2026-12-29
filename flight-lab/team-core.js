@@ -64,7 +64,6 @@ class TeamPilot extends SkillsFlight{
    this.walk=this.home.x;this.path=0;this.around=false;this.pending=null;this.window=false;
    this.random=random;this.bot=false;this.crashes=0;this.fallTime=0;this.recoveredAt=-Infinity;
  }
- get down(){return this.stage==="falling"||this.stage==="flipped"}
  prepare(dt,stick){
    // Reuse the two-stick arming gesture without passing positive throttle to quickLift.
    if(stick&&stick[1]<0)this.manualStart(dt,stick);
@@ -76,39 +75,12 @@ class TeamPilot extends SkillsFlight{
    const p=this.p,speed=-(nx*p.vx+ny*p.vy+nz*p.vz);
    const onCube=nz===1&&p.z>1&&p.z<2&&teamCubes.some(b=>Math.max(Math.abs(p.x-b.x),Math.abs(p.y-b.y))<b.b+.1);
    super.rebound(nx,ny,nz,depth,blocked);
-   if(!this.bot&&this.active&&(this.itemContact||onCube)&&speed>=(Math.abs(nz)>.8?2.15:3.15))this.fall(this.random()<.2)
- }
- fall(flip){
-   if(!this.active)return;
-   const p=this.p;
-   this.stage="falling";this.crashes++;this.armed=false;this.engine=0;
-   this.contacts.length=0;this.pending=null;this.impact=.38;
-   this.fallTime=0;this.invert=flip;this.bank=p.roll;this.tilt=p.pitch;
-   p.vx*=.28;p.vy*=.28;p.vz=Math.min(0,p.vz);p.turn=0;
-   this.dropTo=this.surface(p)+halfHeight;
-   this.duration=Math.max(.18,(p.vz+Math.sqrt(p.vz*p.vz+64.348*Math.max(0,p.z-this.dropTo)))/32.174)
+   if(!this.bot&&this.active&&(this.itemContact||onCube)&&hardImpact(speed,nz))this.fall(this.random()<flipChance)
  }
  tick(dt,axes){
    if(!this.down)return super.tick(dt,axes);
-   this.clock+=dt;this.cool-=dt;this.impact=Math.max(0,this.impact-dt);
-   if(this.stage==="flipped")return;
-   const p=this.p;
-   this.fallTime+=dt;
-   const t=Math.min(1,this.fallTime/this.duration);
-   p.roll=lerp(this.bank,this.invert?PI:0,t)+.5*sin(PI*t);
-   p.pitch=this.tilt*(1-t)+.24*sin(PI*t);
-   p.vz-=32.174*dt;
-   p.x=clamp(p.x+dt*p.vx,-10+eduReach,10-eduReach);
-   p.y=clamp(p.y+dt*p.vy,southLine+eduReach,northLine-eduReach);
-   this.dropTo=Math.min(this.dropTo,this.surface(p)+halfHeight);
-   p.z=Math.max(this.dropTo,p.z+p.vz*dt);
-   const landed=t===1&&p.z<=this.dropTo;
-   if(landed){
-     p.vx=p.vy=p.vz=p.pitch=0;p.roll=this.invert?PI:0;
-     this.stage=this.invert?"flipped":"ready";this.recoveredAt=this.clock;
-     this.inwardTime=0;this.ignoreCorners=false;
-   }
-   this.skillsTick(dt,landed)
+   const landed=this.advanceFall(dt,southLine,northLine);
+   if(landed!==undefined)this.skillsTick(dt,landed)
  }
  get target(){return this.window?teamGates[teamRoute[this.path]]:null}
  action(a){

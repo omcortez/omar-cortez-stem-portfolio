@@ -22,7 +22,8 @@ function goField(f,m="practice",l=-1,phase=1){
  const keepSpeed=!sim.guide&&l<0&&programMode===!!sim.programMode,level=sim.speedLevel;
  const station=sim.stationMode,headless=sim.headless&&!sim.guide;
  autoStart=null;needsPlacement=false;
- const mod=sim.module,Course=programMode?AutonomousFlight:SkillsFlight;
+ resetSkillsSession();
+ const mod=sim.module,Course=programMode?AutonomousFlight:SkillsRound;
  sim=f===SWARM_FIELD?swarmStage(swarmPads):f===4?new Course(m,phase,startChoices[m==="timed"?1:phase]):l>=0?new SchoolFlight(l,mod):new Flight(f,m,l,mod);fps=0;batch=0;frames=0;
  if(sim.skills&&station)sim.setStation(station);
  if(!sim.guide)sim.headless=headless;
@@ -90,12 +91,13 @@ function menu(name){
  case "skills":skillsMenu();break;
  case "views":cameraMenu();break;
  case "gear":
-  frame("Flight settings",(sim.skills?'<p>Use Precision near hoops and cube openings. Altitude tracks the center of the drone in feet.</p>':box("Payload module")+'<p>Change modules on the ground. Use Freight Yard for cargo practice.</p>'+
+  frame("Flight settings",(sim.skills?'<p>Use S1 near hoops and cubes. A hard hit drops the drone. After an upright landing, take off again. A flip requires '+(sim.autonomous?'Reset drone':'a new flight')+'. Timed runs beep during the final 10 seconds.</p>':box("Payload module")+'<p>Change modules on the ground. Use Freight Yard for cargo practice.</p>'+
   list([choice("magnet","magnet","Magnet","Automatic pickup while hovering low.",!sim.module),choice("motor","motor","Motorized hook","Extend to collect, raise to carry, drop to release.",!!sim.module)])+
   "")+box("Flight speed · "+sim.percent+"%")+options([["precise","S1 Precision",sim.slow],["normal","S2 Normal",!sim.slow&&!sim.fast],["sport","S3 Sport",sim.fast]])+
   (!sim.guide?box("Steering")+options([["relative","Nose relative",!sim.headless],["headless","Headless",sim.headless]])+
   '<p class="steeringHelp">'+(sim.headless?'Forward stays at your takeoff heading ('+deg3(sim.active?sim.launchHeading:sim.p.yaw)+') even after you turn. Each takeoff sets a new heading.':'Forward follows the nose. Choose Headless to keep forward aligned with the takeoff direction.')+'</p>':"")+
   (allowSetup()&&!sim.done?actions(button("start",(sim.autonomous?"Reset drone · ":"Start setup · ")+deg3(sim.startDegrees*PI/180))):"")+
+  (sim.skills?actions(button("timerSound","Timer sounds · "+(skillSounds?"On":"Off"),"secondary",'aria-pressed="'+skillSounds+'"')):"")+
   actions(button("lock",sim.stage==="locked"?"Power on":"Lock propellers"),button("preflight","Preflight check"))+
   actions(button("telemetry",extra?"Fewer readings":"More readings"),button("close","Done","primary"))+
   (sim.index!==2?actions(button("yard","Start cargo practice in Freight Yard")):""),true);break;
@@ -112,7 +114,7 @@ function menu(name){
  case "pause":
   if(sim.swarm){frame("Swarm paused",actions(button("close","Resume","primary"),button("restart","Reset drones")),true);break}
   if(sim.autonomous&&sim.limit){scoreAuto();break}
-  frame("Flight paused",'<p>'+sim.field.name+" · "+(sim.autonomous?"Autonomous practice":sim.guide?.name||modes[sim.mode])+'</p>'+list([choice("close","play","Resume","Continue from the same position."),choice("controls","controls","Controls","Choose your input and see the button map."),choice("gear","settings","Flight settings","Change speed, instruments or module."),choice("restart","reset","Restart","Return to the launch pad.")]),true);break;
+  frame("Flight paused",'<p>'+sim.field.name+" · "+(sim.autonomous?"Autonomous practice":sim.guide?.name||modes[sim.mode])+'</p>'+list([choice("close","play","Resume","Continue from the same position."),choice("controls","controls","Controls","Choose your input and see the button map."),choice("gear","settings","Flight settings","Change speed, instruments or module."),choice("restart","reset","Restart","Return to the launch pad.")])+replayLink(),true);break;
  case "reset":
   if(sim.swarm){goField(SWARM_FIELD,"free");return}
   if(sim.autonomous){newAutoPrompt();break}
@@ -128,6 +130,8 @@ function menu(name){
  }
 }
 function act(a){
+ if(review)return reviewCommand(a);
+ if(skillsAction(a))return;
  if(a==="teamwork"){location.assign("teamwork/");return}
  if(swarmAction(a))return;
  if(matchAction(a))return;
@@ -142,7 +146,7 @@ function act(a){
  if(kind==="skills"){menu("skills");return}
  if(kind==="drill"){if(programMode)setProgramMode(false,4,"practice",-1,i);else goField(4,"practice",-1,i);return}
  if(a==="runSkills"){goField(4,"timed");return}
- if(a==="finish"&&sim.skills&&!sim.active&&sim.lifted){sim.finish(true);return}
+ if(a==="finish"&&sim.skills&&!sim.active&&sim.stage!=="falling"&&sim.lifted){sim.finish(true);return}
  if(kind==="input"){selectDevice(i);controlsPage();return}
  if(kind==="field"){goField(i,fieldMode);return}
  if(kind==="lesson"){goField(lessons[i].field,"lesson",i);return}

@@ -52,8 +52,15 @@ Open https://omcortez.github.io/omar-cortez-stem-portfolio/flight-lab/#lessons
 Open https://omcortez.github.io/omar-cortez-stem-portfolio/flight-lab/#skills
 Choose Pilot or Program in Skills, then Start challenge. For untimed practice, use #skills-practice in Pilot or #skills-auto-practice in Program.
 
+Skills timing and hard hits
+Take off, raise the throttle after Quick Start, or run Python. Hold Quick Start throttle through GO. The first launch counts down 3, 2, 1. GO starts the full 60 seconds for Pilot or 180 seconds for Program. Restarts after an upright landing and autonomous resets skip the countdown. Timed runs beep once per second for the last 10 seconds and play a longer finish tone. Toggle Timer sounds in Settings. Select the field with a click or tap to enable browser audio.
+Light contact bounces the drone away. A hard collision with a field element drops it. In the simulator, 80% of falls end upright. Take off again to continue. A flip ends piloting until you choose Finish run and start over. Use Reset drone in Program. Falls earn no landing points.
+
+Skills replay
+Choose Watch replay in the results or Replay so far from Pause during piloting. Use the camera list or Map. Select a hit or a checkpoint, rewind five seconds and choose 0.25× or 0.5× to study the approach. A bright line shows the latest five seconds of the path. A placement reset starts a separate path. The last completed flight in each Skills mode stays in this tab until another finish or a reload. No student code, video or microphone data is recorded.
+
 Autonomous skills
-Press Run to start the 3-minute clock after Python loads. Each task counts up to twice in any order. The two arches earn 5 each. Blue counts east or west, with a shared two-pass limit. Green earns 10, one pass through yellow earns 20, and the large cube earns 25. Each mini keyhole earns 15. Complete 1, 2 and 3 in order without another task or reset between them for 10 extra. The downward tunnel earns 15. Add 5 for takeoff once and 5, 10 or 15 for the final stationary landing on the pad, either cube or the bullseye. The maximum is 290. Open Scorecard to check each task.
+Press Run for the countdown after Python loads. Each task counts up to twice in any order. The two arches earn 5 each. Blue counts east or west, with a shared two-pass limit. Green earns 10, one pass through yellow earns 20, and the large cube earns 25. Each mini keyhole earns 15. Complete 1, 2 and 3 in order without another task or reset between them for 10 extra. The downward tunnel earns 15. Add 5 for takeoff once and 5, 10 or 15 for the final stationary landing on the pad, either cube or the bullseye. The maximum is 290. Open Scorecard to check each task.
 Select Reset drone during or after a flight. The drone returns to the floor. Tap or drag the marker, choose a heading and select Place drone. Use Full room to see beyond the mats. Arrow keys move the marker one inch. The map uses feet from the southwest mat corner. Guide shows centimeter targets from your new heading and position. Edit the program and press Run. Reset + Run repeats from your last launch spot. Each reset keeps the clock and completed tasks, clears provisional landing points and interrupts a partial spiral. There is no limit on resets. Finish locks the current score. New match clears it.
 Choose Left, Center or Right for a competition start. The simulator checks the whole guard outline against the 42 by 12 inch starting strip. Running from another clear spot switches the match to open practice. The same timer and points continue. Only timed runs from the strip update the device best.
 
@@ -81,7 +88,7 @@ Freight Yard     https://omcortez.github.io/omar-cortez-stem-portfolio/flight-la
 Pilot School     https://omcortez.github.io/omar-cortez-stem-portfolio/flight-lab/#pilot-4
 
 Recovering from contact
-A direct hit gives the drone a small bounce. Release the stick or steer along the edge to line up with the opening. The drone responds to reverse immediately. In Fast Track, a sustained push against one surface counts as one hit. Contact does not deduct Fast Track points.
+A light hit gives the drone a small bounce. Release the stick or steer along the edge to line up with the opening. The drone responds to reverse immediately. In Fast Track, a sustained push against one surface counts as one hit. Contact does not deduct Fast Track points.
 
 Lessons
 Select a row to fly or the PDF beside it to open a fillable worksheet. The combined 27-page packet includes a clickable index, a field guide and two skills scorecards. Use a new copy of the PDF for each student. Save or print the completed file. The site stores progress and best scores locally in the browser. It has no student login or gradebook. Lesson URLs retain the original activity IDs. Use a worksheet's QR code or its flight link to select an individual assignment.
@@ -105,7 +112,7 @@ Keep index.html, lab-worker.js, editor, python, lessons and .nojekyll together. 
 For a local desktop test, extract the archive first. In a terminal inside the extracted folder run python -m http.server 8000 --bind 127.0.0.1 and open http://127.0.0.1:8000/ in Chrome. Directly opening index.html from disk supports manual flight only. Python needs HTTP on localhost or an HTTPS site. PDF links point to the public Owl Flight Lab site.
 
 Source and testing
-In this repository, open the flight-lab directory. In the standalone ZIP, open source, create source/dist and copy editor, python and lessons into source/dist first. Run python3 build.py to rebuild the flight page and its Python worker. Run node flight.test.cjs, node input.test.cjs, node skills.test.cjs, node program.test.cjs, node examples.test.cjs and node swarm.test.cjs with a modern Node.js installation. No USB hardware is required. For new PDFs, install ReportLab, have Node.js available, and run python3 make_lessons.py in the same directory. Set FLIGHT_URL to your base URL to retarget lesson links and INTER_DIR to the Inter regular and bold TTF folder for matching fonts.
+In this repository, open the flight-lab directory. In the standalone ZIP, open source, create source/dist and copy editor, python and lessons into source/dist first. Run python3 build.py to rebuild the flight page and its Python worker. Run node flight.test.cjs, node input.test.cjs, node skills.test.cjs, node skills-round.test.cjs, node program.test.cjs, node examples.test.cjs and node swarm.test.cjs with a modern Node.js installation. No USB hardware is required. For new PDFs, install ReportLab, have Node.js available, and run python3 make_lessons.py in the same directory. Set FLIGHT_URL to your base URL to retarget lesson links and INTER_DIR to the Inter regular and bold TTF folder for matching fonts.
 
 
 Fast Track Teamwork, classroom edition

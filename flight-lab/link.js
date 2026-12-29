@@ -26,6 +26,7 @@ class VirtualRadio{
      s.flipRoll=this.flip.roll?k*TAU:0;s.flipPitch=this.flip.roll?0:k*TAU;
      s[this.flip.roll?"rollRate":"pitchRate"]+=this.flip.sign*TAU*(1-cos(TAU*u))/.64
    }
+   if(s.down)this.neutral();
    if(land&&s.stage==="ready")s.landings++;
    if(this.step%3===0)this.emit();
  }
@@ -58,7 +59,10 @@ class VirtualRadio{
    this.holdUntil=this.step+Math.round(seconds*100)+Math.round((pulse?.16:.035)*100);
    this.wait(seconds,this.axes);
  }
- airborne(){if(this.s.stage!=="flying")throw Error("Call drone.takeoff() before moving.")}
+ airborne(){
+   if(this.s.down)throw Error("Hard impact. Wait for an upright landing or use Reset drone.");
+   if(this.s.stage!=="flying")throw Error("Call drone.takeoff() before moving.")
+ }
  // Movement in the horizontal plane uses +X forward and +Y left, +Z is up.
  distance([x,y,z,v,absolute]){
    this.airborne();this.neutral();

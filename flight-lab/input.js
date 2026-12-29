@@ -163,6 +163,7 @@ async function connectEdu(){
 }
 function bindInputs(){
  window.addEventListener("keydown",e=>{
+   if(review){reviewKey(e);return}
    if(e.metaKey||e.ctrlKey||e.altKey||e.target?.closest?.('input,select,textarea,.CodeMirror,[contenteditable]'))return;
    if(e.code==="Escape"){
      e.preventDefault();if(!e.repeat){if(dialog.open)closeMenu();else if(clean)act("hide");else menu("pause")}return;
@@ -178,7 +179,12 @@ function bindInputs(){
    let a=keymap[e.code];if(a){e.preventDefault();if(!e.repeat)act(a)}
  });
  window.addEventListener("keyup",e=>{if(keys.has(e.code)){advance();keys.delete(e.code)}});
- function blur(){clearKeys();if(sim.armed)sim.action("land");if(sim.active&&!dialog.open&&!sim.done&&!(sim.autonomous&&sim.limit))menu("pause")}
+ function blur(){
+   clearKeys();
+   if(review){review.playing=false;changed=true;return}
+   if(sim.armed)sim.action("land");
+   if((sim.active||sim.stage==="falling"||skillStart)&&!dialog.open&&!sim.done&&!(sim.autonomous&&sim.limit&&sim.started))menu("pause")
+ }
  window.addEventListener("blur",blur);
  document.addEventListener("visibilitychange",()=>{if(document.hidden)blur()});
  bindTouchSticks()

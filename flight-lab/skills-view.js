@@ -164,7 +164,7 @@ Camera.prototype.skillScene=function(reticle){
  }
  if(s.impact>0){c.strokeStyle="rgba(255,106,65,"+s.impact*2+")";c.lineWidth=12;c.strokeRect(0,0,this.w,this.h)}
 };
-function skillsMap(canvas,s,large){
+function skillsMap(canvas,s,large,replay=null){
  const c=canvas.getContext("2d"),w=canvas.width,h=canvas.height;
  c.fillStyle="#0b1c2b";c.fillRect(0,0,w,h);
  let zoom=Math.min(w/17,h/18.6);
@@ -204,6 +204,7 @@ function skillsMap(canvas,s,large){
    label(course.yellow,"Yellow ↑",.01,-1.56);label(course.m2,"Spiral 1 · 2 · 3",-1.17,1.22);label(course.start,s.from===1?"Start · "+s.startDegrees+"°":"Start zone",2.18,0)
  }
  const a=s.target;if(a){c.lineWidth=3;c.strokeStyle=cyan;c.beginPath();c.arc(X(a.x),Y(a.y),large?15:12,0,TAU);c.stroke()}
+ if(replay)skillsPath(c,X,Y,replay,large);
  const p=s.p;c.save();c.translate(X(p.x),Y(p.y));c.rotate(p.yaw);
  c.beginPath();c.moveTo(0,-14);c.lineTo(10,10);c.lineTo(0,6);c.lineTo(-10,10);c.closePath();c.strokeStyle="#001527";c.stroke();c.fillStyle=ice;c.fill();c.restore()
 }

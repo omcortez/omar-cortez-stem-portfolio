@@ -49,6 +49,11 @@ async function run(opts){
  capture();flush();
  py.globals.set("_student_code",opts.code);
  const result=JSON.parse(await py.runPythonAsync("_run_flight(_student_code)"));
+ if(!self.swarmMode&&radio.s.autonomous){
+   // Keep rendering a hard landing if the student's last command struck a gate.
+   while(radio.s.stage==="falling"&&!radio.s.done&&radio.step<radio.max)radio.tick();
+   if(radio.s.stage==="flipped")output("Flipped after impact. Use Reset drone to continue.");
+ }
  if(self.swarmMode){
    try{radio.finish()}catch(e){if(!result.error)result.error=e.message}
  }else if(radio.s.active&&!radio.s.done&&radio.step<29980){

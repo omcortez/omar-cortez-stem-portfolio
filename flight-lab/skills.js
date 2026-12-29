@@ -94,6 +94,8 @@ function clearance(o,p){
  }
  return Math.max(z-o.z-halfHeight,hypot(x,y)-.035-eduExtent(p.yaw-heading(x,y)+PI/2));
 }
+// Use the velocity into the surface, in ft/s. A fast sideways graze still bounces.
+const hardImpact=(speed,nz)=>speed>=(Math.abs(nz)>.8?2.15:3.15),flipChance=.2;
 class SkillsFlight extends Flight{
  constructor(mode="timed",phase=1,setup={}){
    super(0,mode);this.skills=true;this.index=4;this.field=skillField;this.home=course.start;
@@ -110,6 +112,38 @@ class SkillsFlight extends Flight{
    this.home=start;
    Object.assign(this.p,start,{z:this.restHeight,yaw:this.startDegrees*PI/180});
    this.launchHeading=this.p.yaw;this.setStation(0);
+ }
+ get down(){return this.stage==="falling"||this.stage==="flipped"}
+ fall(flip){
+   if(!this.active)return;
+   const p=this.p;
+   this.stage="falling";this.crashes++;this.armed=false;this.engine=0;
+   this.contacts.length=0;this.pending=null;this.impact=.38;
+   this.fallTime=0;this.invert=flip;this.bank=p.roll;this.tilt=p.pitch;
+   p.vx*=.28;p.vy*=.28;p.vz=Math.min(0,p.vz);p.turn=0;
+   this.dropTo=this.surface(p)+halfHeight;
+   this.duration=Math.max(.18,(p.vz+Math.sqrt(p.vz*p.vz+64.348*Math.max(0,p.z-this.dropTo)))/32.174)
+ }
+ advanceFall(dt,south=0,north=this.field.d){
+   this.clock+=dt;this.cool-=dt;this.impact=Math.max(0,this.impact-dt);
+   if(this.stage==="flipped")return;
+   const p=this.p;
+   this.fallTime+=dt;
+   const t=Math.min(1,this.fallTime/this.duration);
+   p.roll=lerp(this.bank,this.invert?PI:0,t)+.5*sin(PI*t);
+   p.pitch=this.tilt*(1-t)+.24*sin(PI*t);
+   p.vz-=32.174*dt;
+   p.x=clamp(p.x+dt*p.vx,-this.field.w+eduReach,this.field.w-eduReach);
+   p.y=clamp(p.y+dt*p.vy,south+eduReach,north-eduReach);
+   this.dropTo=Math.min(this.dropTo,this.surface(p)+halfHeight);
+   p.z=Math.max(this.dropTo,p.z+p.vz*dt);
+   const landed=t===1&&p.z<=this.dropTo;
+   if(landed){
+     p.vx=p.vy=p.vz=p.pitch=0;p.roll=this.invert?PI:0;
+     this.stage=this.invert?"flipped":"ready";this.recoveredAt=this.clock;
+     this.inwardTime=0;this.ignoreCorners=false;
+   }
+   return landed
  }
  setStation(mode){
    this.stationMode=mode; // 0 follows the drone, other presets are fixed distances along the mat.
@@ -276,6 +310,46 @@ class SkillsFlight extends Flight{
  }
 }
 
+// Solo piloting and the Python radio share the same crash and recovery model.
+// The Teamwork subclass has its own AI fall decisions and field boundaries.
+class SkillsRound extends SkillsFlight{
+ constructor(mode,phase,setup={}){
+   super(mode,phase,setup);
+   this.random=setup.random||Math.random;this.crashes=setup.record?.crashes||0;
+   this.recoveredAt=-Infinity
+ }
+ action(a){if(!this.down)super.action(a)}
+ deflect(o,old){
+   this.itemContact=true;
+   super.deflect(o,old);
+   this.itemContact=false
+ }
+ rebound(nx,ny,nz,depth,blocked){
+   const p=this.p,speed=-(p.vx*nx+p.vy*ny+p.vz*nz);
+   const deck=nz===1&&soloCubes.some(b=>Math.abs(p.z-halfHeight-b.h)<.08&&
+     Math.max(Math.abs(p.x-b.x),Math.abs(p.y-b.y))<=b.b+.09);
+   super.rebound(nx,ny,nz,depth,blocked);
+   if(this.active&&(this.itemContact||deck)&&hardImpact(speed,nz)){
+     this.inBox=false;this.tubeEntry=false;this.spiralStep=0;this.phaseNotice=null;
+     this.fall(this.random()<flipChance);
+     this.say("Hard hit · Falling",1)
+   }
+ }
+ tick(dt,axes=zeroAxes){
+   if(this.done)return;
+   if(!this.down)return super.tick(dt,axes);
+   if(this.started)this.time+=dt;
+   if(this.limit&&this.time>=this.limit-1e-8){this.time=this.limit;this.finish(false);return}
+   const landed=this.advanceFall(dt);
+   // A fall never scores a landing or a checkpoint.
+   if(landed){
+     this.say(this.down?(this.autonomous?"Flipped · Reset drone":"Flipped · Finish run"):
+       this.autonomous?"Upright · Ready for takeoff":"Upright · Take off to continue",4)
+   }
+   if(landed!==undefined)this.skillsTick(dt,false)
+ }
+}
+
 // RECF Fast Track v1.2, section 4.2. The two blue directions share a cap.
 // These values drive the in-flight score, scorecard and final total.
 const autoTasks={
@@ -296,7 +370,7 @@ function clearPlacement(p){
  return Number.isFinite(p.x+p.y+p.yaw)&&Math.abs(p.x)<=f.w-eduReach&&p.y>=eduReach&&p.y<=f.d-eduReach&&
    soloObstacles.every(o=>clearance(o,p)>=0);
 }
-class AutonomousFlight extends SkillsFlight{
+class AutonomousFlight extends SkillsRound{
  constructor(mode="practice",phase=1,config={}){
    super(mode,phase,config);
    this.programMode=this.autonomous=true;
@@ -318,7 +392,7 @@ class AutonomousFlight extends SkillsFlight{
  // Carry only completed work. Position, motion, partial crossings, provisional
  // landing and the spiral sequence belong to the previous launch.
  record(){
-   return {counts:{...this.counts},lifted:this.lifted,hits:this.hits,time:this.time,
+   return {counts:{...this.counts},lifted:this.lifted,hits:this.hits,crashes:this.crashes,time:this.time,
      started:this.started,resets:this.resets,openRun:this.openRun}
  }
  get eligible(){return this.mode==="timed"&&!this.openRun}

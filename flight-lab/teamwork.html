@@ -104,50 +104,7 @@
    <button data-do="red"><i></i>Red</button><button data-do="blue"><i></i>Blue</button>
    <button data-do="overhead"><i data-icon="map"></i>Map</button>
   </div>
-  <div id="reviewScore"><div><small>Alliance</small><b id="replayPts"></b></div><div><small>Time left</small><b id="replayLeft"></b></div></div>
-  <div id="reviewInfo">
-   <span id="focusPilot"></span><span><i data-icon="alt"></i><b id="replayAlt"></b></span>
-   <span><i data-icon="speed"></i><b id="replaySpeed"></b></span><span><i data-icon="impact"></i><b id="replayHits"></b></span>
-  </div>
-  <button id="routeMap" data-do="mapZoom" title="Show flight paths" aria-label="Expand flight paths">
-   <canvas width="960" height="960" id="reviewRadar"></canvas><i data-icon="expand"></i>
-  </button>
-  <div id="reviewChart">
-   <small id="chartTitle"></small>
-   <div><span>Altitude</span><b id="peakAlt"></b></div>
-   <div class="chartPlot"><canvas width="440" height="98" id="heightPlot" aria-label="Altitude over time"></canvas></div>
-   <div><span>Speed</span><b id="peakSpeed"></b></div>
-   <div class="chartPlot"><canvas width="440" height="98" id="speedPlot" aria-label="Speed over time"></canvas></div>
-   <p>Bright lines show the last 5 seconds of each flight path.</p>
-  </div>
-  <aside id="eventPanel" aria-label="Key plays"><small>Key plays</small><div id="eventList"></div></aside>
-  <div id="deckBar">
-   <div id="reviewLine">
-    <span id="replayTag"><i data-icon="reset"></i>Replay</span>
-    <span id="playTime"></span>
-    <div id="trackLine">
-     <div id="cueMarks" aria-hidden="true"></div>
-     <input type="range" id="playhead" min="0" step="0.01" value="0" max="90" aria-label="Elapsed replay time">
-    </div>
-    <span id="playLength"></span>
-   </div>
-   <div id="reviewActions">
-    <div id="transport">
-     <button data-do="rewind" title="Back 5 seconds (←)" aria-label="Back 5 seconds">−5s</button>
-     <button id="playToggle" class="primary" data-do="playback" aria-label="Pause replay"><i data-icon="pause"></i></button>
-     <button data-do="forward" title="Forward 5 seconds (→)" aria-label="Forward 5 seconds">+5s</button>
-     <select id="rate" aria-label="Playback speed">
-      <option value="0.25">0.25×</option><option value="0.5">0.5×</option><option selected value="1">1×</option><option value="2">2×</option>
-     </select>
-    </div>
-    <div id="jumpGroup">
-     <button id="prevPlay" data-do="previous" title="Previous event" aria-label="Previous event"><i data-icon="next"></i></button>
-     <select id="jumpPlay" aria-label="Jump to a play"></select>
-     <button id="nextPlay" data-do="next" title="Next event" aria-label="Next event"><i data-icon="next"></i></button>
-    </div>
-   </div>
-  </div>
- </div>
+<!--REVIEW--> </div>
  <div id="toast" role="status"></div>
 </main>
 <dialog id="sheet" aria-labelledby="heading"></dialog>

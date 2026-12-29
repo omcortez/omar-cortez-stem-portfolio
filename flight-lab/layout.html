@@ -72,6 +72,8 @@
  </div>
 </aside>
 <main id="stage" aria-label="Flight simulator">
+ <div id="skillCount" hidden role="status" aria-live="assertive"></div>
+ <div id="skillImpact" hidden role="status"></div>
  <canvas id="world" role="img" aria-label="Practice field and drone"></canvas>
  <div id="swarmHUD" hidden>
   <div class="swTop">
@@ -143,6 +145,18 @@
   <i data-icon="speed"></i>
  </button>
 </main>
+<dialog id="skillsCinema" aria-label="Skills replay">
+ <div id="cinemaHead"><b id="filmTitle">Skills replay</b><button data-do="return"><i data-icon="next"></i> Back</button></div>
+ <div id="screenBox">
+  <canvas id="film" aria-label="Recorded flight"></canvas>
+  <div id="review" role="region" aria-label="Playback controls" hidden>
+   <div id="reviewViews" role="group" aria-label="Replay camera">
+    <select id="soloView" aria-label="Flight camera"></select>
+    <button data-do="mapZoom" id="mapZoom"><i data-icon="map"></i> Map</button>
+   </div>
+<!--REVIEW-->  </div>
+ </div>
+</dialog>
 <dialog id="dialog" aria-labelledby="dialogName"><div class="head"><h1 id="dialogName"></h1><button class="icon" data-do="close" aria-label="Close dialog"><i data-icon="x"></i></button></div><div id="content"></div></dialog>
 <script src="editor/codemirror.js"></script>
 <script src="editor/python.js"></script>
