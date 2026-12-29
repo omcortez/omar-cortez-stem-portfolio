@@ -135,26 +135,57 @@ jobs:
           if-no-files-found: error
           retention-days: 14
       - name: Download exact approved narration from preview
-        if: github.event_name == 'workflow_dispatch' && inputs.mode == 'render'
+        if: (github.event_name == 'workflow_dispatch' && inputs.mode == 'render') || (github.event_name == 'push' && github.event.head_commit.message == 'Render approved Quick Start video')
         uses: actions/download-artifact@v7
         with:
           name: owl-flight-lab-narration-preview
           github-token: ${{ github.token }}
           repository: ${{ github.repository }}
-          run-id: ${{ inputs.audio_preview_run_id }}
+          run-id: ${{ inputs.audio_preview_run_id || '52419588945' }}
           path: youtube-studio/reviewed-audio/
       - name: Install recording browser
-        if: github.event_name == 'workflow_dispatch' && inputs.mode == 'render'
+        if: (github.event_name == 'workflow_dispatch' && inputs.mode == 'render') || (github.event_name == 'push' && github.event.head_commit.message == 'Render approved Quick Start video')
         run: python -m playwright install --with-deps chromium
       - name: Record and produce approved video
-        if: github.event_name == 'workflow_dispatch' && inputs.mode == 'render'
+        if: (github.event_name == 'workflow_dispatch' && inputs.mode == 'render') || (github.event_name == 'push' && github.event.head_commit.message == 'Render approved Quick Start video')
         env:
-          EPISODE: ${{ inputs.episode }}
-          NARRATOR: ${{ inputs.voice }}
+          EPISODE: ${{ inputs.episode || '07-quick-start' }}
+          NARRATOR: ${{ inputs.voice || 'gemini_puck' }}
           OWL_CUSTOM_EPISODE: ${{ inputs.script_json }}
         run: python youtube-studio/render.py --episode "$EPISODE" --approved --audio-approved --approved-audio-dir youtube-studio/reviewed-audio --voice "$NARRATOR" --site dist/flight-lab --output youtube-studio/output
+      - name: Verify Quick Start MP4 and action-first opening
+        if: github.event_name == 'push' && github.event.head_commit.message == 'Render approved Quick Start video'
+        run: |
+          python - <<'PYVERIFY'
+          import json, subprocess
+          from pathlib import Path
+          from PIL import Image, ImageChops, ImageStat
+          dest=Path("youtube-studio/output/07-quick-start")
+          video=dest/"short.mp4"
+          preview=Path("youtube-studio/reviewed-audio/07-quick-start/preview.wav")
+          def probe(path):
+              return json.loads(subprocess.check_output(["ffprobe","-v","error","-show_streams","-show_format","-of","json",str(path)]))
+          result=probe(video)
+          v=next(s for s in result["streams"] if s["codec_type"]=="video")
+          a=next(s for s in result["streams"] if s["codec_type"]=="audio")
+          seconds=float(probe(preview)["format"]["duration"])
+          assert (v["width"],v["height"])==(1080,1920)
+          assert abs(float(a["duration"])-seconds)<.15
+          assert abs(float(v["duration"])-seconds)<.65
+          for time,name in [(0,"a"),(.7,"b")]:
+              subprocess.check_call(["ffmpeg","-hide_banner","-loglevel","error","-y","-ss",str(time),"-i",str(video),"-frames:v","1","/tmp/quick-"+name+".png"])
+          a,b=(Image.open("/tmp/quick-"+n+".png").convert("RGB").crop((24,380,1056,1540)) for n in ("a","b"))
+          motion=sum(ImageStat.Stat(ImageChops.difference(a,b)).mean)/3
+          assert motion>.1, f"Opening did not move: {motion}"
+          checks=json.loads((dest/"capture-validation.json").read_text())
+          assert checks["skills_prelaunch"]["armed"] and not checks["skills_prelaunch"]["active"]
+          assert checks["skills_quick"]["score"]==5 and checks["skills_quick"]["hits"]==0
+          assert checks["teamwork_countdown"]["elapsed"]==0 and not checks["teamwork_countdown"]["active"]
+          assert checks["teamwork_launch"]["stage"]=="flying"
+          print(f"VERIFIED: 1080x1920, {seconds:.2f}s approved Puck audio, opening motion {motion:.2f}, legal grounded prelaunch and successful flight on both fields.")
+          PYVERIFY
       - name: Save upload-ready video package
-        if: github.event_name == 'workflow_dispatch' && inputs.mode == 'render'
+        if: (github.event_name == 'workflow_dispatch' && inputs.mode == 'render') || (github.event_name == 'push' && github.event.head_commit.message == 'Render approved Quick Start video')
         uses: actions/upload-artifact@v6
         with:
           name: owl-flight-lab-youtube
