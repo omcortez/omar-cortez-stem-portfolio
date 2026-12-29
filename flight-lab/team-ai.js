@@ -30,7 +30,7 @@ class TeamCrew{
    if(this.parking&&t.stage==="ready"){g.job="Parked";return}
    if(t.stage==="ready")t.action("take");
    if(t.stage!=="flying")return;
-   if(g.timed&&g.endgame){this.finish();return}
+   if(g.endgame){this.finish();return}
    this.work()
  }
  feed(side){

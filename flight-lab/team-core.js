@@ -2,6 +2,7 @@
 // RECF Mission 2027 setup 5.1, 5.8 and 5.10–13. Curves, downwash and switch
 // response are approximations for practice, not measurements of a specific kit.
 const southLine=6,northLine=26;
+const roundSeconds=90,warningSeconds=30,countInSeconds=3;
 const teamColors=["#ff5369","#3698ff"],roleNames=["Red pilot","Blue pilot","Red loader","Blue loader"];
 const teamGates=[
  {...soloRing(0,0,57,0,"#20d992"),x:7.85,y:17.35},
@@ -75,7 +76,7 @@ class TeamPilot extends SkillsFlight{
    const p=this.p,speed=-(nx*p.vx+ny*p.vy+nz*p.vz);
    const onCube=nz===1&&p.z>1&&p.z<2&&teamCubes.some(b=>Math.max(Math.abs(p.x-b.x),Math.abs(p.y-b.y))<b.b+.1);
    super.rebound(nx,ny,nz,depth,blocked);
-   if(!this.bot&&this.active&&(this.itemContact||onCube)&&speed>=(Math.abs(nz)>.8?2.15:3.15))this.fall(this.random()<.5)
+   if(!this.bot&&this.active&&(this.itemContact||onCube)&&speed>=(Math.abs(nz)>.8?2.15:3.15))this.fall(this.random()<.2)
  }
  fall(flip){
    if(!this.active)return;
@@ -200,8 +201,8 @@ function teamScore(s){
 }
 const ballAt=(i,d)=>({i,d,v:0,side:0,goal:false,lost:false});
 class TeamMatch{
- constructor(timed=false,random=Math.random){
-   this.random=random;this.timed=timed;this.elapsed=0;this.done=false;this.pilots=[new TeamPilot(0,random),new TeamPilot(1,random)];
+ constructor(matchRules=false,random=Math.random){
+   this.random=random;this.matchRules=matchRules;this.elapsed=0;this.done=false;this.pilots=[new TeamPilot(0,random),new TeamPilot(1,random)];
    this.supply=[18,18];this.fixtures=teamFixtures();
    for(const t of this.pilots)t.fixtures=this.fixtures;
    this.balls=[ballAt(1,6),ballAt(1,tracks[1].length-6),ballAt(2,6.06),ballAt(2,8.12)];
@@ -215,13 +216,18 @@ class TeamMatch{
    this.crew=robot>=0||loaders?new TeamCrew(this):null
  }
  get score(){return teamScore(this)}
- get endgame(){return !this.timed||this.elapsed>=60-1e-8}
+ // Practice opens the flight path early. Every round shares the same clock.
+ get secondsLeft(){return Math.max(0,Math.ceil(roundSeconds-this.elapsed-1e-8))}
+ get endgame(){return this.secondsLeft<=warningSeconds}
+ get pathOpen(){return !this.matchRules||this.endgame}
+ get countIn(){return this.state==="countdown"?Math.max(1,Math.ceil(this.countdown-1e-8)):0}
+ get warning(){return this.state==="live"&&this.endgame&&this.secondsLeft>warningSeconds-3}
  begin(){
    if(this.state==="lobby")this.state="preflight"
  }
  startTimer(){
    if(this.state!=="preflight")return false;
-   this.state=this.timed?"countdown":"live";this.countdown=this.timed?3:0;
+   this.state="countdown";this.countdown=countInSeconds;
    return true
  }
  get preparing(){return this.state==="preflight"||this.state==="countdown"}
@@ -253,18 +259,19 @@ class TeamMatch{
      for(let i=0;i<2;i++)if(i!==this.robot)this.pilots[i].prepare(dt,sticks[i]);
      if(this.state==="preflight")return;
      this.countdown-=dt;if(this.countdown>1e-8)return;
-     this.countdown=0;this.state="live";return
+     this.countdown=0;this.state="live";this.tape?.capture(this);return
    }
-   if(this.timed)dt=Math.min(dt,90-this.elapsed);
+   dt=Math.min(dt,roundSeconds-this.elapsed);
    this.crew?.update();
-   this.pilots.forEach((t,i)=>{t.window=this.endgame;t.tick(dt,i===this.robot?this.crew.input:sticks[i]||zeroAxes)});
+   this.pilots.forEach((t,i)=>{t.window=this.pathOpen;t.tick(dt,i===this.robot?this.crew.input:sticks[i]||zeroAxes)});
    this.separate();
    this.air(dt);
    this.elapsed+=dt;
-   if(this.timed&&this.elapsed>=90-1e-8){
-     this.elapsed=90;this.done=true;this.state="end";
+   if(this.elapsed>=roundSeconds-1e-8){
+     this.elapsed=roundSeconds;this.done=true;this.state="end";
      for(const t of this.pilots){t.engine=0;t.done=true}
    }
+   this.tape?.capture(this)
  }
  separate(){
    let [a,b]=this.pilots,p=a.p,q=b.p,dx=p.x-q.x,dy=p.y-q.y,r=hypot(dx,dy),gap=2*soloR-r;

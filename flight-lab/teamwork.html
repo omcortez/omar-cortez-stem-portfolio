@@ -15,6 +15,7 @@
  <span>Owl<span class="wordmark"> Flight Lab</span></span></a>
  <div id="crumb"><i data-icon="flag"></i><span>Fast Track</span><span class="slash">/</span>Teamwork</div>
  <nav>
+  <button id="backToRound" data-do="return" hidden><i data-icon="next"></i><b>Results</b></button>
   <button id="exit" hidden data-do="exit" title="Leave field">Leave</button>
   <button id="controls" data-do="controls" title="Flight controls" aria-label="Flight controls"><i data-icon="keyboard"></i><span>Controls</span></button>
   <button data-do="rules" title="How to play" aria-label="How to play"><i data-icon="book"></i><span>How to play</span></button>
@@ -29,7 +30,7 @@
   <section id="intro">
    <div class="tag"><i data-icon="flag"></i> Fast Track <span>•</span> Alliance mission</div>
    <h1>Teamwork</h1>
-   <p>Two drones. Four tracks. One shared score.</p>
+   <p>Two drones. Four tracks. 90 seconds.</p>
    <div id="lineup" role="group" aria-label="Single-device crew">
     <button data-do="crew-2" aria-pressed="true">AI crew</button>
     <button data-do="crew-1" aria-pressed="false">AI loaders</button>
@@ -40,6 +41,7 @@
     <button class="primary" data-do="practice"><i data-icon="play"></i>Practice</button>
     <button data-do="timed"><i data-icon="clock"></i>90 s match</button>
    </div>
+   <button data-do="replay" class="lastReplay" hidden><i data-icon="reset"></i>Watch last replay</button>
    <div class="divider">Online room · 2–4 players · Beta</div>
    <button id="host" data-do="host"><i data-icon="fleet"></i>Create room<i data-icon="next"></i></button>
    <form id="join"><input id="code" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" required maxlength="6" aria-label="Six-character room code" placeholder="Room code"><button type="submit">Join room</button></form>
@@ -53,6 +55,7 @@
    <div id="seats"></div>
    <label id="fillLabel"><input type="checkbox" id="fill" checked> Fill open seats with AI at launch</label>
    <button class="primary" id="ready" data-do="ready"></button>
+   <button data-do="replay" class="lastReplay" hidden><i data-icon="reset"></i>Watch last replay</button>
    <button data-do="exit">Leave room</button>
   </section>
   <div class="caption"><i data-icon="map"></i>Teamwork field <span>20 × 20 ft</span></div>
@@ -93,7 +96,57 @@
     <button class="primary" id="startTimer" data-do="start-timer" hidden><i data-icon="play"></i>Start timer<kbd>Enter</kbd></button>
     <div id="waitForHost" role="status" hidden>Waiting for the host to start</div>
   </div>
-  <div id="count" role="status" hidden></div>
+  <div id="count" role="status" aria-live="assertive" hidden></div>
+  <div id="clockWarning" role="alert" hidden><i data-icon="clock"></i>30 seconds left</div>
+ </div>
+ <div id="review" role="region" aria-label="Teamwork replay" hidden>
+  <div id="reviewViews" role="group" aria-label="Replay camera">
+   <button data-do="red"><i></i>Red</button><button data-do="blue"><i></i>Blue</button>
+   <button data-do="overhead"><i data-icon="map"></i>Map</button>
+  </div>
+  <div id="reviewScore"><div><small>Alliance</small><b id="replayPts"></b></div><div><small>Time left</small><b id="replayLeft"></b></div></div>
+  <div id="reviewInfo">
+   <span id="focusPilot"></span><span><i data-icon="alt"></i><b id="replayAlt"></b></span>
+   <span><i data-icon="speed"></i><b id="replaySpeed"></b></span><span><i data-icon="impact"></i><b id="replayHits"></b></span>
+  </div>
+  <button id="routeMap" data-do="mapZoom" title="Show flight paths" aria-label="Expand flight paths">
+   <canvas width="960" height="960" id="reviewRadar"></canvas><i data-icon="expand"></i>
+  </button>
+  <div id="reviewChart">
+   <small id="chartTitle"></small>
+   <div><span>Altitude</span><b id="peakAlt"></b></div>
+   <div class="chartPlot"><canvas width="440" height="98" id="heightPlot" aria-label="Altitude over time"></canvas></div>
+   <div><span>Speed</span><b id="peakSpeed"></b></div>
+   <div class="chartPlot"><canvas width="440" height="98" id="speedPlot" aria-label="Speed over time"></canvas></div>
+   <p>Bright lines show the last 5 seconds of each flight path.</p>
+  </div>
+  <aside id="eventPanel" aria-label="Key plays"><small>Key plays</small><div id="eventList"></div></aside>
+  <div id="deckBar">
+   <div id="reviewLine">
+    <span id="replayTag"><i data-icon="reset"></i>Replay</span>
+    <span id="playTime"></span>
+    <div id="trackLine">
+     <div id="cueMarks" aria-hidden="true"></div>
+     <input type="range" id="playhead" min="0" step="0.01" value="0" max="90" aria-label="Elapsed replay time">
+    </div>
+    <span id="playLength"></span>
+   </div>
+   <div id="reviewActions">
+    <div id="transport">
+     <button data-do="rewind" title="Back 5 seconds (←)" aria-label="Back 5 seconds">−5s</button>
+     <button id="playToggle" class="primary" data-do="playback" aria-label="Pause replay"><i data-icon="pause"></i></button>
+     <button data-do="forward" title="Forward 5 seconds (→)" aria-label="Forward 5 seconds">+5s</button>
+     <select id="rate" aria-label="Playback speed">
+      <option value="0.25">0.25×</option><option value="0.5">0.5×</option><option selected value="1">1×</option><option value="2">2×</option>
+     </select>
+    </div>
+    <div id="jumpGroup">
+     <button id="prevPlay" data-do="previous" title="Previous event" aria-label="Previous event"><i data-icon="next"></i></button>
+     <select id="jumpPlay" aria-label="Jump to a play"></select>
+     <button id="nextPlay" data-do="next" title="Next event" aria-label="Next event"><i data-icon="next"></i></button>
+    </div>
+   </div>
+  </div>
  </div>
  <div id="toast" role="status"></div>
 </main>

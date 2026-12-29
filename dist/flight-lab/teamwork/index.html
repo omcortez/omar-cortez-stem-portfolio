@@ -53,7 +53,7 @@ section button{width:100%;height:47px}
 #lineup button:hover,#orders button:hover{background:#20465c}
 #lineupHint{margin:9px 0 16px}
 #fillLabel{font-size:14px;margin-top:13px;gap:8px;cursor:pointer}
-#fill{accent-color:var(--a);min-height:0;width:17px;height:17px}
+#fill,#timerSounds{accent-color:var(--a);min-height:0;width:17px;height:17px}
 #partner{bottom:var(--gap);right:var(--gap);padding:13px 15px;width:235px}
 #job{display:block;margin:3px 0 7px;font-size:15px;letter-spacing:-.15px}
 #orders button{font-size:14px;border:var(--border);background:#1a3449;color:#ecf4fa;height:32px}
@@ -94,7 +94,29 @@ small{display:block;color:#b6cddb;white-space:nowrap;letter-spacing:1.15px;font-
 #bottom button.primary{background:var(--a);color:#06232d;font-size:16px}
 kbd{font:600 11px "Segoe UI",sans-serif;line-height:18px;border:1px solid #8ba5c338;padding:0 6px;display:inline-block;border-radius:5px;background:#9ac3e025}
 #bottom .primary kbd{background:#05263218;border-color:#05263232}
-#count{position:absolute;top:39%;color:#fff;text-shadow:0 6px 25px #000;font-size:76px;font-weight:800}
+#count,#clockWarning{position:absolute;left:50%;transform:translate(-50%,-50%);z-index:5;pointer-events:none;box-shadow:0 6px 24px #05142066}
+#count{
+ --dial:clamp(78px,21dvh,148px);top:46%;width:var(--dial);aspect-ratio:1;display:grid;place-items:center;
+ background:#071827f5;border-radius:50%;border:4px solid var(--a);color:white;
+ font-size:calc(var(--dial)*.6);font-weight:800;line-height:1;font-variant-numeric:tabular-nums
+}
+#count.go{background:var(--a);color:#061d2a;font-size:calc(var(--dial)*.34);border-color:#befff4}
+#clockWarning{
+ top:calc(var(--gap) + 113px);display:flex;align-items:center;gap:8px;white-space:nowrap;
+ background:#ffbf5b;border:1px solid #ffe0a0;color:#23180b;border-radius:12px;
+ padding:9px 17px;font-size:19px;font-weight:750
+}
+#board.finalSeconds #clock,#board.finalSeconds #timeLabel{color:#ffbf5b}
+#board.finalSeconds{border-color:#ffbf5bad}
+@media (max-height:570px) and (min-width:490px){
+ #clockWarning{top:38%;font-size:15px;padding:6px 11px}
+ #hud:has(#clockWarning:not([hidden])) #brief{visibility:hidden}
+ #count{top:49%}
+}
+@media (max-width:680px) and (min-height:571px),(max-width:489px){
+ #clockWarning{top:40%;font-size:16px;padding:7px 14px}
+ #count{top:49%;--dial:clamp(78px,16dvh,122px)}
+}
 #toast{bottom:100px;background:#071523ee;opacity:0;transition:opacity .12s;color:var(--a);padding:10px 17px;font-weight:640;text-align:center;pointer-events:none}#toast.active{opacity:1}
 dialog{margin:auto;width:495px;max-height:88vh;overflow:auto;padding:28px;background:#091927}dialog::backdrop{background:#03101bd4}
 dialog p{margin:6px 0 15px;font-size:14px}dialog .pair{margin-top:18px}
@@ -320,6 +342,171 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
    transform:translateX(-50%);padding:6px 9px;white-space:nowrap;width:max-content;color:var(--a)
  }
 }
+
+/* Replay keeps flight inputs off the screen while leaving the 3D field visible. */
+.reviewLink,.lastReplay{margin-top:12px;min-height:40px;width:100%;border-color:#3ab6ab;background:#124045;color:#7affe8}
+.reviewLink:hover,.lastReplay:hover{background:#18535a}
+.reviewLink svg,#playToggle i[data-icon=play] svg{fill:currentColor}
+.reviewing nav button:not(#backToRound):not([data-do=full]){display:none}
+#backToRound{background:#163245;color:var(--a);padding:0 13px;border:var(--border)}
+#backToRound i,#prevPlay i{transform:rotate(180deg)}
+#review{
+ --barH:115px;--pad:clamp(9px,1.25vw,20px);
+ position:absolute;inset:0;user-select:none;font-variant-numeric:tabular-nums;
+ background:linear-gradient(to bottom,#07152238,transparent 25%,transparent 70%,#04111d7d)
+}
+#review.overhead{background:radial-gradient(ellipse at center,#17344a,#06111e 76%)}
+#reviewViews,#reviewScore,#reviewInfo,#deckBar,#routeMap{
+ position:absolute;box-shadow:0 4px 22px #05111d42;background:#081929f5;border:var(--border);border-radius:13px
+}
+#reviewViews,#reviewScore,#reviewInfo,#reviewLine,#replayTag,#reviewActions,#transport,#jumpGroup,#reviewInfo span{
+ display:flex;align-items:center;gap:8px
+}
+#reviewViews,#reviewScore{top:var(--pad)}
+#reviewViews,#reviewInfo{left:var(--left)}
+#reviewViews{padding:4px;gap:3px}
+#reviewViews button{border-color:transparent;background:none;font-size:14px;min-height:36px;gap:7px;padding:0 13px}
+#reviewViews button:hover{background:#1b3448}
+#reviewViews button[aria-pressed=true]{background:#284258;border-color:#558299}
+#reviewViews button:not(:last-child) i{width:9px;height:9px;background:#ff6479;border-radius:50%}
+#reviewViews button[data-do=blue] i{background:#5ab1ff}
+#reviewViews i svg,#reviewInfo i svg{width:16px;height:16px}
+#reviewInfo{top:calc(var(--pad) + 54px);padding:9px 14px;gap:14px;font-size:13px;font-weight:700}
+#reviewInfo span{gap:5px}
+#reviewInfo i,#replayTag,#reviewScore div:first-child b{color:var(--a)}
+#reviewScore{right:var(--right);gap:17px;padding:10px 17px}
+#reviewScore div+div{border-left:var(--border);padding-left:17px}
+#reviewScore small{display:block;color:#bdd0df;font-size:10px}
+#reviewScore b{font-size:23px;letter-spacing:-.6px;line-height:1.14}
+#routeMap{bottom:calc(var(--barH) + var(--pad)*2 + var(--foot));left:var(--left);width:clamp(145px,17vw,210px);padding:0;display:block;overflow:hidden}
+#routeMap canvas{display:block;width:100%;height:auto}
+#routeMap i{position:absolute;right:6px;bottom:5px;color:#bdcfe3}
+.overhead #routeMap{
+ --mapTop:calc(var(--pad) + 98px);
+ top:var(--mapTop);bottom:auto;left:0;right:0;margin:0 auto;
+ width:96vw;height:calc(100% - var(--mapTop) - var(--barH) - var(--pad) - 9px - var(--foot));
+ box-shadow:none;background:none;border:none
+}
+.overhead #routeMap canvas{width:100%;height:100%;object-fit:contain}
+.overhead #routeMap i{display:none}
+#deckBar{
+ bottom:calc(var(--pad) + var(--foot));left:var(--left);right:var(--right);margin:0 auto;
+ height:var(--barH);max-width:965px;padding:11px 20px 14px;
+ display:flex;flex-direction:column;justify-content:space-between
+}
+#reviewLine{gap:13px;font-size:14px;font-weight:650}
+#reviewLine #playLength{color:#b3c8d8}
+#replayTag{font-size:11px;font-weight:800;letter-spacing:1.6px;text-transform:uppercase}
+#replayTag i svg{width:16px}
+#trackLine{flex:1;position:relative;height:40px}
+#playhead{display:block;cursor:pointer;appearance:none;-webkit-appearance:none;margin:0;border:0;border-radius:4px;width:100%;height:40px;min-height:0;padding:0;touch-action:none;background:none;accent-color:var(--a)}
+#playhead::-webkit-slider-runnable-track{height:6px;border-radius:4px;background:linear-gradient(to right,var(--a) var(--played),#37546a var(--played))}
+#playhead::-webkit-slider-thumb{appearance:none;width:16px;height:16px;border-radius:50%;background:#efffff;margin-top:-5px;box-shadow:0 0 0 3px #56f3d646,0 0 5px #071b24}
+#playhead::-moz-range-track{height:6px;border-radius:4px;background:#37546a}
+#playhead::-moz-range-progress{height:6px;background:var(--a)}
+#playhead::-moz-range-thumb{width:16px;height:16px;background:white;border-radius:50%;border:0}
+#cueMarks{position:absolute;pointer-events:none;inset:2px 8px auto}
+#cueMarks i{position:absolute;top:2px;transform:translateX(-50%);width:3px;height:8px;border-radius:3px;background:#b7d7f0}
+#cueMarks [data-kind=score]{background:var(--a)}
+#cueMarks [data-kind=crash]{background:#ff7784;width:6px}
+#cueMarks [data-kind=contact],#cueMarks [data-kind=clock]{background:#ffc067}
+#reviewActions{justify-content:space-between}
+#reviewActions button,#reviewActions select{font-size:14px;min-height:41px;padding:0 12px}
+#reviewActions select{height:41px}
+#playToggle{min-width:55px}
+#reviewActions #rate{margin-left:5px;padding:0 6px;width:84px}
+#jumpGroup{min-width:0;width:400px;gap:6px}
+#jumpGroup button{padding:0 9px}
+#jumpPlay{flex:1;background:#11283a;text-overflow:ellipsis}
+#jumpPlay[data-kind=crash]{color:#ff9ca5}
+#jumpPlay[data-kind=score]{color:#68ebd7}
+#jumpPlay[data-kind=clock],#jumpPlay[data-kind=contact]{color:#ffcb85}
+#jumpPlay option{color:#f2f7ff}
+@media(min-width:980px) and (min-height:540px){
+ .overhead #routeMap{--mapTop:var(--pad);max-width:calc(100vw - 570px)}
+ .overhead #reviewInfo{align-items:flex-start;flex-direction:column;gap:9px}
+}
+@media(max-width:815px),(max-height:530px){
+ #review{--barH:94px;--pad:8px}
+ #deckBar{padding:3px 10px 8px}
+ #reviewLine{gap:8px;font-size:13px}
+ #reviewActions button,#reviewActions select{font-size:12px;min-height:36px;padding:0 9px;height:36px}
+ #reviewActions #rate{margin:0;width:68px}
+ #reviewActions #playToggle{min-width:40px}
+ #reviewViews button{padding:0 9px;min-height:32px;font-size:13px}
+ #reviewInfo{top:calc(var(--pad) + 46px);font-size:12px;gap:9px;padding:7px 10px}
+ #reviewScore{padding:6px 10px;gap:10px}
+ #reviewScore div+div{padding-left:10px}
+ #reviewScore b{font-size:18px}
+ #reviewScore small{font-size:9px;letter-spacing:.5px}
+ #transport,#jumpGroup{gap:4px}
+ #review:not(.overhead) #routeMap{display:none}
+}
+@media(max-height:530px) and (min-width:620px){
+ #review{--barH:81px}
+ #reviewLine{height:36px}
+ .overhead #routeMap{--mapTop:var(--pad);max-width:calc(100vw - 455px)}
+ .overhead #reviewInfo{flex-direction:column;align-items:flex-start;gap:4px}
+}
+@media(max-width:619px){
+ #review{--barH:137px}
+ #reviewViews{gap:0;left:7px;padding:2px}
+ #reviewViews button{font-size:12px;padding:0 7px;gap:4px}
+ #reviewScore{right:7px;gap:6px;padding:4px 7px}
+ #reviewScore div+div{padding-left:6px}
+ #reviewScore b{font-size:16px}
+ #reviewScore small{font-size:8px}
+ #reviewInfo{left:7px;right:7px;justify-content:space-between;gap:3px;top:52px;padding:6px 9px}
+ #reviewActions{flex-direction:column;gap:5px}
+ #reviewActions #transport{width:100%;justify-content:space-evenly}
+ #transport button{flex:1}
+ #jumpGroup{width:100%}
+ #reviewActions #jumpPlay{padding:0 6px}
+ #replayTag{display:none}
+ #reviewLine{height:39px}
+ #deckBar{left:9px;right:9px}
+ .overhead #routeMap{--mapTop:88px}
+ .reviewing #crumb{display:flex;font-size:0;color:var(--a)}
+ .reviewing #crumb i{display:none}
+ .reviewing #crumb:after{content:"Replay";font-size:13px}
+}
+@media(max-width:380px){
+ #reviewViews i,#reviewInfo i{display:none}
+ #reviewInfo{font-size:11px}
+ #reviewViews button{padding:0 6px}
+}
+#eventPanel,#reviewChart{display:none}
+@media(pointer:fine){
+ #cueMarks i{cursor:pointer;pointer-events:auto}
+ #cueMarks i:before{content:"";position:absolute;inset:-4px -3px -1px}
+ #cueMarks i:hover{outline:2px solid #fff}
+}
+@media(min-width:980px) and (min-height:540px){
+ .overhead #eventPanel,.overhead #reviewChart{
+   position:absolute;border-radius:13px;border:var(--border);width:240px;padding:13px;
+   background:#0a1b2bf2;display:flex;flex-direction:column;gap:8px
+ }
+ .overhead #eventPanel{right:var(--right);top:calc(var(--pad) + 74px);bottom:calc(var(--pad) + var(--barH) + 10px + var(--foot))}
+ #eventPanel small,#chartTitle{color:#b4cddf}
+ #eventList{position:relative;overflow:auto;scrollbar-width:thin;scrollbar-color:#3c637a transparent}
+ #eventList button{
+   font-size:12px;background:transparent;border:1px solid transparent;white-space:normal;
+   width:100%;padding:6px 5px;justify-content:flex-start;text-align:left;min-height:36px;line-height:1.3
+ }
+ #eventList time{color:#a7c6de;font-size:11px;font-weight:500}
+ #eventList button[data-kind=crash]{color:#ff9ca5}
+ #eventList button[data-kind=contact],#eventList button[data-kind=clock]{color:#ffcb85}
+ #eventList button[data-kind=score]{color:#65f5d9}
+ #eventList button:hover{background:#172f43}
+ #eventList button[aria-current]{background:#1e3f56;border-color:#497289}
+ .overhead #reviewChart{left:var(--left);top:calc(var(--pad) + 188px);gap:6px;font-size:12px}
+ #reviewChart div{display:flex;justify-content:space-between}
+ #reviewChart p{font-size:12px;margin:2px 0 0;line-height:1.4}
+ .chartPlot{position:relative;background:#102739;border-radius:3px;overflow:hidden}
+ .chartPlot canvas{width:100%;display:block}
+ .chartPlot:after{content:"";position:absolute;left:clamp(0px,var(--progress),calc(100% - 2px));top:0;bottom:0;width:2px;background:#eaf3ff}
+}
+@media(max-height:650px){.overhead #reviewChart{display:none}}
 </style>
 </head>
 <body>
@@ -329,6 +516,7 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
  <span>Owl<span class="wordmark"> Flight Lab</span></span></a>
  <div id="crumb"><i data-icon="flag"></i><span>Fast Track</span><span class="slash">/</span>Teamwork</div>
  <nav>
+  <button id="backToRound" data-do="return" hidden><i data-icon="next"></i><b>Results</b></button>
   <button id="exit" hidden data-do="exit" title="Leave field">Leave</button>
   <button id="controls" data-do="controls" title="Flight controls" aria-label="Flight controls"><i data-icon="keyboard"></i><span>Controls</span></button>
   <button data-do="rules" title="How to play" aria-label="How to play"><i data-icon="book"></i><span>How to play</span></button>
@@ -343,7 +531,7 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
   <section id="intro">
    <div class="tag"><i data-icon="flag"></i> Fast Track <span>•</span> Alliance mission</div>
    <h1>Teamwork</h1>
-   <p>Two drones. Four tracks. One shared score.</p>
+   <p>Two drones. Four tracks. 90 seconds.</p>
    <div id="lineup" role="group" aria-label="Single-device crew">
     <button data-do="crew-2" aria-pressed="true">AI crew</button>
     <button data-do="crew-1" aria-pressed="false">AI loaders</button>
@@ -354,6 +542,7 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
     <button class="primary" data-do="practice"><i data-icon="play"></i>Practice</button>
     <button data-do="timed"><i data-icon="clock"></i>90 s match</button>
    </div>
+   <button data-do="replay" class="lastReplay" hidden><i data-icon="reset"></i>Watch last replay</button>
    <div class="divider">Online room · 2–4 players · Beta</div>
    <button id="host" data-do="host"><i data-icon="fleet"></i>Create room<i data-icon="next"></i></button>
    <form id="join"><input id="code" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" required maxlength="6" aria-label="Six-character room code" placeholder="Room code"><button type="submit">Join room</button></form>
@@ -367,6 +556,7 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
    <div id="seats"></div>
    <label id="fillLabel"><input type="checkbox" id="fill" checked> Fill open seats with AI at launch</label>
    <button class="primary" id="ready" data-do="ready"></button>
+   <button data-do="replay" class="lastReplay" hidden><i data-icon="reset"></i>Watch last replay</button>
    <button data-do="exit">Leave room</button>
   </section>
   <div class="caption"><i data-icon="map"></i>Teamwork field <span>20 × 20 ft</span></div>
@@ -407,7 +597,57 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
     <button class="primary" id="startTimer" data-do="start-timer" hidden><i data-icon="play"></i>Start timer<kbd>Enter</kbd></button>
     <div id="waitForHost" role="status" hidden>Waiting for the host to start</div>
   </div>
-  <div id="count" role="status" hidden></div>
+  <div id="count" role="status" aria-live="assertive" hidden></div>
+  <div id="clockWarning" role="alert" hidden><i data-icon="clock"></i>30 seconds left</div>
+ </div>
+ <div id="review" role="region" aria-label="Teamwork replay" hidden>
+  <div id="reviewViews" role="group" aria-label="Replay camera">
+   <button data-do="red"><i></i>Red</button><button data-do="blue"><i></i>Blue</button>
+   <button data-do="overhead"><i data-icon="map"></i>Map</button>
+  </div>
+  <div id="reviewScore"><div><small>Alliance</small><b id="replayPts"></b></div><div><small>Time left</small><b id="replayLeft"></b></div></div>
+  <div id="reviewInfo">
+   <span id="focusPilot"></span><span><i data-icon="alt"></i><b id="replayAlt"></b></span>
+   <span><i data-icon="speed"></i><b id="replaySpeed"></b></span><span><i data-icon="impact"></i><b id="replayHits"></b></span>
+  </div>
+  <button id="routeMap" data-do="mapZoom" title="Show flight paths" aria-label="Expand flight paths">
+   <canvas width="960" height="960" id="reviewRadar"></canvas><i data-icon="expand"></i>
+  </button>
+  <div id="reviewChart">
+   <small id="chartTitle"></small>
+   <div><span>Altitude</span><b id="peakAlt"></b></div>
+   <div class="chartPlot"><canvas width="440" height="98" id="heightPlot" aria-label="Altitude over time"></canvas></div>
+   <div><span>Speed</span><b id="peakSpeed"></b></div>
+   <div class="chartPlot"><canvas width="440" height="98" id="speedPlot" aria-label="Speed over time"></canvas></div>
+   <p>Bright lines show the last 5 seconds of each flight path.</p>
+  </div>
+  <aside id="eventPanel" aria-label="Key plays"><small>Key plays</small><div id="eventList"></div></aside>
+  <div id="deckBar">
+   <div id="reviewLine">
+    <span id="replayTag"><i data-icon="reset"></i>Replay</span>
+    <span id="playTime"></span>
+    <div id="trackLine">
+     <div id="cueMarks" aria-hidden="true"></div>
+     <input type="range" id="playhead" min="0" step="0.01" value="0" max="90" aria-label="Elapsed replay time">
+    </div>
+    <span id="playLength"></span>
+   </div>
+   <div id="reviewActions">
+    <div id="transport">
+     <button data-do="rewind" title="Back 5 seconds (←)" aria-label="Back 5 seconds">−5s</button>
+     <button id="playToggle" class="primary" data-do="playback" aria-label="Pause replay"><i data-icon="pause"></i></button>
+     <button data-do="forward" title="Forward 5 seconds (→)" aria-label="Forward 5 seconds">+5s</button>
+     <select id="rate" aria-label="Playback speed">
+      <option value="0.25">0.25×</option><option value="0.5">0.5×</option><option selected value="1">1×</option><option value="2">2×</option>
+     </select>
+    </div>
+    <div id="jumpGroup">
+     <button id="prevPlay" data-do="previous" title="Previous event" aria-label="Previous event"><i data-icon="next"></i></button>
+     <select id="jumpPlay" aria-label="Jump to a play"></select>
+     <button id="nextPlay" data-do="next" title="Next event" aria-label="Next event"><i data-icon="next"></i></button>
+    </div>
+   </div>
+  </div>
  </div>
  <div id="toast" role="status"></div>
 </main>
@@ -2391,6 +2631,7 @@ function bindTouchSticks(allowed=()=>true){
 // RECF Mission 2027 setup 5.1, 5.8 and 5.10–13. Curves, downwash and switch
 // response are approximations for practice, not measurements of a specific kit.
 const southLine=6,northLine=26;
+const roundSeconds=90,warningSeconds=30,countInSeconds=3;
 const teamColors=["#ff5369","#3698ff"],roleNames=["Red pilot","Blue pilot","Red loader","Blue loader"];
 const teamGates=[
  {...soloRing(0,0,57,0,"#20d992"),x:7.85,y:17.35},
@@ -2464,7 +2705,7 @@ class TeamPilot extends SkillsFlight{
    const p=this.p,speed=-(nx*p.vx+ny*p.vy+nz*p.vz);
    const onCube=nz===1&&p.z>1&&p.z<2&&teamCubes.some(b=>Math.max(Math.abs(p.x-b.x),Math.abs(p.y-b.y))<b.b+.1);
    super.rebound(nx,ny,nz,depth,blocked);
-   if(!this.bot&&this.active&&(this.itemContact||onCube)&&speed>=(Math.abs(nz)>.8?2.15:3.15))this.fall(this.random()<.5)
+   if(!this.bot&&this.active&&(this.itemContact||onCube)&&speed>=(Math.abs(nz)>.8?2.15:3.15))this.fall(this.random()<.2)
  }
  fall(flip){
    if(!this.active)return;
@@ -2589,8 +2830,8 @@ function teamScore(s){
 }
 const ballAt=(i,d)=>({i,d,v:0,side:0,goal:false,lost:false});
 class TeamMatch{
- constructor(timed=false,random=Math.random){
-   this.random=random;this.timed=timed;this.elapsed=0;this.done=false;this.pilots=[new TeamPilot(0,random),new TeamPilot(1,random)];
+ constructor(matchRules=false,random=Math.random){
+   this.random=random;this.matchRules=matchRules;this.elapsed=0;this.done=false;this.pilots=[new TeamPilot(0,random),new TeamPilot(1,random)];
    this.supply=[18,18];this.fixtures=teamFixtures();
    for(const t of this.pilots)t.fixtures=this.fixtures;
    this.balls=[ballAt(1,6),ballAt(1,tracks[1].length-6),ballAt(2,6.06),ballAt(2,8.12)];
@@ -2604,13 +2845,18 @@ class TeamMatch{
    this.crew=robot>=0||loaders?new TeamCrew(this):null
  }
  get score(){return teamScore(this)}
- get endgame(){return !this.timed||this.elapsed>=60-1e-8}
+ // Practice opens the flight path early. Every round shares the same clock.
+ get secondsLeft(){return Math.max(0,Math.ceil(roundSeconds-this.elapsed-1e-8))}
+ get endgame(){return this.secondsLeft<=warningSeconds}
+ get pathOpen(){return !this.matchRules||this.endgame}
+ get countIn(){return this.state==="countdown"?Math.max(1,Math.ceil(this.countdown-1e-8)):0}
+ get warning(){return this.state==="live"&&this.endgame&&this.secondsLeft>warningSeconds-3}
  begin(){
    if(this.state==="lobby")this.state="preflight"
  }
  startTimer(){
    if(this.state!=="preflight")return false;
-   this.state=this.timed?"countdown":"live";this.countdown=this.timed?3:0;
+   this.state="countdown";this.countdown=countInSeconds;
    return true
  }
  get preparing(){return this.state==="preflight"||this.state==="countdown"}
@@ -2642,18 +2888,19 @@ class TeamMatch{
      for(let i=0;i<2;i++)if(i!==this.robot)this.pilots[i].prepare(dt,sticks[i]);
      if(this.state==="preflight")return;
      this.countdown-=dt;if(this.countdown>1e-8)return;
-     this.countdown=0;this.state="live";return
+     this.countdown=0;this.state="live";this.tape?.capture(this);return
    }
-   if(this.timed)dt=Math.min(dt,90-this.elapsed);
+   dt=Math.min(dt,roundSeconds-this.elapsed);
    this.crew?.update();
-   this.pilots.forEach((t,i)=>{t.window=this.endgame;t.tick(dt,i===this.robot?this.crew.input:sticks[i]||zeroAxes)});
+   this.pilots.forEach((t,i)=>{t.window=this.pathOpen;t.tick(dt,i===this.robot?this.crew.input:sticks[i]||zeroAxes)});
    this.separate();
    this.air(dt);
    this.elapsed+=dt;
-   if(this.timed&&this.elapsed>=90-1e-8){
-     this.elapsed=90;this.done=true;this.state="end";
+   if(this.elapsed>=roundSeconds-1e-8){
+     this.elapsed=roundSeconds;this.done=true;this.state="end";
      for(const t of this.pilots){t.engine=0;t.done=true}
    }
+   this.tape?.capture(this)
  }
  separate(){
    let [a,b]=this.pilots,p=a.p,q=b.p,dx=p.x-q.x,dy=p.y-q.y,r=hypot(dx,dy),gap=2*soloR-r;
@@ -2740,7 +2987,7 @@ class TeamCrew{
    if(this.parking&&t.stage==="ready"){g.job="Parked";return}
    if(t.stage==="ready")t.action("take");
    if(t.stage!=="flying")return;
-   if(g.timed&&g.endgame){this.finish();return}
+   if(g.endgame){this.finish();return}
    this.work()
  }
  feed(side){
@@ -3082,7 +3329,7 @@ class TeamCamera extends Camera{
  }
 }
 // Station map stays north-up. It shows exact track position even behind an arch.
-function drawRadar(canvas,s,seat,placement,free){
+function drawRadar(canvas,s,seat,placement,free,review=null){
  const c=canvas.getContext("2d"),size=canvas.width;
  c.setTransform(size/240,0,0,size/240,0,0);c.clearRect(0,0,240,240);
  const X=x=>120+x*10,Y=y=>271-10*y;
@@ -3106,6 +3353,22 @@ function drawRadar(canvas,s,seat,placement,free){
  for(const b of s.balls)if(!b.goal&&!b.lost){let q=tracks[b.i].point(b.d);point(q.x,q.y,2.7,"#ffde32")}
  for(const g of teamGates)line(g.x-(g.arch?4.2:1.24),g.y,g.x+(g.arch?4.2:1.24),g.y,g.color,3.4);
  if(free)trackXs.forEach((x,i)=>line(x-.42,northLine-placement,x+.42,northLine-placement,free[i]?cyan:"#fa7959",1.85));
+ if(review){
+   // Dim both routes up to the playhead and emphasize the last five seconds.
+   c.save();c.lineCap="round";c.lineJoin="round";
+   for(const id of [1-seat,seat]){
+     c.strokeStyle=id?"#71c9ff":"#ff8291";
+     for(const recent of [false,true]){
+       c.beginPath();c.globalAlpha=recent?.96:.38;c.lineWidth=recent?2.4:1.35;
+       for(let j=recent?Math.max(0,review.index-52):0;j<=review.index;j++){
+         const frame=review.tape.frames[j];if(recent&&frame.time<review.time-5)continue;
+         const p=frame.data[4][id];c.lineTo(X(p[0]),Y(p[1]))
+       }
+       const p=s.pilots[id].p;c.lineTo(X(p.x),Y(p.y));c.stroke()
+     }
+   }
+   c.restore()
+ }
  if(seat<2)point(s.pilots[seat].walk,5.1,3.6,ice);
  for(const a of s.pilots){
    const {x,y,yaw}=a.p;
@@ -3125,11 +3388,17 @@ const roomCodeOK=s=>typeof s==="string"&&s.length===6&&[...s].every(k=>roomAlpha
 const cleanAxes=a=>Array.isArray(a)&&a.length===4&&a.every(Number.isFinite)?a.map(x=>clamp(x,-1,1)):zeroAxes;
 const packedPose=["x","y","z","yaw","pitch","roll","vx","vy","vz"];
 const round3=x=>Math.round(x*1000)/1000;
+// Keep a ball just short of a zone outside it, even after repeated replays.
+// Repacking a four-decimal sample such as 4.3885 must preserve that sample.
+function trackPosition(d){
+ const scaled=d*10000;
+ return Math.round(scaled)/10000===d?d:Math.floor(scaled)/10000
+}
 function packMatch(g){
  return [g.state,round3(g.elapsed),round3(g.countdown),g.supply,
  g.pilots.map(t=>[...packedPose.map(k=>round3(t.p[k])),t.stage,t.speedLevel,+t.headless,t.path,+t.armed,round3(t.walk),t.hits,round3(t.impact),+t.around,t.crashes]),
  g.fixtures.map(f=>[round3(f.open),+f.cleared]),
- g.balls.map(b=>[b.i,Math.floor(b.d*10000)/10000,+b.goal,+b.lost]),
+ g.balls.map(b=>[b.i,trackPosition(b.d),+b.goal,+b.lost]),
  [g.robot,g.loaders,g.priority,crewJobs.indexOf(g.job),g.track,...g.loading]]
 }
 function restoreMatch(g,data){
@@ -3148,7 +3417,7 @@ function restoreMatch(g,data){
    if(jump||state!=="live"||a[9]==="flipped")Object.assign(t.p,t.nextPose);
    if(a[18]&&a[9]==="ready"&&(t.stage!=="ready"||a[18]!==t.crashes))t.recoveredAt=time;
    t.bot=i===g.robot;t.crashes=a[18];
-   t.stage=a[9];t.setSpeed(a[10]);t.headless=!!a[11];t.path=a[12];t.armed=!!a[13];t.walk=a[14];t.hits=a[15];t.impact=a[16];t.around=!!a[17];t.window=g.endgame;t.clock=time;
+   t.stage=a[9];t.setSpeed(a[10]);t.headless=!!a[11];t.path=a[12];t.armed=!!a[13];t.walk=a[14];t.hits=a[15];t.impact=a[16];t.around=!!a[17];t.window=g.pathOpen;t.clock=time;
  });
  objects.forEach(([open,cleared],i)=>Object.assign(g.fixtures[i],{open,cleared:!!cleared}));
  g.balls=balls.map(([i,d,goal,lost])=>({...ballAt(i,d),goal:!!goal,lost:!!lost}));
@@ -3291,6 +3560,7 @@ class TeamRoom{
    if(kind==="state"){
      const prev=this.game.state;
      if(!restoreMatch(this.game,v))return;
+     this.game.tape?.capture(this.game,v);
      this.updated=performance.now();
      if(this.game.state!==prev)this.change()
    }
@@ -3310,10 +3580,107 @@ class TeamRoom{
  }
 }
 
+// Record field state at 10 Hz in the tab. A guest samples the host packets it
+// already receives. The recorder never sends video or any additional packets.
+class TeamTape{
+ constructor(matchRules){
+   this.matchRules=matchRules;
+   this.frames=[];this.events=[];this.bucket=-1
+ }
+ get duration(){return this.frames.at(-1)?.time??0}
+ capture(g,packet){
+   if(g.state!=="live"&&g.state!=="end")return;
+   const bucket=Math.floor(g.elapsed*10+1e-6);
+   if(bucket<=this.bucket||bucket>roundSeconds*10||g.elapsed<0)return;
+   this.bucket=bucket;
+   const snap=packet||packMatch(g);
+   // packMatch returns a reference to the live supply. Own a copy on the tape.
+   const data=snap.slice();data[3]=snap[3].slice();
+   const frame={time:data[1],data,score:g.score};
+   const prev=this.frames.at(-1);
+   this.frames.push(frame);
+   if(prev)this.mark(prev,frame)
+ }
+ mark(prev,now){
+   const a=prev.data,b=now.data,s=now.score,last=prev.score;
+   const add=(kind,label,pilot=-1,time=now.time)=>this.events.push({time,kind,label,pilot});
+   const threshold=roundSeconds-warningSeconds;
+   if(prev.time<threshold&&now.time>=threshold)add("clock","Final 30 seconds",-1,threshold);
+   for(let id=0;id<2;id++){
+     const p=a[4][id],q=b[4][id],name=id?"Blue":"Red";
+     if(q[18]>p[18])add("crash",name+" hard hit",id);
+     else if(q[15]>p[15])add("contact",name+" contact",id);
+     if(p[9]==="falling"&&q[9]!=="falling")add("crash",name+(q[9]==="flipped"?" flipped":" landed upright"),id);
+     if(q[12]>p[12])add("gate",name+" gate "+q[12]+" of 5",id)
+   }
+   if(s.lost>last.lost)add("contact","Ball lost");
+   const delta=s.total-last.total;
+   if(delta||s.balls!==last.balls){
+     const goals=s.goals.flatMap((n,i)=>n>last.goals[i]?[i+1]:[]);
+     const reason=goals.length?"Goal "+goals.join(" + "):s.bags!==last.bags?"Bean bag":
+       s.path!==last.path?"Flight path":s.landing!==last.landing?"Cube landing":"Scoring zone";
+     const pilot=s.path!==last.path?b[4].findIndex((p,i)=>p[12]===5&&a[4][i][12]!==5):
+       s.landing!==last.landing?b[4].findIndex((p,i)=>p[9]!==a[4][i][9]&&p[2]>1):-1;
+     add("score",reason+" · "+(delta>0?"+":"")+delta+(Math.abs(delta)===1?" pt":" pts"),pilot)
+   }
+ }
+}
+// Read-only playback. Rebuild discrete state from the earlier sample and
+// interpolate movement only. A seek never reruns AI, physics or scoring.
+class TeamPlayback{
+ constructor(tape,pilot){
+   this.tape=tape;this.sim=new TeamMatch(tape.matchRules);
+   this.pilot=pilot;this.map=false;this.index=-1;this.time=0;
+   this.rate=1;this.playing=true;this.event=-1;
+   this.seek(0)
+ }
+ seek(seconds){
+   const {frames,events,duration}=this.tape;
+   this.time=clamp(seconds,0,duration);
+   if(this.time===duration)this.playing=false;
+   let lo=0,hi=frames.length;
+   while(lo+1<hi){
+     const mid=(lo+hi)>>1;
+     if(frames[mid].time<=this.time)lo=mid;
+     else hi=mid
+   }
+   const first=frames[lo],next=frames[lo+1]||first,g=this.sim;
+   const mix=next===first?0:clamp((this.time-first.time)/(next.time-first.time),0,1);
+   if(this.index!==lo){
+     this.index=lo;
+     restoreMatch(g,first.data)
+   }
+   this.event=events.findLastIndex(e=>e.time<=this.time);
+   this.score=first.score;g.elapsed=this.time;
+   for(const [i,t] of g.pilots.entries()){
+     const a=first.data[4][i],b=next.data[4][i];
+     for(let k=0;k<packedPose.length;k++){
+       const field=packedPose[k],delta=b[k]-a[k];
+       t.p[field]=a[k]+mix*(field==="yaw"?normalize(delta):delta)
+     }
+     t.walk=lerp(a[14],b[14],mix);t.clock=this.time;
+     t.engine=g.done?0:t.active?1:t.armed?.4:0;
+     t.blades=t.engine?this.time*(t.armed?26:68):0;
+     t.impact=Math.max(0,a[16]-Math.max(0,this.time-first.time))
+   }
+   g.fixtures.forEach((f,i)=>f.open=lerp(first.data[5][i][0],next.data[5][i][0],mix));
+   g.balls.forEach((b,i)=>b.d=lerp(first.data[6][i][1],next.data[6][i]?.[1]??first.data[6][i][1],mix))
+ }
+ jump(index){
+   const event=this.tape.events[index];if(!event)return;
+   this.playing=false;
+   if(event.pilot>=0)this.pilot=event.pilot;
+   this.seek(event.time);this.event=index
+ }
+ advance(dt){if(this.playing)this.seek(this.time+dt*this.rate)}
+}
+
 const view=new TeamCamera($("arena")),dialog=$("sheet"),slider=$("distance").querySelector("input");
 let game=new TeamMatch(),seat=0,sim=game.pilots[0],room=null,page="",inField=false;
-let lastFrame=performance.now(),remainder=0,renderAt=-1,hudAt=-1,toastTimer=0,announced=false;
+let lastFrame=performance.now(),remainder=0,renderAt=-1,hudAt=-1,toastTimer=0;
+let lastCue="",timerAudio=null,timerSounds=true;
 let localPause=false,changed=true,lineup=2;
+let review=null,lastTape=null;
 const txt=(id,v)=>{const el=$(id);if(el.textContent!==String(v))el.textContent=v};
 const html=(id,v)=>{const el=$(id);if(el.dataset.mark!==v){el.innerHTML=v;el.dataset.mark=v}};
 const btn=(action,label,cls="")=>'<button class="'+cls+'" data-do="'+action+'">'+label+'</button>';
@@ -3329,6 +3696,42 @@ for(const mapping of eduActions){
 function toast(msg){
  clearTimeout(toastTimer);txt("toast",msg);$("toast").classList.add("active");
  toastTimer=setTimeout(()=>$("toast").classList.remove("active"),2350)
+}
+// Audio is optional. The host clock drives all cues, including guest displays.
+function enableTimerAudio(){
+ if(!timerSounds||!window.AudioContext)return;
+ try{
+   timerAudio??=new AudioContext();
+   if(timerAudio.state==="suspended")timerAudio.resume().catch(()=>{})
+ }catch{}
+}
+function timerBeep(hz,seconds,delay=0){
+ const ctx=timerAudio;
+ if(!timerSounds||ctx?.state!=="running")return;
+ const tone=ctx.createOscillator(),gain=ctx.createGain(),at=ctx.currentTime+delay;
+ tone.frequency.value=hz;
+ gain.gain.setValueAtTime(0,at);
+ gain.gain.linearRampToValueAtTime(.10,at+.008);
+ gain.gain.setValueAtTime(.10,at+seconds-.03);
+ gain.gain.linearRampToValueAtTime(0,at+seconds);
+ tone.connect(gain).connect(ctx.destination);tone.start(at);tone.stop(at+seconds)
+}
+function timerHud(){
+ const live=game.state==="live",go=live&&game.elapsed<.7;
+ const cue=game.countIn|| (go?"GO":game.warning?"warn":game.done?"end":"");
+ txt("timeLabel",game.state==="preflight"?"Preflight":game.done?"Final":game.endgame?"Final 30":"Time left");
+ txt("clock",shortTime(game.secondsLeft));
+ $("board").classList.toggle("finalSeconds",live&&game.endgame);
+ if(cue===lastCue)return;
+ lastCue=cue;
+ $("count").hidden=!game.countIn&&!go;
+ $("count").classList.toggle("go",go);
+ txt("count",go?"GO":game.countIn||"");
+ $("clockWarning").hidden=!game.warning;
+ if(game.countIn)timerBeep(540,.11);
+ else if(go)timerBeep(900,.28);
+ else if(game.warning){timerBeep(800,.14);timerBeep(800,.14,.23)}
+ else if(game.done)timerBeep(370,.48)
 }
 function selectDevice(i){
  device=i;clearKeys();$("controls").innerHTML=I(deviceIcons[i])+"<span>"+names[i]+"</span>";
@@ -3360,17 +3763,20 @@ function controlsPage(){
    commands.slice(0,10).map(c=>row(c[0],c[i])).join("");
  showSheet("controls","Flight controls",'<select aria-label="Input device" id="device">'+names.map((n,j)=>'<option value="'+j+'" '+(j===device?"selected":"")+'>'+n+'</option>').join("")+'</select>'+
  (device===2?btn("edu",edu.port?"Disconnect controller":"Connect CoDrone EDU")+ '<p id="usbStatus"></p>':device===1?'<p>Press A to wake your gamepad. Left stick controls yaw and altitude. Right stick controls roll and pitch.</p>':"")+
+ '<label class="split">Timer sounds<input type="checkbox" id="timerSounds" '+(timerSounds?"checked":"")+'></label>'+
  row("Start timer",room&&!room.host?"Host only":["Enter","RB","R1","Tap Start timer"][device])+
  row("Headless steering",["H","LB","P","Tap Headless"][device])+rows+
  row("Expand map",touch?"Tap the map":"N")+row("Pick AI goal · Auto",touch?"Tap 1–4 or Auto":"1–4 · 0")+row("Manual loader · choose track",touch?"Tap 1–4":"1–4")+(!room?row("Switch human pilots",touch?"To red / To blue":"X")+row("Pause",touch?"Pause button":"Esc"):'<p>Online rounds continue while this panel is open.</p>'));
+ $("timerSounds").onchange=e=>{timerSounds=e.target.checked;enableTimerAudio()};
  $("device").onchange=e=>{selectDevice(+e.target.value);controlsPage()};liveInput()
 }
 function liveInput(){if($("usbStatus"))txt("usbStatus",usbText)}
 function rules(){
  showSheet("rules","How to play",
- '<p>Work toward one score in 90 seconds. In practice the clock counts up and the flight path stays open.</p>'+
+ '<p>Practice and Match each last 90 seconds. Practice opens the flight path from the start. In Match, it opens with 30 seconds left.</p>'+
  '<h3>Preflight</h3><p>Take as long as you need. Set speed with M and toggle Headless with H to keep forward aligned with the takeoff direction. Quick Start (Q) spins the motors on the ground. Select Start timer or press Enter when ready. In rooms, only the host starts the timer.</p>'+
- '<p>Timed matches count down from three. Practice starts immediately when you start its timer. With Quick Start on, raise the left stick or hold W to launch once the clock runs.</p>'+
+ '<p>Look for 3, 2, 1, then GO. Two beeps and an amber banner mark 30 seconds left. Switch sounds off in Flight controls. With Quick Start on, raise the left stick or hold W to launch once the clock runs.</p>'+
+ '<h3>Watch replay</h3><p>After a round, select Watch replay. Pick Red, Blue or Map. Jump to a play, go back five seconds and choose 0.5× to study the approach. Space pauses or plays. The arrow keys skip five seconds. Press Esc to go back. In single-device play, Pause also lets you review the round so far.</p>'+
  '<h3>Pilots</h3><p>Tap Take off. On Touch, the left stick controls height and turning. The right stick moves you forward, backward and sideways. Tap the speed button to cycle speeds and the map to enlarge it.</p>'+
  '<p>On a keyboard, press T to lift off. Use the arrows to fly, W and S to climb or descend, and A and D to turn. Press M to change speed and N for the map.</p>'+
  '<p>Fly behind a gold ball at 1–2 ft to blow it down its track. Use a slow pass. Sideways downwash risks losing the ball. Hover over a low paddle to tip it up on tracks 1 and 3. Sweep away blue pillars on 2. Hover just above the two bags by the keyholes to release the blocks on 4.</p>'+
@@ -3378,7 +3784,7 @@ function rules(){
  '<h3>AI crew</h3><p>You fly red. Blue picks a goal in Auto. Use 1–4 to assign a goal or 0 for Auto. Fly near a ground switch on track 1 or 3 and blue holds it while you push. Hover over the paddle yourself and blue rolls the ball. Leave the switch to send blue back.</p>'+
  '<p>Fly low over a green loading strip at the far end. Each AI loader places one ball every two seconds while a pilot is there and space and supply remain. Tracks 1–2 and 3–4 each share a loader.</p>'+
  '<p>With 30 seconds left, the AI attempts the flight path and a cube landing. Half its routes aim through all five gates. There is a 10% chance of a teammate flip each round.</p>'+
- '<h3>Hard hits</h3><p>Light hits bounce. A hard hit drops your drone. If you land upright, tap Take off to relaunch. A flip ends your flight for the round. Both outcomes have equal odds.</p>'+
+ '<h3>Hard hits</h3><p>Light hits bounce. A hard hit drops your drone. If you land upright, tap Take off to relaunch. A flip ends your flight for the round. Each hard fall has an 80% chance of landing upright and a 20% chance of flipping.</p>'+
  '<h3>One device</h3><p>Choose AI loaders to control both drones with automatic feeds. Tap To blue or To red, or press X, to switch pilots. In Manual, you also load balls.</p>'+
  '<h3>Online room</h3><p>Share the code with classmates. Pick seats, then guests mark ready. The host chooses whether AI fills empty seats and keeps the tab open during play.</p>'+
  '<h3>Scoring</h3>'+row("On or past yellow, outside a goal","1 per ball")+row("In a goal","2 per ball")+row("Bonus","5 × lowest goal count")+row("Bags cleared","10 each")+row("Flight path","10 per drone")+row("Land on a cube","15 large · 20 small")+
@@ -3387,11 +3793,17 @@ function rules(){
  dialog.scrollTop=0
 }
 function menu(a){
- if(a==="pause"&&!room&&inField&&!game.done)showSheet("pause","Paused",'<p>Your drones and the clock are on hold.</p>',btn("reset","Restart")+btn("close","Resume","primary"))
+ if(a==="pause"&&!room&&inField&&!game.done&&!review)showSheet("pause","Paused",'<p>Your drones and the clock are on hold.</p>'+
+   (game.tape?.duration>0?btn("replay",I("reset")+"Review so far","reviewLink"):""),btn("reset","Restart")+btn("close","Resume","primary"))
 }
 function endScreen(){
  const b=game.score;
+ if(game.tape?.duration>0){
+   lastTape=game.tape;
+   for(const el of document.querySelectorAll(".lastReplay"))el.hidden=false
+ }
  showSheet("end","Time’s up",'<div class="split"><b>Alliance score</b><strong>'+b.total+' pts</strong></div>'+
+ (game.tape?.duration>0?btn("replay",I("play")+"Watch replay","reviewLink"):"")+
  row("Balls in goals · "+b.goals.join(" / "),b.balls)+row("Scoring zones",b.zone)+row("Goal bonus",b.bonus)+row("Bean bags",b.bags)+row("Flight paths",b.path)+row("Cube landings",b.landing)+
  '<p>'+b.lost+' lost ball'+(b.lost===1?'':'s')+' · '+game.pilots.map(t=>t.hits).join(' / ')+' contacts by pilot</p>'+
  game.pilots.map((t,i)=>row(roleNames[i]+(t.bot?" · AI":""),t.path+"/5 gates · "+(t.down?"Down":t.active?"In air":t.p.z>1?"On cube":"On floor"))).join("")+
@@ -3399,6 +3811,8 @@ function endScreen(){
  btn("leave","Leave")+(!room?btn("retry","Play again","primary"):room.host?btn("again","Back to room","primary"):""))
 }
 function setField(value){
+ if(review)exitReview(false);
+ if(value)game.tape=new TeamTape(game.matchRules);
  inField=value;changed=true;
  $("landing").hidden=value;$("hud").hidden=!value;
  $("exit").hidden=!value;$("pause").hidden=$("reset").hidden=!value||!!room;
@@ -3408,7 +3822,7 @@ function setField(value){
  updateSticks();
  $("brief").hidden=false;
  $("mapButton").classList.remove("big");
- clearKeys();$("toast").classList.remove("active");remainder=0;lastFrame=performance.now();announced=false;
+ clearKeys();$("toast").classList.remove("active");remainder=0;lastFrame=performance.now();lastCue=null;
  page="";closeMenu();if(value)hud()
 }
 function pickCrew(mode){
@@ -3416,8 +3830,8 @@ function pickCrew(mode){
  Array.from($("lineup").children).forEach(el=>el.setAttribute("aria-pressed",el.dataset.do==="crew-"+mode));
  txt("lineupHint",["Switch pilots with X and load balls with 1–4.","Switch pilots with X. AI loads both sides.","You fly red. AI flies blue and loads both sides."][mode])
 }
-function localStart(timed,priority=0){
- game=new TeamMatch(timed);game.assign(lineup===2?1:-1,lineup?3:0,priority);
+function localStart(matchRules,priority=0){
+ game=new TeamMatch(matchRules);game.assign(lineup===2?1:-1,lineup?3:0,priority);
  game.begin();seat=0;sim=game.pilots[0];setField(true);
 }
 function offline(note=""){
@@ -3441,7 +3855,7 @@ function roomChanged(){
  game=room.game;seat=room.seat;sim=game.pilots[seat%2];
  if(game.state!=="lobby"){
    if(!inField)setField(true);
-   if(game.done&&page!=="end"){changed=true;endScreen()}
+   if(game.done&&page!=="end"&&!review){changed=true;endScreen()}
    return
  }
  if(inField)setField(false);
@@ -3473,6 +3887,8 @@ function loadBall(i){
  slider.value=Math.round(next*100);slider.oninput();changed=true
 }
 function act(a){
+ if(review&&a!=="full")return reviewCommand(a);
+ if(a==="replay")return openReview();
  if(a==="controls")return controlsPage();
  if(a==="rules")return rules();
  if(a==="edu")return connectEdu();
@@ -3483,7 +3899,7 @@ function act(a){
  }
  if(a==="close")return closeMenu();
  if(a.startsWith("crew-")&&!inField&&!room)return pickCrew(+a.slice(-1));
- if(a==="practice"||a==="timed"){if(!room)localStart(a==="timed");return}
+ if(a==="practice"||a==="timed"){if(!room){enableTimerAudio();localStart(a==="timed")}return}
  if(a==="host")return connect(true);
  if(a==="leave"||a==="cancel")return offline();
  if(a==="copy"&&room){
@@ -3491,10 +3907,10 @@ function act(a){
    if(!navigator.clipboard)return toast("Share code "+room.code);
    return navigator.clipboard.writeText(url).then(()=>toast("Room link copied")).catch(()=>toast("Share code "+room.code))
  }
- if(a==="ready"&&room)return room.host?room.start():room.request("ready");
+ if(a==="ready"&&room){enableTimerAudio();return room.host?room.start():room.request("ready")}
  if(a.startsWith("seat-")&&room)return room.request("seat",+a.slice(5));
  if(a==="again"&&room?.host)return room.back();
- if(a==="retry"&&!room)return localStart(game.timed,game.priority);
+ if(a==="retry"&&!room)return localStart(game.matchRules,game.priority);
  if(a==="exit"){
    if(!inField&&!room?.host)return offline();
    return showSheet("confirm","Leave this "+(room?"room":"round")+"?",'<p>'+(room?.host?"Leaving closes the room for everyone.":room?"Your seat will be empty until the next round.":"Your current practice score will reset.")+'</p>',btn("close","Stay")+btn("leave","Leave","primary"))
@@ -3505,14 +3921,14 @@ function act(a){
  if(dialog.open)return;
  if(a==="start-timer"){
    if(room?room.startTimer():game.startTimer()){
-     lastFrame=performance.now();remainder=0;changed=true;
+     enableTimerAudio();lastFrame=performance.now();remainder=0;changed=true;
      $("mapButton").classList.remove("big");hud()
    }
    return
  }
  if(a==="map"){ $("mapButton").classList.toggle("big");return }
  if(a.startsWith("goal-")&&seat<2&&game.robot>=0){
-   if(game.timed&&game.endgame||game.pilots[game.robot].down)return;
+   if(game.endgame||game.pilots[game.robot].down)return;
    dispatch("priority",+a.slice(-1));changed=true;return
  }
  if(a.startsWith("load-"))return loadBall(+a.slice(-1));
@@ -3529,7 +3945,7 @@ function act(a){
 }
 function crewHud(){
  const id=game.robot,bot=game.pilots[id],k=game.track+1;
- const closing=game.timed&&game.endgame;
+ const closing=game.endgame;
  const jobs={Launching:game.preparing?"Ready for takeoff":"Taking off",Loading:"Loading track "+k,Rolling:"Rolling on track "+k,
    Clearing:"Clearing track "+k,Covering:"Moving to switch "+k,Holding:"Holding switch "+k+" · Push",Helping:"Pushing "+k+" · Hold switch",
    Racing:"Flight path · "+(bot?.path||0)+"/5",Parking:"Landing on a cube",Parked:bot?.p.z>1?"Landed on cube":"Landed",Down:"Flipped · Out of play",Waiting:"Waiting for a switch"};
@@ -3563,7 +3979,7 @@ function flightControls(load,live,prep){
  $("quick").hidden=load||!prep;
  $("change").hidden=$("compass").hidden=load;
  if(prep){
-   txt("prepHint",!load&&sim.armed?(device===0?"Hold W at launch":"Left stick up at launch"):game.timed?"3 s countdown":"Untimed practice")
+   txt("prepHint",!load&&sim.armed?(device===0?"Hold W at launch":"Left stick up at launch"):"3 s countdown · 90 s")
  }
  if(load)return;
  $("lift").disabled=!live||sim.down;
@@ -3582,9 +3998,7 @@ function hud(){
  txt("role",roleNames[seat]);$("role").style.color=roleColor(seat);
  txt("viewName",(load?"Observer":"Pilot")+" station"+(room?" · "+room.code:""));
  txt("alt",Math.max(0,p.z-halfHeight).toFixed(1)+" ft");txt("speed",hypot(p.vx,p.vy).toFixed(1)+" ft/s");txt("hits",sim.hits+" hits");
- txt("total",b.total+" pts");txt("timeLabel",prep?"Preflight":game.timed?"Time left":"Practice");
- txt("clock",shortTime(game.timed?Math.ceil(90-game.elapsed):game.elapsed));
- $("clock").style.color=game.timed&&game.endgame?"#ffbc67":"";
+ txt("total",b.total+" pts");timerHud();
  html("goals",b.goals.map(n=>'<b class="'+(n?"filled":"")+'">'+n+'</b>').join(""));
  const ready=!sim.active&&!sim.armed;
  let name="Ball control",task="Fly behind the ball",detail="Aim down the track at 1–2 ft. Hover over switches to open them.";
@@ -3595,13 +4009,13 @@ function hud(){
  }else if(load){
    name="Ball placement";task="Load tracks 1–4";detail="Move the slider to an open spot. Each pair shares one supply."
  }else if(sim.down){
-   name="Hard impact";task=sim.stage==="falling"?"Falling":"Drone flipped";detail=game.timed?"Your flight ends on a flip. The round continues.":"Restart the round for a new flight."
+   name="Hard impact";task=sim.stage==="falling"?"Falling":"Drone flipped";detail="Your flight ends on a flip. The round continues."
  }else if(sim.armed){
    name="Quick Start";task=live?(device===0?"Hold W to lift":"Left stick ↑"):"Motors ready";detail=live?"Raise throttle to climb off the mat.":"Wait for the countdown to finish."
- }else if(ready&&(!sim.started&&!(game.timed&&game.endgame)||sim.crashes&&sim.clock-sim.recoveredAt<6)){
+ }else if(ready&&(!sim.started&&!game.endgame||sim.crashes&&sim.clock-sim.recoveredAt<6)){
    name="Pilot station";task=device===3?"Tap Take off":sim.crashes?"Relaunch with T":"Take off with T";
    detail=device===3?"Left stick for height and turns. Right stick to move.":game.robot>=0?"Use arrows to fly and W/S for height. 1–4 assigns your teammate a goal.":"Use arrows to fly. W and S change altitude."+(room?"":" X switches pilots.")
- }else if(game.timed&&game.endgame){
+ }else if(game.endgame){
    name="Final 30 seconds";task=pathHints[sim.path];detail=sim.path<2?"Aim for "+teamGates[sim.path].z.toFixed(2)+" ft. Fly north.":"Land on a cube before time expires."
  }else if(game.job==="Covering"){
    name="Track "+(game.track+1)+" · Teamwork";task="Help on the way";detail="Line up behind the ball. Push when the paddle turns teal."
@@ -3610,18 +4024,16 @@ function hud(){
  }else if(sim.path>0){
    name="Flight path";task=pathHints[sim.path];detail="Finish under blue. Land on a cube."
  }
- else if(game.timed&&!game.endgame){name="Alliance · +"+b.bonus+" bonus";detail="Use downwash to push balls. Flight path opens at 0:30."}
+ else if(game.matchRules&&!game.endgame){name="Alliance · +"+b.bonus+" bonus";detail="Use downwash to push balls. Flight path opens at 0:30."}
  txt("briefName",name);txt("task",task);txt("detail",detail);
  $("brief").classList.toggle("armedHint",!load&&live&&sim.armed);
  if(!$("partner").hidden)crewHud();
  $("crash").hidden=load||!sim.down&&!(ready&&sim.clock-sim.recoveredAt<5);
  if(!$("crash").hidden)txt("crash",sim.stage==="falling"?"Hard hit · Falling":sim.down?"Flipped · Out for this round":device===3?"Upright · Tap Take off":"Upright · Press T to fly again");
  txt("supply","Load 1–2 · "+game.supply[0]+"    |    3–4 · "+game.supply[1]);
- $("count").hidden=game.state!=="countdown";txt("count",Math.ceil(game.countdown));
  if(game.done||sim.down)for(const center of centerSticks)center();
  for(const el of $("loads").children)el.disabled=!live||!game.supply[Number(el.dataset.do.slice(-1))>>1];
  flightControls(load,live,prep);
- if(game.timed&&game.endgame&&!announced){announced=true;toast("Final 30 seconds · Flight path open")}
  view.placement=+slider.value/100;
  view.free=tracks.map((_,i)=>game.freeSpot(i,view.placement));
  for(const [i,el] of Array.from($("loads").children).entries()){
@@ -3632,13 +4044,16 @@ function hud(){
 }
 function frame(now){
  const elapsed=Math.max(0,(now-lastFrame)*.001);lastFrame=now;
+ if(review){
+   playbackFrame(now,elapsed);requestAnimationFrame(frame);return
+ }
  if(inField){
    pollGamepad();pollShoulder();
    const sticks=dialog.open||document.hidden?zeroAxes:axes();
    if(room)room.update(now,Math.min(elapsed,.1),sticks);
    if(!localPause&&(!room||room.host)&&!game.done){
      const before=game.state,input=room?room.inputs:seat===0?[sticks,zeroAxes]:[zeroAxes,sticks];
-     remainder+=Math.min(elapsed,game.timed&&game.state!=="preflight"?94:.15);
+     remainder+=Math.min(elapsed,game.state==="preflight"?.15:roundSeconds+countInSeconds+1);
      while(remainder>=.01&&!game.done){game.tick(.01,input);remainder-=.01}
      if(before!==game.state){changed=true;room?.publish();if(game.done)endScreen()}
    }
@@ -3654,6 +4069,7 @@ document.addEventListener("click",e=>{
  b.blur();act(b.dataset.do)
 });
 document.addEventListener("keydown",e=>{
+ if(review)return reviewKey(e);
  if(e.ctrlKey||e.altKey||e.metaKey||!inField||dialog.open)return;
  const k=e.code;
  if((k==="Enter"||k==="NumpadEnter")&&game.state==="preflight"&&!e.target.closest("button,input,select,a")){
@@ -3669,7 +4085,12 @@ document.addEventListener("keydown",e=>{
  e.preventDefault();if(!e.repeat)act(a)
 });
 document.addEventListener("keyup",e=>keys.delete(e.code));
-function unfocus(){clearKeys();if(room&&!room.host&&seat<2)room.request("axes",zeroAxes);if(!room&&!dialog.open&&inField&&!game.done)menu("pause")}
+function unfocus(){
+ clearKeys();
+ if(review){review.playing=false;changed=true;return}
+ if(room&&!room.host&&seat<2)room.request("axes",zeroAxes);
+ if(!room&&!dialog.open&&inField&&!game.done)menu("pause")
+}
 window.addEventListener("blur",unfocus);document.addEventListener("visibilitychange",()=>{if(document.hidden)unfocus()});
 window.addEventListener("pagehide",()=>room?.shutdown());
 window.addEventListener("resize",()=>{if(device===3)clearKeys();view.resize();changed=true;view.staticKey=null});
@@ -3683,10 +4104,172 @@ $("loads").innerHTML=tracks.map((_,i)=>btn("load-"+i,String(i+1))).join("");
 Array.from($("loads").children).forEach((b,i)=>b.title="Place a ball on track "+(i+1));
 slider.oninput=()=>$("distance").querySelector("output").value=(slider.value/100).toFixed(2)+" ft";
 slider.addEventListener("pointerup",()=>slider.blur());
-bindTouchSticks(()=>device===3&&inField&&seat<2&&(game.state==="live"||game.preparing)&&!sim.down&&!dialog.open&&!document.hidden);
+bindTouchSticks(()=>!review&&device===3&&inField&&seat<2&&(game.state==="live"||game.preparing)&&!sim.down&&!dialog.open&&!document.hidden);
 selectDevice(device);
 if(roomCodeOK(location.hash.slice(1))){$("code").value=location.hash.slice(1);$("code").focus()}
 requestAnimationFrame(frame);
+
+// Review uses a second simulation as a read-only model for the existing renderer.
+// Results, room seats and paused live controls stay in place behind the overlay.
+const reviewClock=t=>shortTime(Math.floor(t))+"."+Math.floor(t*10+1e-6)%10;
+function openReview(){
+ const tape=inField?game.tape:lastTape;
+ if(!tape?.duration||inField&&page!=="pause"&&page!=="end")return;
+ clearKeys();dialog.close();
+ review=new TeamPlayback(tape,seat>=0?seat%2:0);
+ review.map=seat>=2;
+ $("landing").hidden=$("hud").hidden=true;
+ $("backToRound").hidden=$("review").hidden=false;
+ $("backToRound").querySelector("b").textContent=page==="end"?"Results":page==="pause"?"Back to pause":"Back";
+ document.body.classList.add("reviewing");
+ $("toast").classList.remove("active");
+ $("rate").value="1";
+ $("playhead").max=tape.duration;
+ txt("playLength",reviewClock(tape.duration));
+ const marks=$("cueMarks"),jump=$("jumpPlay");
+ const list=$("eventList");
+ marks.replaceChildren();list.replaceChildren();
+ $("eventPanel").hidden=!tape.events.length;
+ jump.replaceChildren(new Option("Jump to a play", "-1"));
+ tape.events.forEach((e,i)=>{
+   const marker=document.createElement("i");
+   marker.dataset.kind=e.kind;marker.style.left=100*e.time/tape.duration+"%";
+   marker.dataset.index=i;marker.title=reviewClock(e.time)+" · "+e.label;
+   marks.append(marker);
+   jump.add(new Option(reviewClock(e.time)+"  ·  "+e.label,i));
+   const entry=document.createElement("button");
+   entry.dataset.kind=e.kind;entry.dataset.do="moment-"+i;
+   const time=document.createElement("time");time.textContent=reviewClock(e.time);
+   entry.append(time,e.label);list.append(entry)
+ });
+ jump.disabled=!tape.events.length;
+ lastFrame=performance.now();changed=true;
+ paintReview();
+ $("playToggle").focus({preventScroll:true})
+}
+function exitReview(restore=true){
+ review=null;changed=true;lastFrame=performance.now();clearKeys();
+ $("review").hidden=$("backToRound").hidden=true;
+ document.body.classList.remove("reviewing");
+ $("landing").hidden=inField;$("hud").hidden=!inField;
+ if(restore&&inField){
+   if(game.done)endScreen();
+   else menu("pause")
+ }
+}
+function reviewSeek(t){
+ review.playing=false;review.seek(t);changed=true
+}
+function previousEvent(){
+ const i=review.event;
+ return i>=0&&review.time-review.tape.events[i].time<.05?i-1:i
+}
+function reviewCommand(a){
+ const r=review;
+ if(a==="return")return exitReview();
+ if(a==="playback"){
+   if(r.time>=r.tape.duration)r.seek(0);
+   r.playing=!r.playing;lastFrame=performance.now()
+ }else if(a==="forward"||a==="rewind")reviewSeek(r.time+(a==="forward"?5:-5));
+ else if(a==="red"||a==="blue"){r.pilot=a==="red"?0:1;r.map=false}
+ else if(a==="mapZoom")r.map=!r.map;
+ else if(a==="overhead")r.map=true;
+ else if(a.startsWith("moment-"))r.jump(+a.slice(7));
+ else if(a==="previous")r.jump(previousEvent());
+ else if(a==="next")r.jump(r.event+1);
+ changed=true
+}
+function reviewKey(e){
+ if(e.ctrlKey||e.altKey||e.metaKey)return;
+ if(e.code==="Escape"){e.preventDefault();exitReview();return}
+ if(e.target.tagName==="SELECT"||e.code==="Space"&&e.target.closest("button"))return;
+ const action=({Space:"playback",ArrowLeft:"rewind",ArrowRight:"forward",KeyN:"mapZoom"})[e.code];
+ if(action){e.preventDefault();if(!e.repeat||action!=="playback")reviewCommand(action)}
+}
+$("playhead").oninput=e=>reviewSeek(+e.target.value);
+$("cueMarks").onclick=e=>{
+ if(e.target.dataset.index!=null){review.jump(+e.target.dataset.index);changed=true}
+};
+$("rate").onchange=e=>{review.rate=+e.target.value;e.target.blur()};
+$("jumpPlay").onchange=e=>{
+ if(+e.target.value===-1)reviewSeek(0);
+ else review.jump(+e.target.value);
+ changed=true;e.target.blur()
+};
+function paintAnalysis(r){
+ const list=$("eventList"),active=list.children[r.event];
+ if(list.offsetWidth&&r.highlight!==r.event){
+   list.querySelector("[aria-current]")?.removeAttribute("aria-current");
+   if(active){
+     active.setAttribute("aria-current","true");
+     if(active.offsetTop<list.scrollTop||active.offsetTop+active.offsetHeight>list.scrollTop+list.clientHeight)
+       list.scrollTop=active.offsetTop-list.clientHeight*.4
+   }else list.scrollTop=0;
+   r.highlight=r.event
+ }
+ const chart=$("reviewChart");
+ if(!chart.offsetWidth)return;
+ chart.style.setProperty("--progress",100*r.time/r.tape.duration+"%");
+ if(r.plotted===r.pilot)return;
+ r.plotted=r.pilot;
+ txt("chartTitle",(r.pilot?"Blue":"Red")+" flight");
+ for(const speed of [false,true]){
+   const cv=$(speed?"speedPlot":"heightPlot"),c=cv.getContext("2d"),color=speed?cyan:roleColor(r.pilot);
+   const series=r.tape.frames.map(({data})=>{
+     const p=data[4][r.pilot];return speed?hypot(p[6],p[7]):Math.max(0,p[2]-halfHeight)
+   });
+   const peak=Math.max(...series),h=cv.height,w=cv.width;
+   txt(speed?"peakSpeed":"peakAlt","Peak "+peak.toFixed(1)+(speed?" ft/s":" ft"));
+   c.clearRect(0,0,w,h);
+   c.beginPath();
+   series.forEach((v,i)=>c.lineTo(w*r.tape.frames[i].time/r.tape.duration,h-3-v*(h-9)/Math.max(peak,1)));
+   c.lineWidth=3;c.strokeStyle=color;c.stroke();
+   c.lineTo(w,h);c.lineTo(0,h);c.closePath();c.fillStyle=color+"29";c.fill()
+ }
+}
+function paintReview(){
+ const r=review,g=r.sim,pilot=g.pilots[r.pilot],p=pilot.p;
+ const end=r.time>=r.tape.duration;
+ const shape=r.playing?"pause":end?"reset":"play";
+ const label=(r.playing?"Pause":end?"Restart":"Play")+" replay";
+ html("playToggle",I(shape));
+ $("playToggle").setAttribute("aria-label",label);$("playToggle").title=label+" (Space)";
+ $("review").classList.toggle("overhead",r.map);
+ $("routeMap").setAttribute("aria-label",r.map?"Return to pilot view":"Expand flight paths");
+ $("routeMap").title=r.map?"Return to pilot view":"Show flight paths";
+ for(const [i,b] of Array.from($("reviewViews").children).entries())
+   b.setAttribute("aria-pressed",String(i===(r.map?2:r.pilot)));
+ txt("replayPts",r.score.total+" pts");txt("replayLeft",shortTime(g.secondsLeft));
+ const status=pilot.stage==="flipped"?"flipped":pilot.stage==="falling"?"falling":pilot.stage==="ready"&&pilot.crashes?"upright":"";
+ txt("focusPilot",(r.pilot?"Blue":"Red")+(pilot.bot?" AI":"")+(status?" · "+status:""));
+ $("focusPilot").style.color=roleColor(r.pilot);
+ txt("replayAlt",Math.max(0,p.z-halfHeight).toFixed(1)+" ft");
+ txt("replaySpeed",hypot(p.vx,p.vy).toFixed(1)+" ft/s");
+ txt("replayHits",pilot.hits+(pilot.hits===1?" hit":" hits"));
+ txt("playTime",reviewClock(r.time));
+ const range=$("playhead"),jump=$("jumpPlay");
+ range.value=r.time;range.setAttribute("aria-valuetext",reviewClock(r.time)+" elapsed");
+ range.style.setProperty("--played",r.time/r.tape.duration*100+"%");
+ if(jump!==document.activeElement&&jump.selectedIndex!==r.event+1)jump.selectedIndex=r.event+1;
+ jump.dataset.kind=r.tape.events[r.event]?.kind||"";
+ $("prevPlay").disabled=previousEvent()<0;
+ $("nextPlay").disabled=r.event>=r.tape.events.length-1;
+ if(!r.map)view.render(g,r.pilot);
+ else paintAnalysis(r);
+ const cv=$("reviewRadar");
+ if(cv.offsetWidth){
+   const size=r.map?960:400;
+   if(cv.width!==size)cv.width=cv.height=size;
+   drawRadar(cv,g,r.pilot,0,null,r)
+ }
+}
+function playbackFrame(now,dt){
+ const moving=review.playing;
+ review.advance(dt);
+ if(changed||moving&&(!review.playing||now-renderAt>=30)){
+   paintReview();changed=false;renderAt=now
+ }
+}
 
 </script>
 </body>

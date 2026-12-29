@@ -6,11 +6,17 @@ const roomCodeOK=s=>typeof s==="string"&&s.length===6&&[...s].every(k=>roomAlpha
 const cleanAxes=a=>Array.isArray(a)&&a.length===4&&a.every(Number.isFinite)?a.map(x=>clamp(x,-1,1)):zeroAxes;
 const packedPose=["x","y","z","yaw","pitch","roll","vx","vy","vz"];
 const round3=x=>Math.round(x*1000)/1000;
+// Keep a ball just short of a zone outside it, even after repeated replays.
+// Repacking a four-decimal sample such as 4.3885 must preserve that sample.
+function trackPosition(d){
+ const scaled=d*10000;
+ return Math.round(scaled)/10000===d?d:Math.floor(scaled)/10000
+}
 function packMatch(g){
  return [g.state,round3(g.elapsed),round3(g.countdown),g.supply,
  g.pilots.map(t=>[...packedPose.map(k=>round3(t.p[k])),t.stage,t.speedLevel,+t.headless,t.path,+t.armed,round3(t.walk),t.hits,round3(t.impact),+t.around,t.crashes]),
  g.fixtures.map(f=>[round3(f.open),+f.cleared]),
- g.balls.map(b=>[b.i,Math.floor(b.d*10000)/10000,+b.goal,+b.lost]),
+ g.balls.map(b=>[b.i,trackPosition(b.d),+b.goal,+b.lost]),
  [g.robot,g.loaders,g.priority,crewJobs.indexOf(g.job),g.track,...g.loading]]
 }
 function restoreMatch(g,data){
@@ -29,7 +35,7 @@ function restoreMatch(g,data){
    if(jump||state!=="live"||a[9]==="flipped")Object.assign(t.p,t.nextPose);
    if(a[18]&&a[9]==="ready"&&(t.stage!=="ready"||a[18]!==t.crashes))t.recoveredAt=time;
    t.bot=i===g.robot;t.crashes=a[18];
-   t.stage=a[9];t.setSpeed(a[10]);t.headless=!!a[11];t.path=a[12];t.armed=!!a[13];t.walk=a[14];t.hits=a[15];t.impact=a[16];t.around=!!a[17];t.window=g.endgame;t.clock=time;
+   t.stage=a[9];t.setSpeed(a[10]);t.headless=!!a[11];t.path=a[12];t.armed=!!a[13];t.walk=a[14];t.hits=a[15];t.impact=a[16];t.around=!!a[17];t.window=g.pathOpen;t.clock=time;
  });
  objects.forEach(([open,cleared],i)=>Object.assign(g.fixtures[i],{open,cleared:!!cleared}));
  g.balls=balls.map(([i,d,goal,lost])=>({...ballAt(i,d),goal:!!goal,lost:!!lost}));
@@ -172,6 +178,7 @@ class TeamRoom{
    if(kind==="state"){
      const prev=this.game.state;
      if(!restoreMatch(this.game,v))return;
+     this.game.tape?.capture(this.game,v);
      this.updated=performance.now();
      if(this.game.state!==prev)this.change()
    }

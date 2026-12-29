@@ -180,7 +180,7 @@ class TeamCamera extends Camera{
  }
 }
 // Station map stays north-up. It shows exact track position even behind an arch.
-function drawRadar(canvas,s,seat,placement,free){
+function drawRadar(canvas,s,seat,placement,free,review=null){
  const c=canvas.getContext("2d"),size=canvas.width;
  c.setTransform(size/240,0,0,size/240,0,0);c.clearRect(0,0,240,240);
  const X=x=>120+x*10,Y=y=>271-10*y;
@@ -204,6 +204,22 @@ function drawRadar(canvas,s,seat,placement,free){
  for(const b of s.balls)if(!b.goal&&!b.lost){let q=tracks[b.i].point(b.d);point(q.x,q.y,2.7,"#ffde32")}
  for(const g of teamGates)line(g.x-(g.arch?4.2:1.24),g.y,g.x+(g.arch?4.2:1.24),g.y,g.color,3.4);
  if(free)trackXs.forEach((x,i)=>line(x-.42,northLine-placement,x+.42,northLine-placement,free[i]?cyan:"#fa7959",1.85));
+ if(review){
+   // Dim both routes up to the playhead and emphasize the last five seconds.
+   c.save();c.lineCap="round";c.lineJoin="round";
+   for(const id of [1-seat,seat]){
+     c.strokeStyle=id?"#71c9ff":"#ff8291";
+     for(const recent of [false,true]){
+       c.beginPath();c.globalAlpha=recent?.96:.38;c.lineWidth=recent?2.4:1.35;
+       for(let j=recent?Math.max(0,review.index-52):0;j<=review.index;j++){
+         const frame=review.tape.frames[j];if(recent&&frame.time<review.time-5)continue;
+         const p=frame.data[4][id];c.lineTo(X(p[0]),Y(p[1]))
+       }
+       const p=s.pilots[id].p;c.lineTo(X(p.x),Y(p.y));c.stroke()
+     }
+   }
+   c.restore()
+ }
  if(seat<2)point(s.pilots[seat].walk,5.1,3.6,ice);
  for(const a of s.pilots){
    const {x,y,yaw}=a.p;
