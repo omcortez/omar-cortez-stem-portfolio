@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Design downwash-aware CoDrone EDU swarm choreography"><title>Drone Show Studio</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<header class="topbar"><div class="brand"><div class="mark"><svg viewBox="0 0 40 40" fill="none"><path d="M9 9L31 31M31 9L9 31" stroke="currentColor" stroke-width="3"/><circle cx="9" cy="9" r="5"/><circle cx="31" cy="9" r="5"/><circle cx="9" cy="31" r="5"/><circle cx="31" cy="31" r="5"/><circle cx="20" cy="20" r="5" fill="currentColor"/></svg></div><div><h1>Drone Show Studio</h1><span>CoDrone EDU choreography</span></div></div><div class="project-name"><input id="projectName" maxlength="60" aria-label="Project name"><small id="saveStatus">Saved locally</small></div><div class="header-actions"><button id="newProject" class="quiet">New</button><button id="openProject" class="quiet">Open</button><button id="saveProject">Save project</button><button id="exportPython" class="primary">Export Python</button><input type="file" id="fileInput" accept=".json,application/json" hidden></div></header>
+<main class="workspace">
+<aside class="sidebar left">
+<div class="panel-head"><h2>Show setup</h2><button id="help" class="icon-button" title="Help">?</button></div>
+<label>Drone count<select id="count"></select></label>
+<div class="two"><label>Width (ft)<input type="number" id="width" min="6" max="60" step="1"></label><label>Depth (ft)<input type="number" id="depth" min="6" max="60" step="1"></label></div>
+<label>Horizontal clearance <span id="sepVal" class="value"></span><input type="range" id="sep" min="1" max="5" step=".25"></label>
+<label>Drift margin / drone <span id="marginVal" class="value"></span><input type="range" id="margin" min="0" max="1.5" step=".25"></label>
+<div id="clearanceInfo" class="hint"></div>
+<hr><div class="panel-head"><h2>Formations</h2></div>
+<div class="preset-grid" id="presets"></div>
+<div class="hint">Select a scene, then choose a formation. Tilt creates altitude variation while preserving horizontal depth.</div>
+<hr><div class="panel-head"><h2>Display</h2></div>
+<label class="check"><input type="checkbox" id="showPaths" checked> Flight paths</label><label class="check"><input type="checkbox" id="showClearance" checked> Clearance zones</label><label class="check"><input type="checkbox" id="showLabels" checked> Drone numbers</label><label class="check"><input type="checkbox" id="darkMode" checked> Night preview</label>
+</aside>
+<section class="center">
+<div class="stage-head"><div><span class="eyebrow">FLIGHT AREA</span><h2 id="stageTitle">Opening formation</h2></div><div class="view-tabs" id="views"><button data-view="3d" class="active">3D</button><button data-view="top">Top</button><button data-view="front">Audience</button><button data-view="side">Side</button></div></div>
+<div class="stage" id="stage"><canvas id="canvas" aria-label="Drone formation preview and position editor"></canvas><div class="stage-overlay"><span id="stageStats"></span><span id="stageHint"></span></div><div class="zoom-tools"><button id="rotateLeft" title="Rotate view left">↶</button><button id="rotateRight" title="Rotate view right">↷</button><button id="zoomOut" title="Zoom out">−</button><button id="zoomIn" title="Zoom in">+</button><button id="resetView" title="Reset camera">⌂</button></div><div class="scene-tag" id="sceneTag"></div></div>
+<div class="transport"><button id="rewind" title="Jump to start">|◀</button><button id="play" class="play" title="Play / pause">▶</button><button id="stop" title="Stop">■</button><span class="time" id="timecode">00:00.0</span><input id="scrub" type="range" min="0" value="0" step=".01" aria-label="Show playback position"><span id="duration" class="muted">00:00</span><select id="playbackSpeed" aria-label="Preview speed"><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select></div>
+<div class="timeline"><div class="panel-head timeline-header"><div><h2>Show timeline</h2><span class="muted small">Select a scene to edit</span></div><div class="timeline-actions"><button id="motionScene" title="Generate motion sequence">+ Motion</button><button id="duplicateScene" title="Duplicate selected scene">Duplicate</button><button id="addScene" class="secondary">+ Add scene</button></div></div><div class="timeline-scroll" id="timelineScroll"><div id="timelineTrack" class="track"></div></div><div id="timingSummary" class="timeline-footer"></div></div>
+<div class="validation"><div class="panel-head"><div class="validation-title"><div id="validationIcon" class="status-icon">✓</div><div><h2 id="validationTitle">Flight geometry</h2><p id="validationSubtitle"></p></div></div><button id="autoFix">Auto fit</button></div><div id="issues" class="issues"></div></div>
+</section>
+<aside class="sidebar right">
+<div class="panel-head"><h2>Scene inspector</h2><span id="sceneIndex" class="pill"></span></div>
+<label>Scene name<input id="sceneName" maxlength="50"></label>
+<div class="two"><label>Transition (s)<input id="transition" type="number" min="1" max="90" step=".5"></label><label>Hold (s)<input id="hold" type="number" min="0" max="90" step=".5"></label></div>
+<label>Altitude <span class="value" id="altVal"></span><input id="alt" type="range" min=".5" max="4" step=".1"></label>
+<label>Formation size <span class="value" id="sizeVal"></span><input id="size" type="range" min="1" max="25" step=".25"></label>
+<label>Depth / stagger <span class="value" id="stretchVal"></span><input id="stretch" type="range" min=".5" max="2" step=".05"></label>
+<label>Tilt <span class="value" id="tiltVal"></span><input id="tilt" type="range" min="0" max="60" step="5"></label>
+<label>Rotation <span class="value" id="rotationVal"></span><input id="rotation" type="range" min="-180" max="180" step="5"></label>
+<div class="two"><button id="reassign">Match drones</button><button id="removeScene" class="danger">Delete scene</button></div>
+<hr><div class="panel-head"><h2>LED design</h2></div>
+<div class="colors" id="palette"></div><label>Scene color <input id="color" type="color"></label>
+<label>LED effect<select id="effect"><option value="solid">Solid</option><option value="rainbow">Rainbow</option><option value="chase">Color chase</option><option value="pulse">Pulse</option><option value="wave">Color wave</option></select></label>
+<div class="hint">LED animations appear during preview. Python export uses each scene's static colors.</div>
+<hr><div class="panel-head"><h2>Drone inspector</h2><span id="droneBadge" class="pill">D1</span></div>
+<label>Selected drone<select id="droneSelect"></select></label>
+<div class="two"><label>X (ft)<input id="dx" type="number" step=".1"></label><label>Y (ft)<input id="dy" type="number" step=".1"></label></div><label>Z altitude (ft)<input id="dz" type="number" min=".5" max="4" step=".1"></label>
+<label>Individual LED<input id="droneColor" type="color"></label><button id="clearDroneColor">Use scene color</button>
+<div class="hint">Drag drone positions in Top view. Use Audience view to adjust altitude.</div>
+</aside>
+</main>
+<dialog id="modal"><div class="modal-head"><h2 id="modalTitle"></h2><button id="modalClose" class="icon-button" aria-label="Close">×</button></div><div id="modalBody"></div></dialog><div id="toast" role="status"></div>
+<script src="engine.js"></script><script src="app.js"></script>
+</body></html>
