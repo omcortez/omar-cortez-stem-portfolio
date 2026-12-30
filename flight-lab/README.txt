@@ -19,15 +19,15 @@ Piloting skills, 1:00       https://omcortez.github.io/omar-cortez-stem-portfoli
 For any numbered worksheet, append #program-lesson-N to the site address. Replace N with 1 through 26 in worksheet order. Guide offers a link to share, coordinates and command examples. Links open a student's own draft or the starter, without sharing anyone else's code. The manual lesson links below retain their original IDs.
 
 Run and save
-1. Open Program. Edit the level starter, or choose an example. Some starters complete an introductory lesson. Others demonstrate the first leg and leave the rest for the student.
+1. Open Program. New files include only the imports, Drone() and drone.pair(). Type your own code or use Examples > Add to code for a small task. Ground readings go before takeoff. Flight tasks share one takeoff and landing. Edit the order and distances to suit your route. Use alone replaces the draft with one task. File > New program returns to the five setup lines.
 2. Select Run or press Ctrl + Enter. The Python runtime downloads from the same site on first use. Run starts a new virtual flight. In Fast Track, launches share one autonomous clock and score. Stop opens the reset map. The console reports print output and the line of most Python errors.
 3. Select Sensors while the program runs. The chart plots the last 10 simulated seconds of bottom range and position Z. The bottom strip always shows height, front range, X, Y, Z, yaw and the RGB LED.
-4. Use File > Save .py for your own copy. File > Open .py loads a local script into this level. File > Restore previous recovers the previous example or import in the same session. Code autosaves in this browser per level where storage is available. Save a separate copy before switching Chromebooks or signing out of a temporary session.
+4. Use File > Save .py for your own copy. File > Open .py loads a local script into this level. File > Restore previous recovers your previous draft after adding an example, starting fresh or importing a file in the same session. Code autosaves in this browser per level where storage is available. Save a separate copy before switching Chromebooks or signing out of a temporary session.
 5. Choose the Pilot tab for manual flying. The Pilot camera in the view menu is a separate choice.
 
 Swarm Lab
 1. Choose Swarm or open the link above. Pick 2 to 10 drones. IDs start at 0. Select Place drones, then choose Line, Grid, V or Circle. Drag a numbered drone, tap a location, or enter its coordinates. Arrow keys on the grid move the selected drone by 5 cm. Each square is 1 m.
-2. Select Open Python. Press Run to dim the room. All drones begin with white LEDs. The starter lifts the group, turns alternate LEDs blue, moves forward 60 cm and lands. Stop resets the drones. Each run starts from your chosen formation.
+2. Select Open Python. Drone() talks to drone 0. To work with the group, choose Examples > Blank swarm or one of the complete Swarm examples. First formation lifts the group, turns alternate LEDs blue, moves forward 60 cm and lands. Run dims the room. Stop resets the drones.
 3. Try Examples > Parallel wave and compare it with Sequential LEDs. Use Sequence for each drone, Sync to combine the sequences and swarm.run() to play them. Try swarm.run_drone(0, "turn_left", 90) or swarm[::2].turn_left(90) in the air. Look under Guide for more examples.
 4. Click a number to inspect one drone. Switch between Stage, Top and Front. Hide IDs or expand the stage for a class demonstration. Open Formation to move pads or change the count. Your browser remembers your chosen formation and the Swarm Lab Python draft separately from other fields.
 5. Try Examples > Place with Python. Before takeoff, swarm.sim_formation([(0, 100), (0, -100)]) sets up two drones. Give one (X, Y) pair per drone. Use swarm.sim_place(0, 50, 100) to move a single pad. X points forward and Y points left, in centimeters from the center of the room. Keep |X| at most 300 cm, |Y| at most 500 cm and pads at least 61 cm apart. swarm.sim_positions() returns stage coordinates in cm. These sim_ helpers exist only in Owl Flight Lab. The standard position methods measure from each drone's own launch pad.
@@ -35,12 +35,12 @@ Swarm Lab
 Robolink reference https://docs.robolink.com/docs/CoDroneEDU/Python/Swarm-Function-Documentation/
 
 Python classroom labs
-- First hover. In lesson 03, change the hover duration and compare the completed steps.
+- First hover. In lesson 03, choose Examples > Hover. Change the hover duration and compare the completed steps.
 - Braking. On Pilot School run Examples > Stopping distance with power 20, then 80. Compare the additional centimeters after the pitch command ends. Look for a small sideways drift.
 - Height limit. Compare get_height() with get_pos_z(). The bottom sensor measures distance to the surface directly below. At 160 cm it still reports 160. Above 160 it reports 999.99 even as Z increases. Treat 999.99 as out of range. Front range uses 999 above 150 cm. The altitude is not capped. A box below the drone changes the range.
 - PID. The example targets 120 cm. Compare overshoot and settling time at different proportional gains. Check for invalid sensor values and include a timeout.
-- Colors. Choose Two color sensors. Under Sensors, choose a launch tile, then a different back half. Run the program to read each color at ground level. The RGB light copies the front sensor. Above 4 cm, the model reports Unknown. The two buzzer channels play through the computer's audio output. Use Sound on to mute them.
-- Payloads. Use Freight Yard for the magnet or hook. The sim_ methods handle the simulator's payloads and preflight tasks. They do not exist on a real CoDrone EDU.
+- Colors. Choose Two color sensors. Under Sensors, choose a launch tile, then a different back half. Run the program to read each color at ground level. Try adding a command to match the LED to the front reading. Above 4 cm, the model reports Unknown. The two buzzer channels play through the computer's audio output. Use Sound on to mute them.
+- Payloads. In Freight Yard or Pick & Drop Skills, fit the magnet or hook. Select its pickup in Examples. Look for True in the console. Add your own delivery and release before landing. The sim_ methods handle the simulator's payloads and preflight tasks. They do not exist on a real CoDrone EDU.
 - Coordinates. Positive X is forward from launch, Y is left, Z is up. get_pos_x/y/z default to cm. get_position_data() returns seconds and three positions in meters. move_distance(x, y, z, speed) uses relative meters and m/s. After yaw, movements follow the nose unless Headless is set. On Fast Track the default heading is east, so positive Y goes north. Choose north to put positive X along the long lane instead.
 - Limits. Programs run up to 5 simulated minutes in a fresh browser worker. The competition timer remains independent. Stop if a loop stalls. Live controller polling during Python requires browser support for WebAssembly JSPI. No USB flight commands are sent to a drone.
 
@@ -67,7 +67,7 @@ Choose Left, Center or Right for a competition start. The simulator checks the w
 Choose a starting position
 In Pilot, open Start setup before takeoff. In Program, use Reset drone. The 42 by 12 inch strip has three 14 inch lanes. Left means west when looking north toward red. Choose Left, Center or Right. Set the nose with a compass button, the 15 degree controls or the one degree slider in Pilot. Choose Apply start. The initial position and angle stay in this tab across retries where browser storage is enabled. Practice phases 2 through 4 keep their own checkpoints and headings. Restart a manual flight to choose again.
 For a front sensor test choose Left and 315 degrees. The simulated front sensor should report about 58 cm to the arch support. Switch to North. The beam now looks through the opening and reads 999, which means out of range. Open Sensors to check the reading. This differs from the bottom sensor's out-of-range value of 999.99 above 160 cm.
-The Python guide updates the target table to match the new origin and direction. An unchanged level starter updates its first move. An edited program stays as written. Pick Examples > Level starter to reload it for the chosen heading.
+The Python guide updates the target table for your current position and heading. Select Green keyhole or Under the red arch from Examples on the green start strip. Select the example again after repositioning to calculate new coordinates. Your existing code stays unchanged until you choose an action.
 
 Quick Start and speed controls
 In Pilot, pull both sticks down toward each other. Hold until the motors spin. Let the right stick center and raise the left stick to climb. Release to hover. The same gesture works with the virtual touch sticks and the Xbox sticks. Press Q or select Quick Start to spin the motors from the ground, then hold W to climb. Press Q on the ground again to cancel. Motor spin alone earns no takeoff points and leaves the timed challenge at 60 seconds.
@@ -99,7 +99,7 @@ Color sensors
 24 Color match. Read the front sensor on the launch tile and set the drone LED. Save the RGB values before lift. Land in the center of H.
 25 Color routes. Save the randomized ground reading. Red flies to A. Green picks up the cargo plate, delivers to C, then lands there. The else branch stays on H.
 26 Hook dispatch. Front selects load 1, 2 or 3 by color. Back sets the delivery pad. Hook, deliver and land. Six color pairs are available.
-In Pilot, press Read tile. In Program, Run uses a worked example. Choose Examples > Student challenge for an unfinished program. Try New tile to change the input without changing code. To repeat an input, restart or run again. The Guide lists pad coordinates and the PDF includes a trial log.
+In Pilot, press Read tile. In Program, choose a ground reading in Examples. Write your own decisions, movements and landing. Try New tile to change the input without changing code. To repeat an input, restart or run again. The Guide lists pad coordinates and the PDF includes a trial log.
 
 Fast Track piloting
 The upper-right scoreboard shows your live score beside the timer and hits. On narrow screens, the score sits above them.

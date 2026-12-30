@@ -12,6 +12,10 @@ function writeSource(code){
  loadingDraft=true;
  if(editor){editor.setValue(code);editor.clearHistory();editor.scrollTo(0,0)}
  else $("pythonSource").value=code;
+ if(code===pyStart){
+   if(editor)editor.setCursor(editor.lastLine(),0);
+   else $("pythonSource").setSelectionRange(code.length,code.length)
+ }
  loadingDraft=false
 }
 function replaceSource(code){
@@ -19,6 +23,78 @@ function replaceSource(code){
  backupDrafts.set(draftKey,sourceText());writeSource(code);storeDraft();showPane("code");
  statusLab("Ready");logText("Loaded. File > Restore previous brings back your last program.")
 }
+
+function configureExamples(){
+ const menu=$("samples");
+ menu.length=1;
+ if(sim.swarm){
+   swarmSnippets.forEach(([name],i)=>menu.add(new Option(name,i)));
+   return
+ }
+ if(!programMode)return;
+ let group;
+ for(const [i,t] of taskExamples(sim).entries()){
+   if(group?.label!==t.group){
+     group=document.createElement("optgroup");group.label=t.group;menu.append(group)
+   }
+   group.append(new Option(t.name,String(i)))
+ }
+}
+function previewTask(task){
+ if(!task||programWorker)return;
+ const old=sourceText(),fresh=!old.trim()||old.trim()===pyStart.trim();
+ page="example";
+ const note=task.air?"Flight examples share one takeoff and landing.":"Ground commands go before takeoff.";
+ frame(task.name,'<p id="taskTip"></p><pre class="taskCode"></pre><p class="soft">'+note+'</p>'+
+   '<div class="actions">'+(fresh?'':'<button class="secondary" id="tryAlone">Use alone</button>')+
+   '<button class="primary" id="addTask">Add to code</button></div>',true);
+ $("taskTip").textContent=task.tip;
+ content.querySelector(".taskCode").textContent=task.code;
+ function insert(alone){
+   const code=addTask(alone?pyStart:old,task);
+   closeMenu();replaceSource(code);
+   const pos=code.lastIndexOf(task.code)+task.code.length;
+   if(editor){editor.setCursor(editor.posFromIndex(pos));editor.focus()}
+   else{$("pythonSource").focus();$("pythonSource").setSelectionRange(pos,pos)}
+ }
+ $("addTask").onclick=()=>insert(false);
+ if(!fresh)$("tryAlone").onclick=()=>insert(true)
+}
+function readDraft(key){
+ if(localDrafts.has(key))return localDrafts.get(key);
+ try{
+   const current=localStorage.getItem(key);
+   if(current!=null)return current;
+   const old=localStorage.getItem(key.replace("owlflight.py.v2.","owlflight.py.v1."));
+   if(old!=null&&!wasDemo(old))return old
+ }catch{autoSave=false}
+ return pyStart
+}
+// v1 autosaved even an untouched demo on leaving a level. Recognize those
+// exact templates by length and checksum. Keep the original v1 storage intact.
+// Fingerprints refer to the defaults at 4cc8263, including both launch pads.
+function wasDemo(code){
+ if(!code||!code.startsWith("from codrone_edu."))return false;
+ const found=code.match(/^# Launch heading (\d+) degrees\./m);
+ if(found){
+   const d=+found[1],r=d*PI/180;
+   const cmd="drone.move_distance("+(cos(r)*.7).toFixed(4)+", "+(sin(r)*.7).toFixed(4)+", 0, 0.45)";
+   code=code.replace(cmd,"<launch vector>").replace(found[0],"# Launch heading N degrees.")
+ }
+ let hash=0;
+ for(let i=0;i<code.length;i++)hash=(Math.imul(hash,31)+code.charCodeAt(i))>>>0;
+ const key=code.length+"-"+hash.toString(36);
+ return demoIDs.has(key)
+}
+const demoIDs=new Set([
+ "311-1vxd2ol","348-4wiqi2","374-12iy8nn","438-eleefz","395-cobxa1","381-v82c2x",
+ "416-7x7tg","448-1mqbt80","418-i01dez","424-1pc040p","400-19kx3og","357-okfra4",
+ "405-har88f","377-t5mrjk","362-1x1wnhm","377-13r56mp","365-1ma08ec","374-1dgmtrg",
+ "396-1khhboy","378-1i8h2ot","394-m8rh8","751-1bkiu57","626-1opux6i","350-qkmceo",
+ "354-1y3s0cj","389-yt485z","848-1ke745k","843-2foi2e","845-4pdld3","840-1jbtemx",
+ "416-notosa","454-i7kdns","375-1h6wvz3","435-9k1j7u","368-egd6wi","455-i4txu6",
+ "452-1bcn67l"
+]);
 function logText(value){
  const out=$("runLog"),nearEnd=out.scrollHeight-out.clientHeight-out.scrollTop<22;
  out.append(document.createTextNode(String(value)+"\n"));
@@ -36,6 +112,7 @@ function configureLab(){
  document.body.classList.toggle("pickLab",!!sim.pick);
  configureSwarm();
  configureTile();
+ configureExamples();
  $("matchTools").hidden=!sim.autonomous;
  const timedAuto=sim.autonomous&&sim.limit,clockBtn=document.querySelector('#bar [data-do="pause"]');
  clockBtn.title=timedAuto?"Match clock and score (Esc)":"Pause (Esc)";
@@ -48,23 +125,19 @@ function configureLab(){
  if(!programMode){
    sim.origin={...sim.p};sim.airtime=0;sim.launches=0;sim.landings=0;return
  }
- const key="owlflight.py.v1."+(sim.pick?"pick."+sim.module+"."+sim.side:sim.sensorLesson?"grounded."+sim.sensorLesson:sim.guide?"lesson."+sim.lesson:sim.index+"."+(sim.from||1));
+ const key="owlflight.py.v2."+(sim.pick?"pick."+sim.module+"."+sim.side:sim.sensorLesson?"grounded."+sim.sensorLesson:sim.guide?"lesson."+sim.lesson:sim.index+"."+(sim.from||1));
  if(key!==draftKey){
    storeDraft();draftKey=key;
-   let code=localDrafts.get(key);
-   if(code==null)try{code=localStorage.getItem(key)}catch{autoSave=false}
    $("colorTile").value=$("backTile").value="";$("backRow").hidden=true;
-   writeSource(code??(sim.swarm?swarmSample(0):activityStarter(sim)));showPane("code")
- }
- if(sim.skills&&followsHeading(sourceText(),sim)&&sourceText()!==activityStarter(sim)){
-   writeSource(activityStarter(sim));storeDraft()
+   writeSource(readDraft(key));showPane("code")
  }
  prepEducation(sim,flightOptions());
  $("runLog").textContent="";
  logText((sim.guide?.name||sim.field.name)+" · "+(autoSave?"Draft saved on this browser.":"Use File > Save .py to keep your work."));
- if(sim.swarm)logText("Run dims the stage. Select a drone number to see its sensors.");
- else if(sim.sensorLesson)logText("Run the example, or try Examples > Student challenge. New tile keeps your code.");
+ if(sim.swarm)logText("Drone() controls drone 0. Choose Examples > Blank swarm for the group, or try First formation.");
+ else if(sim.sensorLesson)logText("Start with a ground reading in Examples. New tile keeps your code.");
  else logText(sim.skills?"Start · "+(sim.from===1?laneNames[sim.slot]:"Phase "+sim.from)+" · "+deg3(sim.startPad.yaw)+". Open Guide for coordinates.":"Run starts at the launch pad. Open Guide for coordinates.");
+ if(!sim.swarm&&!sim.sensorLesson)logText("Add one task at a time from Examples. File > New program starts fresh.");
  if(sim.autonomous)logText(sim.limit?"Press Run to start 3:00. Reset drone keeps the clock running and saves completed tasks.":"Untimed autonomous practice. Reset drone to choose any clear spot.");
  statusLab("Ready");renderGuide();updateSensors();dirty=true
 }
@@ -120,11 +193,13 @@ function initStudio(){
 
  $("samples").onchange=e=>{
    const n=e.target.value;e.target.value="";
-   if(n==="challenge"&&sim.sensorLesson)return replaceSource(colorStarter(sim,true));
-   if(n!=="")replaceSource(sim.swarm?swarmSample(+n):sampleFor(Number(n),sim))
+   if(n===""||programWorker)return;
+   if(sim.swarm)replaceSource(swarmSample(+n));
+   else previewTask(taskExamples(sim)[+n])
  };
  $("programFiles").onchange=e=>{
    const cmd=e.target.value;e.target.value="";
+   if(cmd==="new"&&sourceText()!==pyStart)return replaceSource(pyStart);
    if(cmd==="save"){
      const a=document.createElement("a");
      a.href=URL.createObjectURL(new Blob([sourceText()],{type:"text/plain;charset=utf-8"}));

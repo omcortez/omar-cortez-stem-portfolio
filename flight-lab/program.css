@@ -65,6 +65,8 @@
 #guidePane summary{font-weight:620;color:#e5f5ff;padding:13px 0;cursor:pointer}
 #guidePane summary::marker{color:var(--a)}
 #guidePane summary+p{margin-top:0}
+dialog.narrow:has(.taskCode){width:520px}
+#content .taskCode{margin:0 0 12px;padding:13px 14px;white-space:pre-wrap;overflow-wrap:anywhere;user-select:text;touch-action:auto;color:#bcf5e9;background:#081421;border:1px solid var(--line);border-radius:9px;font:13px/1.65 var(--mono)}
 #guidePane pre{font:13px/1.65 var(--mono);color:#b6eeeb;white-space:pre-wrap;overflow-wrap:anywhere;background:#071220;border-radius:7px;padding:10px;margin:0}
 #guidePane .targets{margin:4px 0 16px;width:100%;font-size:13px}
 #guidePane .targets :is(td,th){font-size:12px;text-align:right;padding:6px;border:0;border-bottom:1px solid #ffffff0d}

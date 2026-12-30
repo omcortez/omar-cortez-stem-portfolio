@@ -11,7 +11,7 @@ function lessonMenu(){
    return '<div class="flightrow">'+button("lesson-"+i,'<span class="num">'+numbered(flightNumber(i))+'</span><span class="copy"><b>'+l.name+'</b><small>'+l.info+'</small></span>'+(ok?I("check"):"")+'<span class="flytxt">'+(programMode?"Code":"Fly")+'</span>'+I("next"),"choice"+(ok?" on":""))+lessonPDF(i)+'</div>'
  }))).join("");
  const shortcuts='<div class="unitLinks">'+[["Magnet",7],["Motorized hook",8],["Color sensors",24]].map(([title,id])=>button("unit-"+id,title,"")).join("")+'</div>';
- frame(programMode?"Python lessons":"Flight lessons",'<div class="lessonSummary"><span>'+complete+' / '+lessons.length+' complete on this device</span>'+packet()+'</div><p>'+(programMode?"Select a lesson for its Python starter. Finish the route using the coordinates in Guide. PDFs cover flight goals and practice logs.":"Select a flight to start. Open its PDF for instructions, a mission log and a reflection question.")+'</p>'+shortcuts+rows+
+ frame(programMode?"Python lessons":"Flight lessons",'<div class="lessonSummary"><span>'+complete+' / '+lessons.length+' complete on this device</span>'+packet()+'</div><p>'+(programMode?"Start with a paired drone. Choose one task in Examples or write your own code. Open Guide for coordinates. PDFs cover flight goals and practice logs.":"Select a flight to start. Open its PDF for instructions, a mission log and a reflection question.")+'</p>'+shortcuts+rows+
  box("Competition practice")+actions(button("skills","Fast Track solo skills","primary"),skillSheet()));
 }
 function skillsMenu(auto=programMode){

@@ -17,7 +17,7 @@ function openPick(key){
  menu("pickSetup")
 }
 function pickGuide(){
- return 'Start on '+sim.home.label+'. Choose the module in the mission panel before pressing Run. '+(sim.module?'Lower with <code>drone.set_hook(hold)</code> and release with <code>drone.set_hook(drop)</code>.':'Use <code>drone.set_magnet(boost)</code> and <code>drone.set_magnet(off)</code>.')+' Use <code>drone.sim_loaded()</code> to check the load. The match lasts 90 seconds. Land and let the program finish for an early stop. X and Y are from launch. For a launch-relative waypoint, subtract 84.2 cm from the listed Z, then divide all coordinates by 100.'
+ return 'Start on '+sim.home.label+'. Choose the module in the mission panel, then open Examples for one pickup. Plan the delivery yourself. '+(sim.module?'Lower with <code>drone.set_hook(hold)</code> and release with <code>drone.set_hook(drop)</code>.':'Use <code>drone.set_magnet(boost)</code> and <code>drone.set_magnet(off)</code>.')+' Use <code>drone.sim_loaded()</code> to check the load. The match lasts 90 seconds. Land and let the program finish for an early stop. X and Y are from launch. For a launch-relative waypoint, subtract 84.2 cm from the listed Z, then divide all coordinates by 100.'
 }
 function pickRules(s){
  const column=pickSystems.indexOf(s.system)+1;
@@ -44,7 +44,7 @@ function pickSetup(){
    '<p class="pdBrief">'+(mod?"Lower the hook over an orbit ball. Deliver to a pole, tower or the shared drop zone.":"Activate the magnet above a flat plate. Deliver cargo to a platform on the middle row.")+'</p></div></div>'+
    (team?box("Scoring system · "+s.system)+options(["?",...pickSystems].map(k=>["pdRate"+k,k==="?"?"Random":k,pickConfig.system===k])):"")+
    actions(button("pdReady",programMode?"Open Python":"Enter field","primary"),button("fields","All fields"))+
-   '<p class="soft">'+(programMode?"Run starts the countdown. Choose Examples → Level starter to reload the route.":"Power on, then Take off starts the countdown. G toggles your module. F releases. Use C for Down view.")+'</p>'+pickRules(s));
+   '<p class="soft">'+(programMode?"Choose a module, then open Examples for one pickup. Run starts the countdown.":"Power on, then Take off starts the countdown. G toggles your module. F releases. Use C for Down view.")+'</p>'+pickRules(s));
  pickMap($("pickPlan"),s,true)
 }
 function savePickScore(){

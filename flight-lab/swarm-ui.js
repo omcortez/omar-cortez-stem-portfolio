@@ -110,11 +110,6 @@ function configureSwarm(){
  if(!on)document.body.classList.remove("showStage");
  $("swarmHUD").hidden=!on;
  $("world").setAttribute("aria-label",on?"Swarm flight stage":"Practice field and drone");
- const menu=$("samples");
- if(menu.dataset.swarm!==String(on)){
-   menu.dataset.swarm=String(on);menu.length=1;
-   (on?swarmSnippets:labSamples).forEach(([name],i)=>menu.add(new Option(name,i)));
- }
  if(!on){setText("stripID","RGB");return}
  swTarget=Math.min(swTarget,sim.fleet.length-1);
  $("swSelect").innerHTML=sim.fleet.map((_,i)=>button("track-"+i,'<i></i>'+i,"",'aria-label="Drone '+i+'"')).join("");

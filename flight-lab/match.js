@@ -80,9 +80,7 @@ function resetAuto(placement){
  sim=prepEducation(new AutonomousFlight(s.mode,s.from,params),params);
  if(record.started)soloTape?.capture(sim,true,true);
  last=performance.now();dirty=true;
- if(placement&&followsHeading(sourceText(),s)&&sourceText()!==activityStarter(sim)){
-   writeSource(activityStarter(sim));storeDraft()
- }
+ configureExamples();
  renderGuide();refresh();updateSensors();statusLab("Ready");
  if(placement||record.started)logText("Launch · "+deg3(sim.p.yaw)+" · "+resetCount(record.resets)+" · "+sim.score+" pts")
 }

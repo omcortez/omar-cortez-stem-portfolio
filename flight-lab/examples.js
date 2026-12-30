@@ -1,4 +1,4 @@
-// Examples use the public classroom API. Helpers beginning with sim_ refer to the lab.
+// The editor starts connected. Examples are short, optional tasks.
 const pyStart=`from codrone_edu.drone import *
 import time
 import random
@@ -6,231 +6,119 @@ import random
 drone = Drone()
 drone.pair()
 `;
-const launchCheck=s=>s.lesson===8?'drone.sim_check_map()  # Simulator map check\n':s.lesson===9?'drone.sim_lock()\ntime.sleep(0.3)\ndrone.sim_power()\ndrone.speed_change(1)\n':'';
-function skillsStarter(s){
- const d=s.startDegrees??90;
- if(s.from!==1)return (d===90?"# Start facing east.":"# Launch heading "+d+" degrees.")+"\ndrone.hover(1)\n# See Guide for checkpoint positions.";
- if(d===90)return '# Facing east. Left goes north.\ndrone.move_left(70, "cm", 0.45)\n# Climb for the green keyhole.';
- const dir=["forward","left","backward","right"][d/90],r=d*PI/180;
- const call=dir?'drone.move_'+dir+'(70, "cm", 0.45)':'drone.move_distance('+(cos(r)*.7).toFixed(4)+', '+(sin(r)*.7).toFixed(4)+', 0, 0.45)';
- return '# Launch heading '+d+' degrees. Fly north under red.\n'+call+'\nprint("Front (cm)", drone.get_front_range())\n# Climb for the green keyhole.'
-}
-// Only rotate a completely unedited level starter. User code keeps its own coordinates.
-function followsHeading(code,s){
- const prior=Number(code.match(/^# Launch heading (\d+) degrees\./m)?.[1]??90);
- return code===activityStarter({...s,startDegrees:prior})
-}
-function colorStarter(s,challenge=false){
- const led=challenge?'# TODO: Replace the three zeroes with RGB readings.\ndrone.set_drone_LED(0, 0, 0, 100)':'drone.set_drone_LED(r, g, b, 100)';
- const route=challenge?`if color == "red":
-    drone.takeoff()
-    drone.move_distance(4, 3.5, 0, 0.9)
-    drone.land()
-# TODO Add elif for green. Collect the crate 4 m ahead.
-# From there C is 4 m forward and 3.5 m right.
-else:
-    pass`:`if color == "red":
-    drone.takeoff()
-    drone.move_distance(4, 3.5, 0, 0.9)
-    drone.land()
-elif color == "green":
-    drone.takeoff()
-    drone.set_magnet(boost)
-    drone.move_forward(4, "m", 0.9)
-    drone.hover(0.5)
-    if drone.sim_loaded():
-        drone.move_distance(4, -3.5, 0, 0.9)
-        drone.hover(0.5)
-        drone.set_magnet(off)
-        drone.hover(0.7)
-    drone.land()
-else:
-    pass  # No flight for blue or an unrecognized tile.`;
- const shift=challenge?'# TODO: Compute the shift from pickup to delivery.\n    shift = 0':'shift = lane[back] - lane[front]';
- const code={
- match:`# Read the sensor while grounded.
-name = drone.get_front_color()
-r, g, b = drone.get_front_color("rgb")
-print("On H", name, r, g, b)
-${led}
-time.sleep(1)
-drone.takeoff()
-print("Saved color", name)
-drone.hover(1)`,
- route:`# Try New tile. One reading decides the entire mission.
-color = drone.get_front_color()
-print("Launch", color)
 
-# X is forward. Positive Y is left, in meters.
-${route}`,
- dispatch:`# Front picks the crate. Back selects the delivery pad.
-front, back = drone.get_colors()
-print("Pick up", front, "Deliver to", back)
-lane = {"red": 3.5, "green": 0, "blue": -3.5}
-drone.takeoff()
-drone.move_upward(20, "cm")
+// Insert at top level. A ground reading belongs before lift. Flight tasks share
+// one takeoff and go before landing. Preserve the student's original lines.
+function addTask(source,task){
+ const clean=!source.trim()||source.trim()===pyStart.trim();
+ const lines=clean?pyStart.trimEnd().split("\n"):source.split("\n");
+ const atEnd=()=>lines.findLastIndex(x=>x.trim()!=="")+1;
+ const close=lines.findLastIndex(x=>/^drone\.close\(\)\s*(#.*)?$/.test(x));
+ const end=close<0?atEnd():close;
+ const take=lines.findIndex(x=>/^drone\.takeoff\(\)\s*(#.*)?$/.test(x));
+ const land=lines.findLastIndex(x=>/^drone\.land\(\)\s*(#.*)?$/.test(x));
+ const air=task.air;
+ const at=air&&land>=0?land:!air&&take>=0?take:end;
+ const block=[];
+ if(clean)block.push("");
+ if(air&&take<0)block.push("drone.takeoff()");
+ block.push(...task.code.split("\n"));
+ if(air&&land<0)block.push("drone.land()");
+ if(clean)block.push("drone.close()","");
+ lines.splice(at,0,...block);
+ return lines.join("\n")
+}
 
-drone.set_hook(hold)
-drone.move_distance(4, lane[front], 0, 1)
-drone.hover(0.4)
-if drone.sim_loaded():
-    ${shift}
-    drone.move_distance(4, shift, 0, 1)
-    drone.hover(0.5)
-    drone.set_hook(drop)
-    drone.hover(0.7)`
+// Express each practice waypoint in the student's launch frame.
+function skillsExamples(s,add){
+ const o=s.home,yaw=s.startDegrees*PI/180;
+ if(s.from!==1||o.y>SY+1.01||o.y<SY||o.x<SX||o.x>SX+3.5)return;
+ const waypoint=(x,y,z)=>{
+   const [f,l]=frameAxes((x-o.x)*.3048,(y-o.y)*.3048,yaw);
+   return 'drone.goto_waypoint(['+[f,l,(z-s.restHeight)*.3048].map(n=>+n.toFixed(3)).join(", ")+"], 0.5)"
  };
- if(s.sensorLesson==="route")return pyStart+"\n"+code.route+'\nprint("Decision complete", color)\ndrone.close()\n';
- return pyStart+"\n"+code[s.sensorLesson]+'\ndrone.land()\nprint("Touchdown", drone.get_colors())\ndrone.close()\n'
+ const g=course.green;
+ add("Green keyhole",waypoint(g.x,g.y-1.55,g.z)+"\n"+waypoint(g.x,g.y+.92,g.z),
+   "Line up at ring height, then fly through. Both points use meters from your launch spot. Stop before the cube.");
+ add("Under the red arch",waypoint(o.x,course.red.y+.82,2.7),
+   "Pass under the arch. Change the final number to adjust speed in m/s.")
 }
-function activityStarter(s){
- if(s.pick)return pickStarter(s);
- if(s.sensorLesson)return colorStarter(s);
- const moves=[
-   "drone.hover(3.2)",
-   '# H to A is 7 meters.\ndrone.move_forward(7, "m", 0.9)',
-   'drone.move_right(10, "ft", 0.7)\ndrone.hover(0.5)\n# Return to the home pad here.',
-   'drone.move_upward(280, "cm", 0.8)\ndrone.hover(1)\nprint("Range", drone.get_height())\nprint("Z", drone.get_pos_z())\n# Descend to 5 feet and hold.',
-   'drone.turn_right(90)\ndrone.hover(0.7)\nprint("Yaw", drone.get_angle_z())\n# Turn north again and hold.',
-   'drone.move_upward(55)\ndrone.move_forward(550, "cm", 0.9)\n# Add a second leg to gate 2.',
-   'drone.move_forward(5, "m", 0.8)\ndrone.hover(0.5)\nprint("Loaded", drone.sim_loaded())\n# Fly to gold, then drone.sim_drop()',
-   'drone.sim_hook()\ndrone.move_upward(20)\ndrone.move_forward(5, "m", 0.8)\ndrone.hover(0.6)\nprint("Loaded", drone.sim_loaded())\n# Carry and release the load.',
-   'drone.sim_camera("front")\ntime.sleep(1)\ndrone.sim_camera("down")\ntime.sleep(1)',
-   'drone.hover(1)\nprint("Speed", drone.get_control_speed())',
-   'drone.turn_left(34)\ndrone.move_forward(7.2, "m", 0.9)\ndrone.hover(0.5)\n# Face the next pad before flying.',
-   'drone.move_distance(4.5, 3.375, 0.6, 0.9)\n# Try the next gate.',
-   'drone.headless_change(Headless.Headless)\ndrone.turn_right(90)\ndrone.hover(0.7)\ndrone.move_forward(7, "m", 0.9)',
-   'drone.move_upward(60)\ndrone.move_forward(5, "m", 0.9)\n# Continue through all five.',
-   'drone.move_distance(4.5, 0, 0.6, 0.9)\n# Rise to meet the next gate.',
-   'drone.move_distance(2, 5, 0, 0.9)\ndrone.hover(0.4)\n# Cross to the opposite corner.',
-   'drone.move_distance(6, 5, 0, 0.9)\ndrone.hover(0.4)\n# Keep yaw at zero.',
-   'drone.move_forward(7, "m", 0.9)\ndrone.hover(0.4)\n# Roll right for the next leg.',
-   'drone.speed_change(1)\ndrone.move_forward(7, "m", 1)\ndrone.hover(0.4)\n# Use speed levels 2 and 3 next.'
- ];
- let m=moves[s.lesson];
- if(s.skills)m=skillsStarter(s);
- else if(!m&&s.index===2)m=moves[s.module?7:6];
- else if(!m&&s.index===1)m='drone.move_distance(6.6, 0, 0.6, 1.0)\n# Aim for gate 2.';
- else if(!m&&s.index===3)m='drone.move_forward(100, "cm", 0.6)\n# How much farther to A?';
- else if(!m)m='drone.move_upward(55)\ndrone.move_forward(540, "cm", 1.0)\n# Continue through gate 2.';
- return pyStart+launchCheck(s)+`drone.set_drone_LED(0, 225, 180, 100)
-drone.drone_buzzer(Note.C5, 180)
-drone.takeoff()
-print("Height", drone.get_height(), "cm")
-
-`+m+`
-
-print("XYZ (m)", drone.get_position_data()[1:])
-drone.land()
-drone.close()
-`
+function pickupExample(s,add){
+ const hook=!!s.module,cmd=hook?"drone.set_hook(hold)":"drone.set_magnet(boost)";
+ const name=hook?"Hook pickup":"Magnet pickup";
+ if(s.pick){
+   const h=s.home;
+   const item=pickPieces().find(c=>c.color===h.color&&c.ball===hook&&c.x*h.x>0);
+   const xy=[item.y-h.y,h.x-item.x].map(v=>+v.toFixed(3)).join(", ");
+   const z=+(pickTarget(s,item)+.012-h.z-airSize.feet).toFixed(3);
+   add(name,`drone.goto_waypoint([${xy}, 0.3], 0.7)
+${cmd}
+drone.goto_waypoint([${xy}, ${z}], 0.4)
+drone.move_upward(35, "cm")
+print(drone.sim_loaded())
+drone.hover(1)`,h.label+" · Lower over one "+(hook?"orbit ball":"cargo plate")+", then lift. Negative Z means below the launch pad. Look for True in the console.");
+ }else{
+   add(name,cmd+'\ndrone.move_forward(5, "m", 0.8)\nprint(drone.sim_loaded())\ndrone.hover(1)',
+     "Start on H. Fly to the first load. True means it attached. Add your own delivery commands before landing.")
+ }
+ add(hook?"Release the hook":"Turn off the magnet",hook?"drone.set_hook(drop)":"drone.set_magnet(off)","Add this after moving the load over your target.")
 }
-const labSamples=[
- ["Level starter",null],
- ["First hover",`drone.takeoff()
-drone.hover(3.2)
-print("Height (cm)", drone.get_height())
-drone.land()`],
- ["RGB & buzzer",`# Random light and sound pairs
-for i in range(5):
-    r = random.randint(0, 255)
-    b = 255 - r
-    drone.set_drone_LED(r, 50, b, 100)
-    note = random.choice([Note.C4, Note.E4, Note.G4])
-    print(i + 1, "RGB", r, 50, b)
-    drone.drone_buzzer(note, 350)
-    time.sleep(0.3)
-
-drone.controller_buzzer(880, 400)
-drone.drone_LED_off()`],
- ["Two color sensors",`# Set a launch tile in Sensors first.
-front, back = drone.get_colors()
-print("Front", front, "Back", back)
-print("Hue", drone.get_color_data()[1])
-r, g, b = drone.get_front_color("rgb")
-drone.set_drone_LED(r, g, b, 100)
-if front == "green":
-    drone.drone_buzzer(Note.G5, 300)
-else:
-    drone.drone_buzzer(Note.C4, 300)
-time.sleep(1)`],
- ["Height limit",`drone.takeoff()
-for i in range(5):
-    h = drone.get_height()
-    print("Height", h, "Z", drone.get_pos_z())
-    if h == 999.99:
-        print("Out of range. Stop climbing.")
-        break
-    drone.move_upward(24)
-drone.hover(0.7)
-drone.land()`],
- ["Stopping distance",`# Try 20, then 80, in Pilot School.
-power = 20
-drone.takeoff()
-drone.set_pitch(power)
+function taskExamples(s){
+ const list=[];
+ let group="On this field";
+ const add=(name,code,tip,air=true)=>list.push({group,name,code,tip,air});
+ const ground=(name,code,tip)=>add(name,code,tip,false);
+ if(s.skills)skillsExamples(s,add);
+ if(s.pick||s.index===2&&!s.sensorLesson)pickupExample(s,add);
+ if(s.sensorLesson){
+   if(s.sensorLesson==="route")ground("Check for red",'color = drone.get_front_color()\nif color == "red":\n    print("Red launch")',
+     "Read on the ground. Replace the print with your own action. Add elif for green and else for other colors.");
+   if(s.sensorLesson==="match")ground("Read RGB",'r, g, b = drone.get_front_color("rgb")\nprint(r, g, b)',"Use the three readings to choose LED values.");
+   if(s.sensorLesson==="dispatch")ground("Read both tiles",'front, back = drone.get_colors()\nprint(front, back)',"The front color selects a load. The back color selects a pad.");
+ }
+ if(s.lesson===8)ground("Check the map","drone.sim_check_map()","Complete the map check before takeoff.");
+ if(s.lesson===9)ground("Power check","drone.sim_lock()\ndrone.sim_power()\ndrone.speed_change(1)","Lock, power on and select precision speed before takeoff.");
+ if(!s.skills&&!s.pick&&s.field.gates.length){
+   const g=s.field.gates[0];
+   const xyz=[g.y-s.home.y+.55,s.home.x-g.x,g.z-s.restHeight].map(n=>+n.toFixed(2));
+   add("First gate",'drone.goto_waypoint(['+xyz.join(", ") +'], 0.7)',"Use meters from H. Stop beyond the first gate and plan the next one.")
+ }
+ if(!s.sensorLesson){
+   group="Movement";
+   add("Move forward",'drone.move_forward(50, "cm")',"Change 50 to set the distance in centimeters.");
+   add("Move right",'drone.move_right(30, "cm")',"Strafe right while keeping the same heading.");
+   add("Climb",'drone.move_upward(20, "cm")',"Add 20 cm to the current height.");
+   add("Turn right","drone.turn_right(90)","Change 90 to set the turn in degrees.");
+   add("Hover","drone.hover(1)","Change 1 to set the hover time in seconds.");
+   add("Move by coordinates","drone.move_distance(0.3, 0, 0.2, 0.5)","Move forward, left and up in meters. The last number sets speed in m/s.");
+   group="Sensors";
+   add("Read height","print(drone.get_height())","Height is in centimeters. A reading of 999.99 means out of range.");
+   add("Read front range","print(drone.get_front_range())","Measure the distance ahead in centimeters.");
+   add("Read position","print(drone.get_position_data()[1:])","Print X, Y and Z from launch in meters.");
+ }
+ group="On the ground";
+ ground("Read launch color","color = drone.get_front_color()\nprint(color)","Save the color before takeoff. Both sensors read Unknown in flight.");
+ if(s.sensorLesson!=="dispatch")ground("Two color sensors","front, back = drone.get_colors()\nprint(front, back)","Compare the front and back readings on the ground.");
+ ground("Set the LED","drone.set_drone_LED(0, 255, 0, 100)","Try different red, green and blue values. Brightness is last.");
+ ground("Play one tone","drone.drone_buzzer(Note.C5, 300)","The second value sets the duration in milliseconds.");
+ if(!s.skills&&!s.pick&&!s.sensorLesson){
+   group="Experiments";
+   add("Stopping distance",`drone.set_pitch(20)
 drone.move(1)
-x1 = drone.get_pos_x()
-drone.hover(0.9)
-x2 = drone.get_pos_x()
-print("Power", power)
-print("Coast (cm)", round(x2 - x1, 1))
-drone.land()`],
- ["Coordinates in meters",`drone.takeoff()
-# Forward, left, up, speed in m/s
-drone.move_distance(1.5, 0, 0.3, 0.5)
-drone.move_distance(0, -1, 0, 0.5)
-drone.hover(0.5)
-print("XYZ (m)", drone.get_position_data()[1:])
-drone.land()`],
- ["Front range stop",`# Pilot School starts 4 m from the back wall.
-drone.takeoff()
-drone.turn_right(180)
-end = time.monotonic() + 8
-while time.monotonic() < end:
-    front = drone.get_front_range()
-    if front != 999 and front < 80:
+start = drone.get_pos_x()
+drone.hover(1)
+print(drone.get_pos_x() - start)`,"Compare coasting distance in cm at two pitch settings.");
+   add("PID height hold",`from simple_pid import PID
+pid = PID(1.9, 0.01, 0.08, setpoint=120, output_limits=(-55, 55))
+for i in range(40):
+    height = drone.get_height()
+    if height == 999.99:
         break
-    drone.set_pitch(30)
-    drone.move(0.08)
-drone.hover(0.5)
-print("Stopped at", drone.get_front_range(), "cm")
-drone.land()`],
- ["PID height hold",`from simple_pid import PID
-
-drone.takeoff()
-pid = PID(1.9, 0.01, 0.08, setpoint=120,
-          output_limits=(-55, 55))
-start = time.monotonic()
-while time.monotonic() - start < 3:
-    h = drone.get_height()
-    if h == 999.99:
-        print("Height out of range")
-        break
-    power = pid(h)
-    print(h, "cm", round(power, 1), "power")
-    drone.set_throttle(power)
+    drone.set_throttle(pid(height))
     drone.move(0.05)
-    time.sleep(0.01)
-drone.hover(0.25)
-print("Final height", drone.get_height())
-drone.land()`],
- ["Sensor survey",`drone.takeoff()
-for i in range(6):
-    print("ToF (cm)", drone.get_height(),
-          drone.get_front_range())
-    print("Angles", drone.get_motion_data()[7:10])
-    print("Gyro", drone.get_motion_data()[4:7])
-    print("Flow", drone.get_flow_data())
-    print("Barometer", drone.get_pressure())
-    print("Temp", drone.get_drone_temperature())
-    print("Battery", drone.get_battery())
-    time.sleep(0.5)
-drone.land()`],
- ["Blank flight",`# Add your commands here.
-`]
-];
-function sampleFor(i,s){
- return i===0?activityStarter(s):pyStart+launchCheck(s)+labSamples[i][1]+"\ndrone.close()\n"
+drone.hover(0.3)`,"Adjust throttle toward 120 cm. Stop the loop if the height sensor loses range.");
+ }
+ return list
 }
 function programTip(s,desc){
  if(s.autonomous)return desc;
@@ -242,42 +130,4 @@ function programTip(s,desc){
  if(s.skills&&s.task==="red")return ({0:"Pitch forward",90:"Move left",180:"Move backward",270:"Move right"}[s.startDegrees]||"Combine forward and left axes")+" to fly north. Check Guide for X and Y.";
  if(s.skills&&s.lifted&&s.stage==="ready")return "Run again to try another path.";
  return desc.replace(/press Drop/i,"use drone.sim_drop()").replace("with W ","").replace("with Hook","with sim_hook()")
-}
-
-// The only relative horizontal origin is the selected launch platform.
-function pickStarter(s){
- const h=s.home,m=s.module;
- const item=s.cargo.find(o=>o.color===h.color&&o.ball===!!m&&o.x*h.x>0);
- const dest=pickGoals.find(g=>g.kind===(m?"pole":"platform")&&g.color===h.color);
- const way=(o,z)=>[(o.y-h.y),(h.x-o.x),z-h.z-airSize.feet].map(v=>v.toFixed(3)).join(", ");
- const high=h.z+.84;
- return pyStart+`
-# ${h.label} · ${m?"Hook an orbit ball":"Lift a cargo plate"}
-# Waypoints in meters from launch. X forward, Y left.
-# Negative Z goes below the raised launch platform.
-above_load = [${way(item,high)}]
-pickup = [${way(item,pickTarget(s,item)+.012)}]
-above_goal = [${way(dest,high)}]
-release = [${way(dest,dest.z+(m?.405:.265))}]
-
-drone.takeoff()
-drone.goto_waypoint(above_load, 0.8)
-drone.${m?"set_hook(hold)":"set_magnet(boost)"}
-drone.goto_waypoint(pickup, 0.5)
-drone.hover(0.25)
-print("Loaded", drone.sim_loaded())
-drone.goto_waypoint(above_load, 0.7)
-
-if drone.sim_loaded():
-    drone.goto_waypoint(above_goal, 0.8)
-    drone.goto_waypoint(release, 0.6)
-    drone.hover(0.3)
-    drone.${m?"set_hook(drop)":"set_magnet(off)"}
-    drone.hover(0.6)
-    drone.goto_waypoint(above_goal, 0.7)
-
-drone.goto_waypoint([0, 0, 0.8], 0.9)
-drone.land()
-drone.close()
-`
 }

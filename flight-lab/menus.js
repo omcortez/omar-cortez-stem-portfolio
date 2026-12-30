@@ -194,6 +194,7 @@ function act(a){
    }
    if(dialog.open)closeMenu();
    sim.action(a);
+   if(programMode&&(a==="magnet"||a==="motor"))configureExamples();
  }
  dirty=true;refresh();
 }

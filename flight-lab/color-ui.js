@@ -4,9 +4,6 @@ function configureTile(){
  const lab=sim.sensorLesson;
  $("tileDock").hidden=!lab;
  $("tileRow").hidden=!!lab;
- const menu=$("samples");
- menu.querySelector('[value="challenge"]')?.remove();
- if(lab)menu.add(new Option("Student challenge","challenge"),2);
  document.body.classList.toggle("tileLab",!!lab);
  if(!lab)return;
  $("backRow").hidden=true;
@@ -68,5 +65,5 @@ function tileGuide(){
    route:'Save <code>color = drone.get_front_color()</code> on H. <b>if red</b> fly to A and land. <b>elif green</b> switch on with <code>drone.set_magnet(boost)</code>, collect the crate, fly to C, release with <code>drone.set_magnet(off)</code> and land. <b>else</b> use <code>pass</code> to stay on H.',
    dispatch:'Use <code>front, back = drone.get_colors()</code>. Front selects load 1, 2 or 3. Back chooses pad A, B or C. Lower the virtual hook with <code>drone.set_hook(hold)</code>. Check <code>sim_loaded()</code> before flying to the pad. Hover, then call <code>drone.set_hook(drop)</code>.'
  };
- return task[sim.sensorLesson]+'<br><br>Save the reading on the ground. Both downward sensors report <code>Unknown</code> during flight. Select <b>New tile</b> to test the same program with different colors.<br><br>Choose <b>Examples → Student challenge</b> to finish the missing code. Choose <b>Level starter</b> for the worked example.'
+ return task[sim.sensorLesson]+'<br><br>Save the reading on the ground. Both downward sensors report <code>Unknown</code> during flight. Select <b>New tile</b> to test the same program with different colors.<br><br>Open <b>Examples</b> for a sensor reading. Add your own decisions and flight commands.'
 }

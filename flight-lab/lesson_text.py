@@ -142,7 +142,7 @@ logs=[
 ("Read tile   /   Select LED   /   T lift   /   L land",
 ["On H, predict the color. Select Read tile. Compare both downward sensors and set the drone LED to match the front reading.",
 "Save the color. Take off, then land in the center of H. Select New tile. Repeat until you have tested red, green and blue.",
-"In Python, run the starter. Print the RGB values with get_front_color(\"rgb\"). Predict which number will be largest before each run."],
+"In Python, choose Examples > Read RGB > Add to code. Predict which value will be largest. Run your program and check the console."],
 "Match all three colors and land back on the tile each time.",
 "Why read before lift? How would you keep the launch color available to your program?"),
 ("Read tile   /   G magnet   /   F release",
